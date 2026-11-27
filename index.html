@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>IPOSTEL · Observatorio Estadístico — Panel de Directores</title>
+  <title>IPOSTEL · Observatorio Estadístico</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --azul-ipostel: #0d3b66;
@@ -22,10 +23,14 @@
       color: #fff;
       border-bottom: 4px solid var(--oro-ipostel);
     }
-    .badge-oro {
+    .btn-tab-obs {
       background-color: var(--oro-ipostel);
       color: #1a1a1a;
-      font-weight: 600;
+      font-weight: 700;
+      border: none;
+    }
+    .btn-tab-obs.active-tab {
+      outline: 3px solid #fff;
     }
     .btn-competencia-si.activa {
       background-color: #198754;
@@ -59,16 +64,21 @@
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
         <h4 class="mb-0 fw-bold">IPOSTEL · Observatorio Estadístico</h4>
-        <small class="text-light opacity-75">Definición de Competencia, Periodicidad y Control de Bloqueo</small>
+        <small class="text-light opacity-75">Gobernanza de Indicadores, Solicitudes al Gerente y Monitoreo en Vivo</small>
       </div>
-      <div class="d-flex align-items-center gap-2">
-        <span class="badge badge-oro px-3 py-2">Gerente del Observatorio: Control de Desbloqueo</span>
+      <div class="d-flex gap-2">
+        <button id="btnVistaDirectores" class="btn btn-light btn-sm fw-bold" onclick="cambiarVista('directores')">
+          Panel de Directores
+        </button>
+        <button id="btnVistaObservatorio" class="btn btn-tab-obs btn-sm" onclick="cambiarVista('observatorio')">
+          Acceso al Observatorio / Gerencia
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="container pb-5">
-    <!-- Barra de Dirección y Navegación de Pasos -->
+  <!-- VISTA 1: PANEL DE DIRECTORES -->
+  <main id="vistaDirectores" class="container pb-5">
     <div class="card border-0 shadow-sm mb-4">
       <div class="card-body">
         <div class="row g-3 align-items-end">
@@ -91,13 +101,11 @@
             </button>
           </div>
         </div>
-
         <hr />
         <div id="barraPasos" class="d-flex flex-wrap gap-1"></div>
       </div>
     </div>
 
-    <!-- Encabezado del Paso Actual -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
       <div>
         <h5 id="tituloPaso" class="mb-0 fw-bold text-dark"></h5>
@@ -106,7 +114,6 @@
       <div id="resumenEstado" class="d-flex gap-2"></div>
     </div>
 
-    <!-- Tabla de Indicadores -->
     <div class="card border-0 shadow-sm">
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -117,7 +124,7 @@
               <th style="width: 130px;">Unidad</th>
               <th style="width: 230px;">Competencia</th>
               <th style="width: 155px;">Periodicidad</th>
-              <th style="width: 165px;">Estado / Gobernanza</th>
+              <th style="width: 175px;">Estado / Gobernanza</th>
             </tr>
           </thead>
           <tbody id="cuerpoTabla"></tbody>
@@ -126,12 +133,78 @@
     </div>
   </main>
 
+  <!-- VISTA 2: OBSERVATORIO / GERENCIA -->
+  <main id="vistaObservatorio" class="container pb-5 d-none">
+    <div class="row g-4">
+      <!-- Solicitudes de desbloqueo dirigidas al Gerente -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white fw-bold">
+            Solicitudes de Cambio / Desbloqueo (Gerente del Observatorio)
+          </div>
+          <div class="card-body" id="listaSolicitudes"></div>
+        </div>
+      </div>
+
+      <!-- Carga de valores para indicadores de competencia -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white fw-bold">
+            Cargar Valor de Indicador (Fase 2 · En Tiempo Real)
+          </div>
+          <div class="card-body">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Dirección</label>
+              <select id="cargaDireccion" class="form-select form-select-sm" onchange="actualizarIndicadoresCarga()">
+                <option value="Dirección de Gestión Operativa">Dirección de Gestión Operativa</option>
+                <option value="Dirección de Gestión Postal">Dirección de Gestión Postal</option>
+                <option value="Dirección de Gestión Comercial">Dirección de Gestión Comercial</option>
+                <option value="Dirección de Infraestructura">Dirección de Infraestructura</option>
+                <option value="Dirección de Planificación y Presupuesto">Dirección de Planificación y Presupuesto</option>
+                <option value="Oficina de Atención al Ciudadano">Oficina de Atención al Ciudadano</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Indicador marcado como COMPETENCIA</label>
+              <select id="cargaIndicador" class="form-select form-select-sm"></select>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Período (ej. 2026-11)</label>
+                <input id="cargaPeriodo" type="text" class="form-control form-control-sm" value="2026-11" />
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Valor</label>
+                <input id="cargaValor" type="number" step="any" class="form-control form-control-sm" placeholder="0" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm w-100 fw-semibold" onclick="registrarCarga()">
+              Registrar Dato y Actualizar Gráfico
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico en tiempo real -->
+      <div class="col-12">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-bold">
+            Tablero Estadístico en Tiempo Real por Indicador
+          </div>
+          <div class="card-body">
+            <canvas id="graficoObservatorio" height="95"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
   <script>
     const PERIODICIDADES = ["Mensual", "Trimestral", "Semestral", "Anual"];
+    const STORAGE_KEY = "ipostel_obs_estado_v1";
+    const CARGAS_KEY = "ipostel_obs_cargas_v1";
 
-    // Paso 0: 15 KPI Estratégicos | Pasos 1..3: Muestra inicial de familias (ampliable hasta 21)
     const CATALOGO = [
-      // Paso 0: 15 KPI Estratégicos
       { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-01", nombre: "Envíos postales totales", unidad: "Objetos (Nº)", perBase: "Mensual" },
       { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-02", nombre: "Variación interanual del tráfico", unidad: "Porcentaje (%)", perBase: "Mensual" },
       { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-03", nombre: "Paquetes movilizados", unidad: "Paquetes (Nº)", perBase: "Mensual" },
@@ -147,8 +220,6 @@
       { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-13", nombre: "Reclamos por 10.000 envíos", unidad: "Tasa × 10.000", perBase: "Mensual" },
       { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-14", nombre: "Ingresos del sector postal", unidad: "Bs / USD", perBase: "Trimestral" },
       { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-15", nombre: "Índice de Desarrollo Postal (IVDP)", unidad: "Escala 0–100", perBase: "Anual" },
-
-      // Paso 1: MER - Mercado y Estructura
       { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-001", nombre: "Operadores postales registrados", unidad: "Nº Operadores", perBase: "Trimestral" },
       { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-002", nombre: "Operadores postales activos", unidad: "Nº Operadores", perBase: "Trimestral" },
       { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-003", nombre: "Operadores públicos", unidad: "Nº Operadores", perBase: "Trimestral" },
@@ -159,8 +230,6 @@
       { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-008", nombre: "Nuevas habilitaciones", unidad: "Nº Período", perBase: "Trimestral" },
       { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-009", nombre: "Ceses o suspensiones", unidad: "Nº Período", perBase: "Trimestral" },
       { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-010", nombre: "Índice de concentración (HHI)", unidad: "Puntos HHI", perBase: "Anual" },
-
-      // Paso 2: INF - Infraestructura Postal
       { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-001", nombre: "Oficinas postales totales", unidad: "Unidades (Nº)", perBase: "Trimestral" },
       { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-002", nombre: "Oficinas postales operativas", unidad: "Unidades (Nº)", perBase: "Trimestral" },
       { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-003", nombre: "Agencias y puntos tercerizados", unidad: "Unidades (Nº)", perBase: "Trimestral" },
@@ -173,25 +242,40 @@
       { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-010", nombre: "Capacidad de procesamiento", unidad: "Objetos / Hora", perBase: "Semestral" }
     ];
 
-    const STORAGE_KEY = "ipostel_obs_estado_v1";
     let pasoActual = 0;
+    let chartInstance = null;
 
     function cargarEstado() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-      } catch {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+    }
+    function guardarEstado(d) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+    }
+    function cargarCargas() {
+      try { return JSON.parse(localStorage.getItem(CARGAS_KEY)) || []; } catch { return []; }
+    }
+    function guardarCargas(arr) {
+      localStorage.setItem(CARGAS_KEY, JSON.stringify(arr));
     }
 
-    function guardarEstado(data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    function cambiarVista(vista) {
+      const esObs = vista === "observatorio";
+      document.getElementById("vistaDirectores").classList.toggle("d-none", esObs);
+      document.getElementById("vistaObservatorio").classList.toggle("d-none", !esObs);
+      document.getElementById("btnVistaDirectores").classList.toggle("btn-light", !esObs);
+      document.getElementById("btnVistaDirectores").classList.toggle("btn-outline-light", esObs);
+      document.getElementById("btnVistaObservatorio").classList.toggle("active-tab", esObs);
+
+      if (esObs) {
+        renderizarObservatorio();
+      } else {
+        renderizarPaso();
+      }
     }
 
     function obtenerRegistro(direccion, item) {
       const estado = cargarEstado();
-      const key = `${direccion}::${item.codigo}`;
-      return estado[key] || {
+      return estado[`${direccion}::${item.codigo}`] || {
         competencia: null,
         periodicidad: item.perBase,
         bloqueado: false,
@@ -208,16 +292,13 @@
 
     function construirBarraPasos() {
       const pasos = [...new Set(CATALOGO.map(i => i.paso))].sort((a, b) => a - b);
-      const cont = document.getElementById("barraPasos");
-      cont.innerHTML = pasos.map(p => {
+      document.getElementById("barraPasos").innerHTML = pasos.map(p => {
         const label = p === 0 ? "Paso 0: 15 KPI" : `Familia ${p}`;
         return `<button class="btn btn-outline-dark btn-sm paso-pill ${p === pasoActual ? "active" : ""}" onclick="irAPaso(${p})">${label}</button>`;
       }).join("");
     }
 
     function irAPaso(p) {
-      const pasos = [...new Set(CATALOGO.map(i => i.paso))].sort((a, b) => a - b);
-      if (!pasos.includes(p)) return;
       pasoActual = p;
       renderizarPaso();
     }
@@ -225,8 +306,7 @@
     function cambiarPaso(delta) {
       const pasos = [...new Set(CATALOGO.map(i => i.paso))].sort((a, b) => a - b);
       const idx = pasos.indexOf(pasoActual);
-      const nuevoIdx = Math.max(0, Math.min(pasos.length - 1, idx + delta));
-      pasoActual = pasos[nuevoIdx];
+      pasoActual = pasos[Math.max(0, Math.min(pasos.length - 1, idx + delta))];
       renderizarPaso();
     }
 
@@ -269,7 +349,7 @@
       Swal.fire({
         icon: "success",
         title: "Pantalla guardada y bloqueada",
-        text: `Se bloquearon ${bloqueadosAhora} indicador(es) para "${dir}". Para modificarlos luego, deberá solicitarlo al Gerente del Observatorio Estadístico.`,
+        text: `Se bloquearon ${bloqueadosAhora} indicador(es) para "${dir}".`,
         confirmButtonColor: "#0d3b66"
       });
     }
@@ -278,11 +358,11 @@
       const dir = document.getElementById("selDireccion").value;
       const { value: motivo } = await Swal.fire({
         title: `Solicitar cambio — ${codigo}`,
-        html: `<p class="text-muted small mb-2">${nombre}</p><p class="small">Esta solicitud se envía a la <strong>Gerencia del Observatorio Estadístico</strong> para su evaluación y desbloqueo.</p>`,
+        html: `<p class="text-muted small mb-2">${nombre}</p><p class="small">Se envía a la <strong>Gerencia del Observatorio Estadístico</strong>.</p>`,
         input: "textarea",
-        inputPlaceholder: "Explique el motivo del ajuste de competencia o periodicidad...",
+        inputPlaceholder: "Motivo del ajuste...",
         showCancelButton: true,
-        confirmButtonText: "Enviar solicitud al Gerente",
+        confirmButtonText: "Enviar solicitud",
         cancelButtonText: "Cancelar",
         confirmButtonColor: "#922b21",
         inputValidator: (val) => !val || !val.trim() ? "Debe escribir un motivo" : undefined
@@ -293,8 +373,8 @@
         renderizarPaso();
         Swal.fire({
           icon: "info",
-          title: "Solicitud registrada",
-          text: `Tu solicitud para ${codigo} quedó pendiente de aprobación por el Gerente del Observatorio Estadístico.`,
+          title: "Solicitud enviada al Gerente",
+          text: `Ya aparece en "Acceso al Observatorio / Gerencia" para su aprobación.`,
           confirmButtonColor: "#0d3b66"
         });
       }
@@ -314,8 +394,7 @@
       let cntComp = 0;
       let cntBloq = 0;
 
-      const tbody = document.getElementById("cuerpoTabla");
-      tbody.innerHTML = items.map(item => {
+      document.getElementById("cuerpoTabla").innerHTML = items.map(item => {
         const reg = obtenerRegistro(dir, item);
         if (reg.competencia === "COMPETENCIA") cntComp++;
         if (reg.bloqueado) cntBloq++;
@@ -341,21 +420,16 @@
             <td>${item.nombre}</td>
             <td><small class="text-muted">${item.unidad}</small></td>
             <td>
-              <div class="btn-group btn-group-sm w-100" role="group">
-                <button type="button"
-                  class="btn btn-outline-success btn-competencia-si ${esSi ? "activa" : ""}"
-                  ${reg.bloqueado ? "disabled" : ""}
-                  onclick="marcarCompetencia('${item.codigo}', 'COMPETENCIA')">Competencia</button>
-                <button type="button"
-                  class="btn btn-outline-danger btn-competencia-no ${esNo ? "activa" : ""}"
-                  ${reg.bloqueado ? "disabled" : ""}
-                  onclick="marcarCompetencia('${item.codigo}', 'NO_COMPETENCIA')">No Comp.</button>
+              <div class="btn-group btn-group-sm w-100">
+                <button type="button" class="btn btn-outline-success btn-competencia-si ${esSi ? "activa" : ""}"
+                  ${reg.bloqueado ? "disabled" : ""} onclick="marcarCompetencia('${item.codigo}', 'COMPETENCIA')">Competencia</button>
+                <button type="button" class="btn btn-outline-danger btn-competencia-no ${esNo ? "activa" : ""}"
+                  ${reg.bloqueado ? "disabled" : ""} onclick="marcarCompetencia('${item.codigo}', 'NO_COMPETENCIA')">No Comp.</button>
               </div>
             </td>
             <td>
               <select class="form-select form-select-sm select-periodicidad ${perMod ? "modificado" : ""}"
-                ${reg.bloqueado ? "disabled" : ""}
-                onchange="cambiarPeriodicidad('${item.codigo}', this.value)">
+                ${reg.bloqueado ? "disabled" : ""} onchange="cambiarPeriodicidad('${item.codigo}', this.value)">
                 ${optsPer}
               </select>
             </td>
@@ -368,6 +442,128 @@
         <span class="badge bg-success px-3 py-2">Competencia: ${cntComp}</span>
         <span class="badge bg-secondary px-3 py-2">Bloqueados: ${cntBloq}/${items.length}</span>
       `;
+    }
+
+    function renderizarObservatorio() {
+      const estado = cargarEstado();
+      const pendientes = Object.entries(estado)
+        .filter(([, v]) => v && v.solicitudPendiente)
+        .map(([k, v]) => {
+          const [direccion, codigo] = k.split("::");
+          return { direccion, codigo, motivo: v.solicitudPendiente };
+        });
+
+      const contSol = document.getElementById("listaSolicitudes");
+      if (!pendientes.length) {
+        contSol.innerHTML = `<p class="text-muted small mb-0">No hay solicitudes de desbloqueo pendientes en este momento.</p>`;
+      } else {
+        contSol.innerHTML = pendientes.map(s => `
+          <div class="border rounded p-2 mb-2 bg-light">
+            <div class="fw-bold small">${s.codigo} · <span class="text-primary">${s.direccion}</span></div>
+            <div class="small text-secondary my-1">Motivo: ${s.motivo}</div>
+            <div class="d-flex gap-2 mt-2">
+              <button class="btn btn-success btn-sm py-0 px-2" onclick="resolverSolicitud('${s.direccion}', '${s.codigo}', true)">
+                Aprobar y Desbloquear
+              </button>
+              <button class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="resolverSolicitud('${s.direccion}', '${s.codigo}', false)">
+                Rechazar
+              </button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      actualizarIndicadoresCarga();
+      actualizarGrafico();
+    }
+
+    function resolverSolicitud(direccion, codigo, aprobar) {
+      setRegistro(direccion, codigo, {
+        bloqueado: aprobar ? false : true,
+        solicitudPendiente: null
+      });
+      renderizarObservatorio();
+      Swal.fire({
+        icon: aprobar ? "success" : "warning",
+        title: aprobar ? "Indicador desbloqueado" : "Solicitud rechazada",
+        text: aprobar
+          ? `${codigo} quedó editable nuevamente para ${direccion}.`
+          : `Se mantuvo el bloqueo para ${codigo}.`,
+        confirmButtonColor: "#0d3b66"
+      });
+    }
+
+    function actualizarIndicadoresCarga() {
+      const dir = document.getElementById("cargaDireccion").value;
+      const estado = cargarEstado();
+      const disponibles = CATALOGO.filter(item => {
+        const reg = estado[`${dir}::${item.codigo}`];
+        return reg && reg.competencia === "COMPETENCIA";
+      });
+
+      const sel = document.getElementById("cargaIndicador");
+      if (!disponibles.length) {
+        sel.innerHTML = `<option value="">(Marque algún indicador como COMPETENCIA en el Panel de Directores)</option>`;
+      } else {
+        sel.innerHTML = disponibles.map(i => `<option value="${i.codigo}">${i.codigo} — ${i.nombre}</option>`).join("");
+      }
+    }
+
+    function registrarCarga() {
+      const direccion = document.getElementById("cargaDireccion").value;
+      const codigo = document.getElementById("cargaIndicador").value;
+      const periodo = document.getElementById("cargaPeriodo").value.trim();
+      const valor = parseFloat(document.getElementById("cargaValor").value);
+
+      if (!codigo) {
+        Swal.fire({ icon: "warning", title: "Sin indicador", text: "Seleccione un indicador asignado como COMPETENCIA." });
+        return;
+      }
+      if (!periodo || Number.isNaN(valor)) {
+        Swal.fire({ icon: "warning", title: "Datos incompletos", text: "Ingrese un período y un valor numérico válido." });
+        return;
+      }
+
+      const cargas = cargarCargas();
+      cargas.push({ direccion, codigo, periodo, valor, fecha: new Date().toISOString() });
+      guardarCargas(cargas);
+      document.getElementById("cargaValor").value = "";
+      actualizarGrafico();
+    }
+
+    function actualizarGrafico() {
+      const cargas = cargarCargas();
+      const acumPorCodigo = {};
+      cargas.forEach(c => {
+        acumPorCodigo[c.codigo] = (acumPorCodigo[c.codigo] || 0) + c.valor;
+      });
+
+      const labels = Object.keys(acumPorCodigo);
+      const data = Object.values(acumPorCodigo);
+      const ctx = document.getElementById("graficoObservatorio").getContext("2d");
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels.length ? labels : ["Sin cargas aún"],
+          datasets: [{
+            label: "Valor acumulado reportado",
+            data: data.length ? data : [0],
+            backgroundColor: "#0d3b66",
+            borderColor: "#c9a961",
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: true } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
     }
 
     renderizarPaso();
