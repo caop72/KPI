@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+panel_prueba.png
+.env
+*credenciales*.json
+*credentials*.json
+
+# Editor / Sistema
+.DS_Store
+Thumbs.db
