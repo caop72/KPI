@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IPOSTEL · Observatorio Estadístico — Panel de Directores</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root {
+      --azul-ipostel: #0d3b66;
+      --vino-ipostel: #922b21;
+      --oro-ipostel: #c9a961;
+      --fondo: #f4f6f9;
+    }
+    body {
+      background-color: var(--fondo);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    .topbar {
+      background: linear-gradient(90deg, var(--azul-ipostel), #164e85);
+      color: #fff;
+      border-bottom: 4px solid var(--oro-ipostel);
+    }
+    .badge-oro {
+      background-color: var(--oro-ipostel);
+      color: #1a1a1a;
+      font-weight: 600;
+    }
+    .btn-competencia-si.activa {
+      background-color: #198754;
+      color: #fff;
+      border-color: #198754;
+      font-weight: 600;
+    }
+    .btn-competencia-no.activa {
+      background-color: var(--vino-ipostel);
+      color: #fff;
+      border-color: var(--vino-ipostel);
+      font-weight: 600;
+    }
+    .select-periodicidad.modificado {
+      background-color: #fff8e1;
+      border-color: var(--oro-ipostel);
+      font-weight: 600;
+    }
+    .fila-bloqueada {
+      background-color: #f8f9fa;
+      opacity: 0.92;
+    }
+    .paso-pill.active {
+      background-color: var(--azul-ipostel) !important;
+      color: #fff !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar py-3 mb-4 shadow-sm">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <h4 class="mb-0 fw-bold">IPOSTEL · Observatorio Estadístico</h4>
+        <small class="text-light opacity-75">Definición de Competencia, Periodicidad y Control de Bloqueo</small>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge badge-oro px-3 py-2">Gerente del Observatorio: Control de Desbloqueo</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container pb-5">
+    <!-- Barra de Dirección y Navegación de Pasos -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-5">
+            <label class="form-label fw-semibold">Dirección / Unidad Evaluadora</label>
+            <select id="selDireccion" class="form-select" onchange="renderizarPaso()">
+              <option value="Dirección de Gestión Operativa">Dirección de Gestión Operativa</option>
+              <option value="Dirección de Gestión Postal">Dirección de Gestión Postal</option>
+              <option value="Dirección de Gestión Comercial">Dirección de Gestión Comercial</option>
+              <option value="Dirección de Infraestructura">Dirección de Infraestructura</option>
+              <option value="Dirección de Planificación y Presupuesto">Dirección de Planificación y Presupuesto</option>
+              <option value="Oficina de Atención al Ciudadano">Oficina de Atención al Ciudadano</option>
+            </select>
+          </div>
+          <div class="col-md-7 text-md-end">
+            <button class="btn btn-outline-secondary btn-sm me-1" onclick="cambiarPaso(-1)">← Paso anterior</button>
+            <button class="btn btn-outline-primary btn-sm me-2" onclick="cambiarPaso(1)">Siguiente paso →</button>
+            <button class="btn btn-success btn-sm fw-semibold" onclick="guardarPasoActual()">
+              Guardar y Bloquear Pantalla
+            </button>
+          </div>
+        </div>
+
+        <hr />
+        <div id="barraPasos" class="d-flex flex-wrap gap-1"></div>
+      </div>
+    </div>
+
+    <!-- Encabezado del Paso Actual -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div>
+        <h5 id="tituloPaso" class="mb-0 fw-bold text-dark"></h5>
+        <small id="subtituloPaso" class="text-muted"></small>
+      </div>
+      <div id="resumenEstado" class="d-flex gap-2"></div>
+    </div>
+
+    <!-- Tabla de Indicadores -->
+    <div class="card border-0 shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 110px;">Código</th>
+              <th>Indicador</th>
+              <th style="width: 130px;">Unidad</th>
+              <th style="width: 230px;">Competencia</th>
+              <th style="width: 155px;">Periodicidad</th>
+              <th style="width: 165px;">Estado / Gobernanza</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTabla"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const PERIODICIDADES = ["Mensual", "Trimestral", "Semestral", "Anual"];
+
+    // Paso 0: 15 KPI Estratégicos | Pasos 1..3: Muestra inicial de familias (ampliable hasta 21)
+    const CATALOGO = [
+      // Paso 0: 15 KPI Estratégicos
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-01", nombre: "Envíos postales totales", unidad: "Objetos (Nº)", perBase: "Mensual" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-02", nombre: "Variación interanual del tráfico", unidad: "Porcentaje (%)", perBase: "Mensual" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-03", nombre: "Paquetes movilizados", unidad: "Paquetes (Nº)", perBase: "Mensual" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-04", nombre: "Participación e-commerce en paquetería", unidad: "Porcentaje (%)", perBase: "Trimestral" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-05", nombre: "Envíos internacionales", unidad: "Objetos (Nº)", perBase: "Mensual" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-06", nombre: "Valor exportado vía postal", unidad: "USD / Bs", perBase: "Mensual" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-07", nombre: "Operadores activos", unidad: "Operadores (Nº)", perBase: "Trimestral" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-08", nombre: "Puntos postales operativos", unidad: "Puntos (Nº)", perBase: "Mensual" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-09", nombre: "Población con cobertura postal", unidad: "Porcentaje (%)", perBase: "Semestral" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-10", nombre: "Cobertura municipal", unidad: "Porcentaje (%)", perBase: "Semestral" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-11", nombre: "Tiempo medio de entrega nacional", unidad: "Días promedio", perBase: "Mensual" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-12", nombre: "Entregas dentro del plazo", unidad: "Porcentaje (%)", perBase: "Mensual" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-13", nombre: "Reclamos por 10.000 envíos", unidad: "Tasa × 10.000", perBase: "Mensual" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-14", nombre: "Ingresos del sector postal", unidad: "Bs / USD", perBase: "Trimestral" },
+      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-15", nombre: "Índice de Desarrollo Postal (IVDP)", unidad: "Escala 0–100", perBase: "Anual" },
+
+      // Paso 1: MER - Mercado y Estructura
+      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-001", nombre: "Operadores postales registrados", unidad: "Nº Operadores", perBase: "Trimestral" },
+      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-002", nombre: "Operadores postales activos", unidad: "Nº Operadores", perBase: "Trimestral" },
+      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-003", nombre: "Operadores públicos", unidad: "Nº Operadores", perBase: "Trimestral" },
+      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-004", nombre: "Operadores privados", unidad: "Nº Operadores", perBase: "Trimestral" },
+      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-005", nombre: "Operadores nacionales", unidad: "Nº Operadores", perBase: "Trimestral" },
+      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-006", nombre: "Operadores internacionales", unidad: "Nº Operadores", perBase: "Trimestral" },
+      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-007", nombre: "Operadores courier / express", unidad: "Nº Operadores", perBase: "Trimestral" },
+      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-008", nombre: "Nuevas habilitaciones", unidad: "Nº Período", perBase: "Trimestral" },
+      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-009", nombre: "Ceses o suspensiones", unidad: "Nº Período", perBase: "Trimestral" },
+      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-010", nombre: "Índice de concentración (HHI)", unidad: "Puntos HHI", perBase: "Anual" },
+
+      // Paso 2: INF - Infraestructura Postal
+      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-001", nombre: "Oficinas postales totales", unidad: "Unidades (Nº)", perBase: "Trimestral" },
+      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-002", nombre: "Oficinas postales operativas", unidad: "Unidades (Nº)", perBase: "Trimestral" },
+      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-003", nombre: "Agencias y puntos tercerizados", unidad: "Unidades (Nº)", perBase: "Trimestral" },
+      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-004", nombre: "Centros de clasificación", unidad: "Unidades (Nº)", perBase: "Trimestral" },
+      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-005", nombre: "Centros de distribución", unidad: "Unidades (Nº)", perBase: "Trimestral" },
+      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-006", nombre: "Hubs logísticos", unidad: "Unidades (Nº)", perBase: "Trimestral" },
+      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-007", nombre: "Oficinas de cambio internacional", unidad: "Unidades (Nº)", perBase: "Trimestral" },
+      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-008", nombre: "Lockers y puntos automáticos", unidad: "Unidades (Nº)", perBase: "Trimestral" },
+      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-009", nombre: "Vehículos operativos", unidad: "Vehículos (Nº)", perBase: "Trimestral" },
+      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-010", nombre: "Capacidad de procesamiento", unidad: "Objetos / Hora", perBase: "Semestral" }
+    ];
+
+    const STORAGE_KEY = "ipostel_obs_estado_v1";
+    let pasoActual = 0;
+
+    function cargarEstado() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function guardarEstado(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function obtenerRegistro(direccion, item) {
+      const estado = cargarEstado();
+      const key = `${direccion}::${item.codigo}`;
+      return estado[key] || {
+        competencia: null,
+        periodicidad: item.perBase,
+        bloqueado: false,
+        solicitudPendiente: null
+      };
+    }
+
+    function setRegistro(direccion, codigo, patch) {
+      const estado = cargarEstado();
+      const key = `${direccion}::${codigo}`;
+      estado[key] = { ...(estado[key] || {}), ...patch };
+      guardarEstado(estado);
+    }
+
+    function construirBarraPasos() {
+      const pasos = [...new Set(CATALOGO.map(i => i.paso))].sort((a, b) => a - b);
+      const cont = document.getElementById("barraPasos");
+      cont.innerHTML = pasos.map(p => {
+        const label = p === 0 ? "Paso 0: 15 KPI" : `Familia ${p}`;
+        return `<button class="btn btn-outline-dark btn-sm paso-pill ${p === pasoActual ? "active" : ""}" onclick="irAPaso(${p})">${label}</button>`;
+      }).join("");
+    }
+
+    function irAPaso(p) {
+      const pasos = [...new Set(CATALOGO.map(i => i.paso))].sort((a, b) => a - b);
+      if (!pasos.includes(p)) return;
+      pasoActual = p;
+      renderizarPaso();
+    }
+
+    function cambiarPaso(delta) {
+      const pasos = [...new Set(CATALOGO.map(i => i.paso))].sort((a, b) => a - b);
+      const idx = pasos.indexOf(pasoActual);
+      const nuevoIdx = Math.max(0, Math.min(pasos.length - 1, idx + delta));
+      pasoActual = pasos[nuevoIdx];
+      renderizarPaso();
+    }
+
+    function marcarCompetencia(codigo, valor) {
+      const dir = document.getElementById("selDireccion").value;
+      const item = CATALOGO.find(x => x.codigo === codigo);
+      const reg = obtenerRegistro(dir, item);
+      if (reg.bloqueado) return;
+      setRegistro(dir, codigo, { competencia: valor, periodicidad: reg.periodicidad || item.perBase });
+      renderizarPaso();
+    }
+
+    function cambiarPeriodicidad(codigo, per) {
+      const dir = document.getElementById("selDireccion").value;
+      const item = CATALOGO.find(x => x.codigo === codigo);
+      const reg = obtenerRegistro(dir, item);
+      if (reg.bloqueado) return;
+      setRegistro(dir, codigo, { competencia: reg.competencia, periodicidad: per });
+      renderizarPaso();
+    }
+
+    function guardarPasoActual() {
+      const dir = document.getElementById("selDireccion").value;
+      const items = CATALOGO.filter(x => x.paso === pasoActual);
+      let bloqueadosAhora = 0;
+
+      items.forEach(item => {
+        const reg = obtenerRegistro(dir, item);
+        if (!reg.bloqueado && reg.competencia) {
+          setRegistro(dir, item.codigo, {
+            competencia: reg.competencia,
+            periodicidad: reg.periodicidad || item.perBase,
+            bloqueado: true
+          });
+          bloqueadosAhora++;
+        }
+      });
+
+      renderizarPaso();
+      Swal.fire({
+        icon: "success",
+        title: "Pantalla guardada y bloqueada",
+        text: `Se bloquearon ${bloqueadosAhora} indicador(es) para "${dir}". Para modificarlos luego, deberá solicitarlo al Gerente del Observatorio Estadístico.`,
+        confirmButtonColor: "#0d3b66"
+      });
+    }
+
+    async function solicitarCambioGerente(codigo, nombre) {
+      const dir = document.getElementById("selDireccion").value;
+      const { value: motivo } = await Swal.fire({
+        title: `Solicitar cambio — ${codigo}`,
+        html: `<p class="text-muted small mb-2">${nombre}</p><p class="small">Esta solicitud se envía a la <strong>Gerencia del Observatorio Estadístico</strong> para su evaluación y desbloqueo.</p>`,
+        input: "textarea",
+        inputPlaceholder: "Explique el motivo del ajuste de competencia o periodicidad...",
+        showCancelButton: true,
+        confirmButtonText: "Enviar solicitud al Gerente",
+        cancelButtonText: "Cancelar",
+        confirmButtonColor: "#922b21",
+        inputValidator: (val) => !val || !val.trim() ? "Debe escribir un motivo" : undefined
+      });
+
+      if (motivo) {
+        setRegistro(dir, codigo, { solicitudPendiente: motivo.trim() });
+        renderizarPaso();
+        Swal.fire({
+          icon: "info",
+          title: "Solicitud registrada",
+          text: `Tu solicitud para ${codigo} quedó pendiente de aprobación por el Gerente del Observatorio Estadístico.`,
+          confirmButtonColor: "#0d3b66"
+        });
+      }
+    }
+
+    function renderizarPaso() {
+      construirBarraPasos();
+      const dir = document.getElementById("selDireccion").value;
+      const items = CATALOGO.filter(x => x.paso === pasoActual);
+      const familia = items[0]?.familia || `Paso ${pasoActual}`;
+
+      document.getElementById("tituloPaso").textContent =
+        pasoActual === 0 ? "Paso 0: 15 KPI Estratégicos" : `Paso ${pasoActual}: ${familia}`;
+      document.getElementById("subtituloPaso").textContent =
+        `Dirección: ${dir} · Total en pantalla: ${items.length} indicadores`;
+
+      let cntComp = 0;
+      let cntBloq = 0;
+
+      const tbody = document.getElementById("cuerpoTabla");
+      tbody.innerHTML = items.map(item => {
+        const reg = obtenerRegistro(dir, item);
+        if (reg.competencia === "COMPETENCIA") cntComp++;
+        if (reg.bloqueado) cntBloq++;
+
+        const esSi = reg.competencia === "COMPETENCIA";
+        const esNo = reg.competencia === "NO_COMPETENCIA";
+        const perMod = reg.periodicidad && reg.periodicidad !== item.perBase;
+
+        const optsPer = PERIODICIDADES.map(p =>
+          `<option value="${p}" ${reg.periodicidad === p ? "selected" : ""}>${p}</option>`
+        ).join("");
+
+        const estadoHtml = reg.bloqueado
+          ? `<span class="badge bg-secondary d-block mb-1">Bloqueado</span>
+             ${reg.solicitudPendiente
+               ? `<span class="badge bg-warning text-dark d-block">Pendiente Gerente</span>`
+               : `<button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="solicitarCambioGerente('${item.codigo}', '${item.nombre.replace(/'/g, "\\'")}')">Pedir cambio al Gerente</button>`}`
+          : `<span class="badge bg-light text-dark border">Editable</span>`;
+
+        return `
+          <tr class="${reg.bloqueado ? "fila-bloqueada" : ""}">
+            <td class="fw-bold text-nowrap">${item.codigo}</td>
+            <td>${item.nombre}</td>
+            <td><small class="text-muted">${item.unidad}</small></td>
+            <td>
+              <div class="btn-group btn-group-sm w-100" role="group">
+                <button type="button"
+                  class="btn btn-outline-success btn-competencia-si ${esSi ? "activa" : ""}"
+                  ${reg.bloqueado ? "disabled" : ""}
+                  onclick="marcarCompetencia('${item.codigo}', 'COMPETENCIA')">Competencia</button>
+                <button type="button"
+                  class="btn btn-outline-danger btn-competencia-no ${esNo ? "activa" : ""}"
+                  ${reg.bloqueado ? "disabled" : ""}
+                  onclick="marcarCompetencia('${item.codigo}', 'NO_COMPETENCIA')">No Comp.</button>
+              </div>
+            </td>
+            <td>
+              <select class="form-select form-select-sm select-periodicidad ${perMod ? "modificado" : ""}"
+                ${reg.bloqueado ? "disabled" : ""}
+                onchange="cambiarPeriodicidad('${item.codigo}', this.value)">
+                ${optsPer}
+              </select>
+            </td>
+            <td>${estadoHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("resumenEstado").innerHTML = `
+        <span class="badge bg-success px-3 py-2">Competencia: ${cntComp}</span>
+        <span class="badge bg-secondary px-3 py-2">Bloqueados: ${cntBloq}/${items.length}</span>
+      `;
+    }
+
+    renderizarPaso();
+  </script>
+</body>
+</html>
