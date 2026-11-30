@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPOSTEL · Acceso</title>
+<style>
+  :root {
+    --color-primario: #0d3b66;
+    --color-secundario: #922b21;
+    --color-acento: #c9a961;
+    --color-fondo: #f5f5f7;
+    --color-superficie: #ffffff;
+    --color-texto: #1a1a1a;
+    --color-texto-suave: #555;
+    --color-borde: #e0e0e0;
+    --color-error: #c0392b;
+    --color-exito: #27ae60;
+    --sombra: 0 2px 10px rgba(0,0,0,0.08);
+    --radio: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-primario: #4a90c2;
+      --color-secundario: #d4534a;
+      --color-acento: #e0c078;
+      --color-fondo: #121212;
+      --color-superficie: #1e1e1e;
+      --color-texto: #f0f0f0;
+      --color-texto-suave: #b0b0b0;
+      --color-borde: #333;
+      --color-error: #ff6b5c;
+      --color-exito: #4cd964;
+      --sombra: 0 2px 10px rgba(0,0,0,0.4);
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-size: 16px;
+    line-height: 1.5;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .contenedor {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .tarjeta {
+    background: var(--color-superficie);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    padding: 36px 28px 32px;
+    border-top: 4px solid var(--color-primario);
+  }
+
+  .logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .logo h1 {
+    font-size: 1.6rem;
+    color: var(--color-primario);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .logo p {
+    font-size: 0.85rem;
+    color: var(--color-texto-suave);
+    margin-top: 4px;
+  }
+
+  .logo .emblema {
+    display: inline-block;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-primario), var(--color-secundario));
+    margin-bottom: 12px;
+    color: #fff;
+    line-height: 56px;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .campo {
+    margin-bottom: 18px;
+  }
+
+  .campo label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-texto-suave);
+    margin-bottom: 6px;
+  }
+
+  .campo input {
+    width: 100%;
+    padding: 14px 14px;
+    font-size: 1rem;
+    border: 1.5px solid var(--color-borde);
+    border-radius: 8px;
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    transition: border-color 0.2s, background 0.2s;
+    min-height: 48px;
+  }
+
+  .campo input:focus {
+    outline: none;
+    border-color: var(--color-primario);
+    background: var(--color-superficie);
+  }
+
+  .boton {
+    width: 100%;
+    padding: 15px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--color-primario);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    min-height: 50px;
+    letter-spacing: 0.3px;
+  }
+
+  .boton:hover:not(:disabled) { background: var(--color-secundario); }
+  .boton:active:not(:disabled) { transform: scale(0.98); }
+  .boton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .mensaje {
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+    display: none;
+    line-height: 1.4;
+  }
+
+  .mensaje.error {
+    background: rgba(192, 57, 43, 0.12);
+    color: var(--color-error);
+    border-left: 4px solid var(--color-error);
+    display: block;
+  }
+
+  .mensaje.exito {
+    background: rgba(39, 174, 96, 0.12);
+    color: var(--color-exito);
+    border-left: 4px solid var(--color-exito);
+    display: block;
+  }
+
+  .mensaje.info {
+    background: rgba(74, 144, 194, 0.12);
+    color: var(--color-primario);
+    border-left: 4px solid var(--color-primario);
+    display: block;
+  }
+
+  .cargando {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: girar 0.7s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  @keyframes girar {
+    to { transform: rotate(360deg); }
+  }
+
+  .pie {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 0.78rem;
+    color: var(--color-texto-suave);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 769px) {
+    .tarjeta { padding: 44px 36px 40px; }
+    .logo h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+  <div class="tarjeta">
+    <div class="logo">
+      <div class="emblema">IP</div>
+      <h1>IPOSTEL</h1>
+      <p>Observatorio Estratégico Postal</p>
+    </div>
+
+    <div id="mensaje" class="mensaje" role="alert" aria-live="polite"></div>
+
+    <form id="formLogin" onsubmit="return false;">
+      <div class="campo">
+        <label for="usuario">Usuario</label>
+        <input type="text" id="usuario" name="usuario"
+               autocomplete="username" autocapitalize="off"
+               autocorrect="off" spellcheck="false" required>
+      </div>
+
+      <div class="campo">
+        <label for="clave">Clave</label>
+        <input type="password" id="clave" name="clave"
+               autocomplete="current-password" required>
+      </div>
+
+      <button type="submit" id="btnEntrar" class="boton">Iniciar sesión</button>
+    </form>
+
+    <div class="pie">
+      Sistema de control y seguimiento<br>
+      © IPOSTEL 2026
+    </div>
+  </div>
+</div>
+
+<?!= include('LoginJS'); ?>
+
+</body>
+</html>
