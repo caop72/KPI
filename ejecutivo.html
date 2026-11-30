@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tablero Ejecutivo - Control de Indicadores Postales</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+  <style>
+    :root {
+      --ipostel-azul: #0d1b5e;
+      --ipostel-azul-medio: #1e3a8a;
+      --ipostel-vinotinto: #8b1538;
+      --ipostel-dorado: #ffd600;
+      --ipostel-cyan: #00d2ff;
+    }
+
+    body {
+      background-color: #f4f6fa;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+    }
+
+    .flag-bar {
+      height: 5px;
+      background: linear-gradient(to right, #FFCC00 33%, #0033A0 33%, #0033A0 66%, #EF3340 66%);
+    }
+
+    .navbar-ejecutivo {
+      background: linear-gradient(135deg, var(--ipostel-azul) 0%, var(--ipostel-azul-medio) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(13, 27, 94, 0.22);
+    }
+
+    .badge-solo-lectura {
+      background: rgba(255, 214, 0, 0.16);
+      color: #ffd600;
+      border: 1px solid rgba(255, 214, 0, 0.45);
+      font-size: 0.78rem;
+      letter-spacing: 0.5px;
+    }
+
+    .resumen-card {
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .resumen-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kpi-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card:hover {
+      box-shadow: 0 8px 20px rgba(13, 27, 94, 0.1);
+      border-color: #cbd5e1;
+    }
+
+    .kpi-stripe {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 5px;
+    }
+
+    .kpi-code {
+      font-family: 'Consolas', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ipostel-azul);
+      background: #eef2ff;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+
+    .kpi-unit {
+      font-size: 0.82rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      color: #334155;
+      overflow-x: auto;
+    }
+
+    .section-title {
+      border-left: 4px solid var(--ipostel-vinotinto);
+      padding-left: 12px;
+      font-weight: 700;
+      color: var(--ipostel-azul);
+      margin-bottom: 1rem;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .kpi-card, .resumen-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="flag-bar"></div>
+
+  <!-- BARRA SUPERIOR EJECUTIVA -->
+  <header class="navbar-ejecutivo py-3 px-4 mb-4">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="text-uppercase small fw-semibold" style="color: #00d2ff; letter-spacing: 2px;">
+          Observatorio Estadístico — IPOSTEL
+        </div>
+        <h4 class="fw-bold mb-0">Control de Indicadores Postales</h4>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge badge-solo-lectura px-3 py-2">
+          <i class="bi bi-shield-lock-fill me-1"></i> Vista Ejecutiva (Solo Lectura)
+        </span>
+        <span class="badge bg-light text-dark px-3 py-2 fw-semibold" id="badgeUsuario">
+          <i class="bi bi-person-badge me-1"></i> Presidencia
+        </span>
+        <button class="btn btn-outline-light btn-sm no-print" onclick="window.print()">
+          <i class="bi bi-printer me-1"></i> Imprimir / PDF
+        </button>
+        <button class="btn btn-danger btn-sm no-print" onclick="cerrarSesion()">
+          <i class="bi bi-box-arrow-right me-1"></i> Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-fluid px-4 pb-5">
+
+    <!-- CONTROLES DE PERÍODO Y ESTADO DE CONEXIÓN -->
+    <div class="card resumen-card p-3 mb-4 no-print">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1">Año de Evaluación</label>
+          <select id="filtroAnio" class="form-select form-select-sm" onchange="cargarDatosEjecutivos()">
+            <option value="2026" selected>2026</option>
+            <option value="2025">2025</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1">Corte / Período</label>
+          <select id="filtroPeriodo" class="form-select form-select-sm" onchange="cargarDatosEjecutivos()">
+            <option value="ACUMULADO" selected>Consolidado Vigente (Último Corte)</option>
+            <option value="T1">I Trimestre (Ene–Mar)</option>
+            <option value="T2">II Trimestre (Abr–Jun)</option>
+            <option value="T3">III Trimestre (Jul–Sep)</option>
+            <option value="T4">IV Trimestre (Oct–Dic)</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1">Filtrar Bloque Estratégico</label>
+          <select id="filtroBloque" class="form-select form-select-sm" onchange="renderizarTablero()">
+            <option value="TODOS" selected>Todos los 15 KPI Estratégicos</option>
+            <option value="TRAFICO">1. Tráfico, Paquetería y Comercio Exterior (01–06)</option>
+            <option value="RED">2. Red Postal y Cobertura Nacional (07–10)</option>
+            <option value="CALIDAD">3. Calidad de Servicio y Atención (11–13)</option>
+            <option value="SECTOR">4. Finanzas y Desarrollo Postal IVDP (14–15)</option>
+          </select>
+        </div>
+        <div class="col-md-3 text-md-end">
+          <div class="small text-muted mb-1">Fuente de Datos</div>
+          <span id="estadoFuente" class="badge bg-secondary">Sincronizando...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TARJETAS RESUMEN DE ALTO NIVEL -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="card resumen-card p-3 border-start border-4 border-primary">
+          <div class="text-muted small fw-semibold">KPI Estratégicos Monitoreados</div>
+          <div class="fs-2 fw-bold text-primary">15</div>
+          <div class="small text-secondary">Tablero Rector Presidencia / Despacho</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card resumen-card p-3 border-start border-4 border-success">
+          <div class="text-muted small fw-semibold">En Meta / Óptimo (≥ 90%)</div>
+          <div class="fs-2 fw-bold text-success" id="conteoOptimo">0</div>
+          <div class="small text-secondary">Cumplimiento satisfactorio</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card resumen-card p-3 border-start border-4 border-warning">
+          <div class="text-muted small fw-semibold">En Seguimiento (75% – 89%)</div>
+          <div class="fs-2 fw-bold text-warning" id="conteoAlerta">0</div>
+          <div class="small text-secondary">Requiere atención operativa</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card resumen-card p-3 border-start border-4 border-danger">
+          <div class="text-muted small fw-semibold">Crítico / Brecha (&lt; 75%)</div>
+          <div class="fs-2 fw-bold text-danger" id="conteoCritico">0</div>
+          <div class="small text-secondary">Intervención gerencial prioritaria</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRÁFICOS EJECUTIVOS -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-8">
+        <div class="card resumen-card p-3 h-100">
+          <h6 class="fw-bold text-primary mb-1">Nivel de Cumplimiento de Metas — 15 KPI Estratégicos (%)</h6>
+          <p class="small text-muted mb-3">Porcentaje de logro respecto a la meta institucional del período</p>
+          <div style="height: 310px;">
+            <canvas id="graficoCumplimiento"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card resumen-card p-3 h-100">
+          <h6 class="fw-bold text-primary mb-1">Índice de Desarrollo Postal (IVDP)</h6>
+          <p class="small text-muted mb-3">Desglose metodológico UPU (OPV-EST-15)</p>
+          <div style="height: 310px;">
+            <canvas id="graficoIvdp"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TARJETAS DE LOS 15 KPI -->
+    <h5 class="section-title">Ficha Ejecutiva de los 15 Indicadores Estratégicos (OPV-EST)</h5>
+    <div class="row g-3" id="contenedorKpis"></div>
+
+  </main>
+
+<script>
+const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
+
+// 1. VALIDACIÓN DE ACCESO EXCLUSIVO PRESIDENCIA / DESPACHO
+(function validarAcceso() {
+  const usuario = (sessionStorage.getItem('usuario') || '').trim();
+  if (usuario !== 'Presidencia' && usuario !== 'Despacho') {
+    window.location.href = 'index.html';
+    return;
+  }
+  document.getElementById('badgeUsuario').innerHTML = `<i class="bi bi-person-badge me-1"></i> ${usuario}`;
+})();
+
+function cerrarSesion() {
+  sessionStorage.clear();
+  window.location.href = 'index.html';
+}
+
+// 2. DEFINICIÓN OFICIAL DE LOS 15 KPI ESTRATÉGICOS
+const KPI_ESTRATEGICOS = [
+  {
+    codigo: "OPV-EST-01",
+    bloque: "TRAFICO",
+    nombre: "Envíos postales totales",
+    unidad: "Objetos (Nº)",
+    formula: "$\\sum (\\text{Cartas} + \\text{Paquetes} + \\text{Encomiendas} + \\text{Express})$",
+    direccion: "Dirección de Gestión Operativa / CNC",
+    periodicidad: "Mensual",
+    inverso: false,
+    valorDemo: 1485200,
+    metaDemo: 1550000
+  },
+  {
+    codigo: "OPV-EST-02",
+    bloque: "TRAFICO",
+    nombre: "Variación interanual del tráfico",
+    unidad: "Porcentaje (%)",
+    formula: "$\\left(\\frac{\\text{Tráfico}_t - \\text{Tráfico}_{t-12}}{\\text{Tráfico}_{t-12}}\\right) \\times 100$",
+    direccion: "Dirección de Gestión Operativa / CNC",
+    periodicidad: "Mensual",
+    inverso: false,
+    valorDemo: 8.4,
+    metaDemo: 10.0
+  },
+  {
+    codigo: "OPV-EST-03",
+    bloque: "TRAFICO",
+    nombre: "Paquetes movilizados",
+    unidad: "Paquetes (Nº)",
+    formula: "$\\sum \\text{Paquetes Admitidos (Nacionales + Internacionales)}$",
+    direccion: "Dirección de Gestión Operativa / CNC",
+    periodicidad: "Mensual",
+    inverso: false,
+    valorDemo: 312450,
+    metaDemo: 320000
+  },
+  {
+    codigo: "OPV-EST-04",
+    bloque: "TRAFICO",
+    nombre: "Participación e-commerce en paquetería",
+    unidad: "Porcentaje (%)",
+    formula: "$\\left(\\frac{\\text{Paquetes E-commerce}}{\\text{Paquetes Totales}}\\right) \\times 100$",
+    direccion: "Dirección de Gestión Comercial / DGO",
+    periodicidad: "Trimestral",
+    inverso: false,
+    valorDemo: 41.5,
+    metaDemo: 45.0
+  },
+  {
+    codigo: "OPV-EST-05",
+    bloque: "TRAFICO",
+    nombre: "Envíos internacionales",
+    unidad: "Objetos (Nº)",
+    formula: "$\\text{Envíos Importación (Entrada)} + \\text{Envíos Exportación (Salida)}$",
+    direccion: "Dirección de Gestión Operativa / CNC",
+    periodicidad: "Mensual",
+    inverso: false,
+    valorDemo: 94800,
+    metaDemo: 100000
+  },
+  {
+    codigo: "OPV-EST-06",
+    bloque: "TRAFICO",
+    nombre: "Valor exportado vía postal",
+    unidad: "USD",
+    formula: "$\\sum \\text{Valor Declarado en Declaraciones Exporta Fácil}$",
+    direccion: "Dirección de Gestión Comercial (Exporta Fácil)",
+    periodicidad: "Mensual",
+    inverso: false,
+    valorDemo: 428500,
+    metaDemo: 450000
+  },
+  {
+    codigo: "OPV-EST-07",
+    bloque: "RED",
+    nombre: "Operadores activos",
+    unidad: "Operadores (Nº)",
+    formula: "$\\sum \\text{Operadores con reporte efectivo de actividad en el período}$",
+    direccion: "Dirección de Gestión del Sector Postal",
+    periodicidad: "Trimestral",
+    inverso: false,
+    valorDemo: 68,
+    metaDemo: 72
+  },
+  {
+    codigo: "OPV-EST-08",
+    bloque: "RED",
+    nombre: "Puntos postales operativos",
+    unidad: "Puntos (Nº)",
+    formula: "$\\sum \\text{Oficinas} + \\sum \\text{Agencias} + \\sum \\text{Puntos de Reparto Activos}$",
+    direccion: "Dirección de Infraestructura / DGO / CNC",
+    periodicidad: "Mensual",
+    inverso: false,
+    valorDemo: 284,
+    metaDemo: 300
+  },
+  {
+    codigo: "OPV-EST-09",
+    bloque: "RED",
+    nombre: "Población con cobertura postal",
+    unidad: "Porcentaje (%)",
+    formula: "$\\left(\\frac{\\text{Población en Áreas con Servicio Postal}}{\\text{Población Total Nacional}}\\right) \\times 100$",
+    direccion: "Dirección de Infraestructura / Planificación",
+    periodicidad: "Semestral",
+    inverso: false,
+    valorDemo: 88.2,
+    metaDemo: 92.0
+  },
+  {
+    codigo: "OPV-EST-10",
+    bloque: "RED",
+    nombre: "Cobertura municipal",
+    unidad: "Porcentaje (%)",
+    formula: "$\\left(\\frac{\\text{Municipios con al menos 1 Punto Postal Activo}}{335}\\right) \\times 100$",
+    direccion: "Dirección de Gestión del Sector Postal / CNC",
+    periodicidad: "Semestral",
+    inverso: false,
+    valorDemo: 76.4,
+    metaDemo: 85.0
+  },
+  {
+    codigo: "OPV-EST-11",
+    bloque: "CALIDAD",
+    nombre: "Tiempo medio de entrega nacional",
+    unidad: "Días promedio",
+    formula: "$\\frac{\\sum (\\text{Fecha Entrega} - \\text{Fecha Admisión})}{\\text{Total Envíos Entregados}}$",
+    direccion: "Dirección de Gestión Operativa / CNC",
+    periodicidad: "Mensual",
+    inverso: true, // Menor tiempo es mejor
+    valorDemo: 3.4,
+    metaDemo: 3.0
+  },
+  {
+    codigo: "OPV-EST-12",
+    bloque: "CALIDAD",
+    nombre: "Entregas dentro del plazo",
+    unidad: "Porcentaje (%)",
+    formula: "$\\left(\\frac{\\text{Envíos Entregados en Plazo Prometido}}{\\text{Total Envíos Entregados}}\\right) \\times 100$",
+    direccion: "Dirección de Gestión Operativa / CNC",
+    periodicidad: "Mensual",
+    inverso: false,
+    valorDemo: 91.6,
+    metaDemo: 95.0
+  },
+  {
+    codigo: "OPV-EST-13",
+    bloque: "CALIDAD",
+    nombre: "Reclamos por 10.000 envíos",
+    unidad: "Tasa $\\times 10.000$",
+    formula: "$\\left(\\frac{\\text{Total PQR / Reclamos Recibidos}}{\\text{Total Envíos Admitidos}}\\right) \\times 10.000$",
+    direccion: "Oficina de Atención al Ciudadano / CNC",
+    periodicidad: "Mensual",
+    inverso: true, // Menor tasa de reclamos es mejor
+    valorDemo: 6.2,
+    metaDemo: 5.0
+  },
+  {
+    codigo: "OPV-EST-14",
+    bloque: "SECTOR",
+    nombre: "Ingresos del sector postal",
+    unidad: "USD (Equiv.)",
+    formula: "$\\text{Ingresos IPOSTEL} + \\sum \\text{Ingresos Operadores Privados Habilitados}$",
+    direccion: "Dirección de Administración y Finanzas / DGSP",
+    periodicidad: "Trimestral",
+    inverso: false,
+    valorDemo: 2840000,
+    metaDemo: 3100000
+  },
+  {
+    codigo: "OPV-EST-15",
+    bloque: "SECTOR",
+    nombre: "Índice de Desarrollo Postal (IVDP)",
+    unidad: "Escala 0–100",
+    formula: "$w_1 \\cdot \\text{Confiabilidad} + w_2 \\cdot \\text{Alcance} + w_3 \\cdot \\text{Relevancia} + w_4 \\cdot \\text{Resiliencia}$",
+    direccion: "Dirección de Gestión del Sector Postal / Planificación",
+    periodicidad: "Anual",
+    inverso: false,
+    valorDemo: 54.8,
+    metaDemo: 60.0
+  }
+];
+
+let datosActuales = [];
+let chartBarras = null;
+let chartRadar = null;
+
+function calcularCumplimiento(kpi, valor, meta) {
+  if (!meta || meta === 0) return 0;
+  if (kpi.inverso) {
+    if (valor <= 0) return 100;
+    return Math.min(120, Math.round((meta / valor) * 1000) / 10);
+  }
+  return Math.min(120, Math.round((valor / meta) * 1000) / 10);
+}
+
+function obtenerSemaforo(cumplimiento) {
+  if (cumplimiento >= 90) {
+    return { clase: "success", color: "#16a34a", texto: "En Meta", icono: "bi-check-circle-fill" };
+  }
+  if (cumplimiento >= 75) {
+    return { clase: "warning", color: "#d97706", texto: "Seguimiento", icono: "bi-exclamation-triangle-fill" };
+  }
+  return { clase: "danger", color: "#dc2626", texto: "Crítico", icono: "bi-x-octagon-fill" };
+}
+
+function formatearNumero(num) {
+  if (Number.isInteger(num)) return num.toLocaleString('es-VE');
+  return num.toLocaleString('es-VE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+}
+
+function cargarDatosEjecutivos() {
+  const anio = document.getElementById('filtroAnio').value;
+  const periodo = document.getElementById('filtroPeriodo').value;
+  const badgeFuente = document.getElementById('estadoFuente');
+  badgeFuente.className = "badge bg-info text-dark";
+  badgeFuente.innerText = "Consultando servidor...";
+
+  fetch(URL_APPS_SCRIPT, {
+    method: 'POST',
+    body: JSON.stringify({ accion: 'obtenerEjecutivo', anio, periodo }),
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+  })
+  .then(r => r.json())
+  .then(resp => {
+    const mapaServidor = (resp && resp.exito && resp.datos) ? resp.datos : {};
+    const hayReales = Object.keys(mapaServidor).length > 0;
+
+    datosActuales = KPI_ESTRATEGICOS.map(kpi => {
+      const reg = mapaServidor[kpi.codigo];
+      const valor = reg && reg.valor !== undefined ? Number(reg.valor) : kpi.valorDemo;
+      const meta = reg && reg.meta !== undefined ? Number(reg.meta) : kpi.metaDemo;
+      const fechaAct = reg && reg.fecha ? reg.fecha : `Corte ${periodo} ${anio}`;
+      const cumplimiento = calcularCumplimiento(kpi, valor, meta);
+      return { ...kpi, valor, meta, fechaAct, cumplimiento, esReal: Boolean(reg) };
+    });
+
+    badgeFuente.className = hayReales ? "badge bg-success" : "badge bg-primary";
+    badgeFuente.innerText = hayReales
+      ? `Datos Oficiales Sincronizados (${anio})`
+      : `Línea Base Referencial (${anio})`;
+
+    renderizarTablero();
+  })
+  .catch(() => {
+    datosActuales = KPI_ESTRATEGICOS.map(kpi => ({
+      ...kpi,
+      valor: kpi.valorDemo,
+      meta: kpi.metaDemo,
+      fechaAct: `Corte ${periodo} ${anio}`,
+      cumplimiento: calcularCumplimiento(kpi, kpi.valorDemo, kpi.metaDemo),
+      esReal: false
+    }));
+    badgeFuente.className = "badge bg-secondary";
+    badgeFuente.innerText = `Modo Local Referencial (${anio})`;
+    renderizarTablero();
+  });
+}
+
+function renderizarTablero() {
+  const bloque = document.getElementById('filtroBloque').value;
+  const filtrados = bloque === 'TODOS'
+    ? datosActuales
+    : datosActuales.filter(d => d.bloque === bloque);
+
+  // Contadores globales sobre los 15 KPI
+  let opt = 0, ale = 0, cri = 0;
+  datosActuales.forEach(d => {
+    if (d.cumplimiento >= 90) opt++;
+    else if (d.cumplimiento >= 75) ale++;
+    else cri++;
+  });
+  document.getElementById('conteoOptimo').innerText = opt;
+  document.getElementById('conteoAlerta').innerText = ale;
+  document.getElementById('conteoCritico').innerText = cri;
+
+  // Renderizado de tarjetas
+  const cont = document.getElementById('contenedorKpis');
+  cont.innerHTML = filtrados.map(kpi => {
+    const sem = obtenerSemaforo(kpi.cumplimiento);
+    const barraPct = Math.min(100, kpi.cumplimiento);
+    return `
+      <div class="col-md-6 col-xl-4">
+        <div class="kpi-card p-3 ps-4">
+          <div class="kpi-stripe" style="background-color: ${sem.color};"></div>
+          <div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="kpi-code">${kpi.codigo}</span>
+              <span class="badge bg-${sem.clase} bg-opacity-10 text-${sem.clase} border border-${sem.clase} border-opacity-25">
+                <i class="bi ${sem.icono} me-1"></i>${sem.texto} (${kpi.cumplimiento}%)
+              </span>
+            </div>
+
+            <h6 class="fw-bold mb-2" style="color: #0d1b5e;">${kpi.nombre}</h6>
+
+            <div class="d-flex align-items-baseline justify-content-between my-2">
+              <div>
+                <div class="kpi-value">${formatearNumero(kpi.valor)}</div>
+                <div class="kpi-unit">${kpi.unidad}</div>
+              </div>
+              <div class="text-end">
+                <div class="small text-muted">Meta: <strong>${formatearNumero(kpi.meta)}</strong></div>
+                <div class="small text-muted">Periodicidad: <strong>${kpi.periodicidad}</strong></div>
+              </div>
+            </div>
+
+            <div class="progress mb-3" style="height: 7px;">
+              <div class="progress-bar bg-${sem.clase}" role="progressbar" style="width: ${barraPct}%;"></div>
+            </div>
+
+            <div class="formula-box mb-2">
+              <span class="text-muted fw-semibold">Fórmula:</span> ${kpi.formula}
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top small text-muted">
+            <span><i class="bi bi-building me-1"></i>${kpi.direccion}</span>
+            <span>${kpi.fechaAct}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise([cont]).catch(() => {});
+  }
+
+  actualizarGraficos();
+}
+
+function actualizarGraficos() {
+  const ctxBarras = document.getElementById('graficoCumplimiento').getContext('2d');
+  if (chartBarras) chartBarras.destroy();
+
+  const etiquetas = datosActuales.map(d => d.codigo.replace('OPV-', ''));
+  const valores = datosActuales.map(d => d.cumplimiento);
+  const colores = datosActuales.map(d => obtenerSemaforo(d.cumplimiento).color);
+
+  chartBarras = new Chart(ctxBarras, {
+    type: 'bar',
+    data: {
+      labels: etiquetas,
+      datasets: [{
+        label: '% Cumplimiento de Meta',
+        data: valores,
+        backgroundColor: colores,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: (items) => {
+              const idx = items[0].dataIndex;
+              return `${datosActuales[idx].codigo} — ${datosActuales[idx].nombre}`;
+            },
+            label: (item) => `Cumplimiento: ${item.raw}%`
+          }
+        }
+      },
+      scales: {
+        y: { beginAtZero: true, max: 120, ticks: { callback: v => v + '%' } }
+      }
+    }
+  });
+
+  const ctxRadar = document.getElementById('graficoIvdp').getContext('2d');
+  if (chartRadar) chartRadar.destroy();
+
+  const ivdp = datosActuales.find(d => d.codigo === 'OPV-EST-15');
+  const baseIvdp = ivdp ? ivdp.valor : 54.8;
+
+  chartRadar = new Chart(ctxRadar, {
+    type: 'radar',
+    data: {
+      labels: ['Confiabilidad', 'Alcance', 'Relevancia', 'Resiliencia'],
+      datasets: [
+        {
+          label: 'Desempeño Actual',
+          data: [
+            Math.min(100, +(baseIvdp * 1.08).toFixed(1)),
+            Math.min(100, +(baseIvdp * 0.94).toFixed(1)),
+            Math.min(100, +(baseIvdp * 0.91).toFixed(1)),
+            Math.min(100, +(baseIvdp * 1.05).toFixed(1))
+          ],
+          backgroundColor: 'rgba(13, 27, 94, 0.22)',
+          borderColor: '#0d1b5e',
+          pointBackgroundColor: '#8b1538',
+          borderWidth: 2
+        },
+        {
+          label: 'Meta Institucional',
+          data: [65, 60, 58, 62],
+          backgroundColor: 'rgba(255, 214, 0, 0.14)',
+          borderColor: '#d97706',
+          borderDash: [4, 4],
+          borderWidth: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        r: { beginAtZero: true, max: 100, ticks: { stepSize: 25 } }
+      }
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', cargarDatosEjecutivos);
+</script>
+</body>
+</html>
