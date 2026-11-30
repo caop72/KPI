@@ -136,13 +136,13 @@
         <span class="badge bg-info text-dark px-3 py-2 fw-semibold">
           <i class="bi bi-graph-up-arrow me-1"></i> Observatorio Estratégico
         </span>
-        <button class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalInformeSlides" onclick="construirInformeSlides()">
+        <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalInformeSlides" onclick="construirInformeSlides()">
           <i class="bi bi-easel2-fill me-1"></i> Generar Informe (Tipo Slides)
         </button>
-        <button class="btn btn-outline-light btn-sm" onclick="exportarCsvFiltrado()">
+        <button type="button" class="btn btn-outline-light btn-sm" onclick="exportarCsvFiltrado()">
           <i class="bi bi-filetype-csv me-1"></i> Exportar CSV
         </button>
-        <button class="btn btn-danger btn-sm" onclick="cerrarSesion()">
+        <button type="button" class="btn btn-danger btn-sm" onclick="cerrarSesion()">
           <i class="bi bi-box-arrow-right me-1"></i> Salir
         </button>
       </div>
@@ -187,26 +187,26 @@
     <section class="panel-card p-3 mb-4 no-print">
       <div class="d-flex justify-content-between align-items-center mb-2">
         <h6 class="fw-bold text-primary mb-0"><i class="bi bi-funnel-fill me-1"></i> Filtros Múltiples de Exploración</h6>
-        <button class="btn btn-link btn-sm text-decoration-none p-0" onclick="limpiarFiltros()">Limpiar filtros</button>
+        <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" onclick="limpiarFiltros()">Limpiar filtros</button>
       </div>
 
       <div class="row g-3">
         <div class="col-md-3">
-          <label class="form-label small fw-semibold">Dirección / Unidad Responsable</label>
+          <label for="filtroDireccion" class="form-label small fw-semibold">Dirección / Unidad Responsable</label>
           <select id="filtroDireccion" class="form-select form-select-sm" onchange="aplicarFiltros()">
             <option value="TODAS">Todas las Direcciones / Áreas</option>
           </select>
         </div>
 
         <div class="col-md-3">
-          <label class="form-label small fw-semibold">Familia / Dimensión</label>
+          <label for="filtroFamilia" class="form-label small fw-semibold">Familia / Dimensión</label>
           <select id="filtroFamilia" class="form-select form-select-sm" onchange="aplicarFiltros()">
             <option value="TODAS">Todas las Familias (00 a 21)</option>
           </select>
         </div>
 
         <div class="col-md-2">
-          <label class="form-label small fw-semibold">Periodicidad</label>
+          <label for="filtroPeriodicidad" class="form-label small fw-semibold">Periodicidad</label>
           <select id="filtroPeriodicidad" class="form-select form-select-sm" onchange="aplicarFiltros()">
             <option value="TODAS">Todas</option>
             <option value="Mensual">Mensual</option>
@@ -217,7 +217,7 @@
         </div>
 
         <div class="col-md-2">
-          <label class="form-label small fw-semibold">Estado Semáforo</label>
+          <label for="filtroEstado" class="form-label small fw-semibold">Estado Semáforo</label>
           <select id="filtroEstado" class="form-select form-select-sm" onchange="aplicarFiltros()">
             <option value="TODOS">Todos</option>
             <option value="OPTIMO">Óptimo (≥ 90%)</option>
@@ -227,7 +227,7 @@
         </div>
 
         <div class="col-md-2">
-          <label class="form-label small fw-semibold">Buscar Código / Nombre</label>
+          <label for="filtroTexto" class="form-label small fw-semibold">Buscar Código / Nombre</label>
           <input type="text" id="filtroTexto" class="form-control form-control-sm" placeholder="Ej. OPV-TRA o IVDP" oninput="aplicarFiltros()">
         </div>
       </div>
@@ -243,8 +243,8 @@
           <div class="small text-muted">Marca uno o varios indicadores en la tabla inferior para compararlos o incluirlos en el informe Slides.</div>
         </div>
         <div class="d-flex flex-wrap gap-2">
-          <button class="btn btn-outline-primary btn-sm" onclick="seleccionarVisibles()">Seleccionar visibles</button>
-          <button class="btn btn-outline-secondary btn-sm" onclick="limpiarSeleccion()">Limpiar selección</button>
+          <button type="button" class="btn btn-outline-primary btn-sm" onclick="seleccionarVisibles()">Seleccionar visibles</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="limpiarSeleccion()">Limpiar selección</button>
           <select id="tipoGrafico" class="form-select form-select-sm" style="width: auto;" onchange="renderizarGraficoSeleccion()">
             <option value="bar">Barras (% Cumplimiento)</option>
             <option value="line">Línea de Tendencia</option>
@@ -316,18 +316,18 @@
           <div class="card border-0 shadow-sm mb-4 p-3">
             <div class="row g-3 align-items-end">
               <div class="col-md-5">
-                <label class="form-label small fw-bold">Destinatarios (Correos separados por coma)</label>
+                <label for="correosDestino" class="form-label small fw-bold">Destinatarios (Correos separados por coma)</label>
                 <input type="text" id="correosDestino" class="form-control form-control-sm" placeholder="presidencia@ipostel.gob.ve, despacho@ipostel.gob.ve">
               </div>
               <div class="col-md-4">
-                <label class="form-label small fw-bold">Asunto del Informe</label>
+                <label for="asuntoInforme" class="form-label small fw-bold">Asunto del Informe</label>
                 <input type="text" id="asuntoInforme" class="form-control form-control-sm" value="Informe Ejecutivo — Control de Indicadores Postales (IPOSTEL)">
               </div>
               <div class="col-md-3 d-flex gap-2">
-                <button class="btn btn-success btn-sm w-100 fw-semibold" onclick="enviarInformeCorreo()">
+                <button type="button" class="btn btn-success btn-sm w-100 fw-semibold" onclick="enviarInformeCorreo()">
                   <i class="bi bi-envelope-paper-fill me-1"></i> Remitir Correo
                 </button>
-                <button class="btn btn-outline-dark btn-sm" onclick="window.print()" title="Imprimir o guardar PDF">
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="window.print()" title="Imprimir o guardar PDF">
                   <i class="bi bi-printer"></i>
                 </button>
               </div>
@@ -345,28 +345,20 @@
   <script>
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
 
-    (function validarSesionObservatorio() {
-      const usuario = (sessionStorage.getItem('usuario') || '').trim();
-      const rol = (sessionStorage.getItem('rol') || '').trim();
-      if (!usuario && !rol) {
-        // Permite apertura directa en pruebas locales si se desea, o redirige si se exige login estricto
-      }
-    })();
-
     function cerrarSesion() {
       sessionStorage.clear();
-      window.location.href = 'index.html';
+      window.location.href = "index.html";
     }
 
-    const baseCatalogo = (typeof CATALOGO_INDICADORES !== 'undefined' && Array.isArray(CATALOGO_INDICADORES))
+    const baseCatalogo = (typeof CATALOGO_INDICADORES !== "undefined" && Array.isArray(CATALOGO_INDICADORES))
       ? CATALOGO_INDICADORES
       : [];
 
-    // Enriquecimiento determinístico de referencia mientras se sincronizan valores reales desde Apps Script
     let registrosEnriquecidos = baseCatalogo.map((item, idx) => {
-      const hash = ((idx * 17 + 29) % 42); // entre 0 y 41
+      const hash = ((idx * 17 + 29) % 42);
       const cumplimiento = Math.min(115, Math.max(58, 64 + hash));
-      const meta = item.unidad.includes('Porcentaje') || item.unidad.includes('0–100') ? 100 : (1000 + idx * 125);
+      const unidad = item.unidad || "";
+      const meta = unidad.includes("Porcentaje") || unidad.includes("0–100") ? 100 : (1000 + idx * 125);
       const valor = +(meta * (cumplimiento / 100)).toFixed(1);
       return {
         ...item,
@@ -383,12 +375,12 @@
     let graficoComp = null;
 
     function inicializarFiltros() {
-      const selDir = document.getElementById('filtroDireccion');
-      const selFam = document.getElementById('filtroFamilia');
+      const selDir = document.getElementById("filtroDireccion");
+      const selFam = document.getElementById("filtroFamilia");
 
       const direcciones = [...new Set(registrosEnriquecidos.map(x => x.direccionBase).filter(Boolean))].sort();
       direcciones.forEach(d => {
-        const opt = document.createElement('option');
+        const opt = document.createElement("option");
         opt.value = d;
         opt.textContent = d;
         selDir.appendChild(opt);
@@ -396,36 +388,36 @@
 
       const familias = [...new Set(registrosEnriquecidos.map(x => x.familia).filter(Boolean))];
       familias.forEach(f => {
-        const opt = document.createElement('option');
+        const opt = document.createElement("option");
         opt.value = f;
         opt.textContent = f;
         selFam.appendChild(opt);
       });
 
-      document.getElementById('statTotalCatalogo').innerText = registrosEnriquecidos.length;
+      document.getElementById("statTotalCatalogo").innerText = registrosEnriquecidos.length;
     }
 
     function obtenerEstadoCumplimiento(pct) {
-      if (pct >= 90) return { clave: 'OPTIMO', texto: 'Óptimo', badge: 'success', color: '#16a34a' };
-      if (pct >= 75) return { clave: 'ALERTA', texto: 'Seguimiento', badge: 'warning', color: '#d97706' };
-      return { clave: 'CRITICO', texto: 'Crítico', badge: 'danger', color: '#dc2626' };
+      if (pct >= 90) return { clave: "OPTIMO", texto: "Óptimo", badge: "success", color: "#16a34a" };
+      if (pct >= 75) return { clave: "ALERTA", texto: "Seguimiento", badge: "warning", color: "#d97706" };
+      return { clave: "CRITICO", texto: "Crítico", badge: "danger", color: "#dc2626" };
     }
 
     function aplicarFiltros() {
-      const dir = document.getElementById('filtroDireccion').value;
-      const fam = document.getElementById('filtroFamilia').value;
-      const per = document.getElementById('filtroPeriodicidad').value;
-      const est = document.getElementById('filtroEstado').value;
-      const txt = document.getElementById('filtroTexto').value.trim().toLowerCase();
+      const dir = document.getElementById("filtroDireccion").value;
+      const fam = document.getElementById("filtroFamilia").value;
+      const per = document.getElementById("filtroPeriodicidad").value;
+      const est = document.getElementById("filtroEstado").value;
+      const txt = document.getElementById("filtroTexto").value.trim().toLowerCase();
 
       filtradosActuales = registrosEnriquecidos.filter(item => {
-        if (dir !== 'TODAS' && item.direccionBase !== dir) return false;
-        if (fam !== 'TODAS' && item.familia !== fam) return false;
-        if (per !== 'TODAS' && item.perBase !== per) return false;
-        if (est !== 'TODOS' && obtenerEstadoCumplimiento(item.cumplimiento).clave !== est) return false;
+        if (dir !== "TODAS" && item.direccionBase !== dir) return false;
+        if (fam !== "TODAS" && item.familia !== fam) return false;
+        if (per !== "TODAS" && item.perBase !== per) return false;
+        if (est !== "TODOS" && obtenerEstadoCumplimiento(item.cumplimiento).clave !== est) return false;
         if (txt) {
-          const matchCod = (item.codigo || '').toLowerCase().includes(txt);
-          const matchNom = (item.nombre || '').toLowerCase().includes(txt);
+          const matchCod = (item.codigo || "").toLowerCase().includes(txt);
+          const matchNom = (item.nombre || "").toLowerCase().includes(txt);
           if (!matchCod && !matchNom) return false;
         }
         return true;
@@ -437,24 +429,24 @@
     }
 
     function limpiarFiltros() {
-      document.getElementById('filtroDireccion').value = 'TODAS';
-      document.getElementById('filtroFamilia').value = 'TODAS';
-      document.getElementById('filtroPeriodicidad').value = 'TODAS';
-      document.getElementById('filtroEstado').value = 'TODOS';
-      document.getElementById('filtroTexto').value = '';
+      document.getElementById("filtroDireccion").value = "TODAS";
+      document.getElementById("filtroFamilia").value = "TODAS";
+      document.getElementById("filtroPeriodicidad").value = "TODAS";
+      document.getElementById("filtroEstado").value = "TODOS";
+      document.getElementById("filtroTexto").value = "";
       aplicarFiltros();
     }
 
     function renderizarTabla() {
-      const tbody = document.getElementById('cuerpoTablaIndicadores');
-      document.getElementById('statFiltrados').innerText = filtradosActuales.length;
-      document.getElementById('infoPaginacion').innerText = `${filtradosActuales.length} indicadores en vista`;
+      const tbody = document.getElementById("cuerpoTablaIndicadores");
+      document.getElementById("statFiltrados").innerText = filtradosActuales.length;
+      document.getElementById("infoPaginacion").innerText = `${filtradosActuales.length} indicadores en vista`;
 
       const visiblesParaTabla = filtradosActuales.slice(0, 80);
 
       tbody.innerHTML = visiblesParaTabla.map(item => {
         const est = obtenerEstadoCumplimiento(item.cumplimiento);
-        const checked = codigosSeleccionados.has(item.codigo) ? 'checked' : '';
+        const checked = codigosSeleccionados.has(item.codigo) ? "checked" : "";
         return `
           <tr>
             <td class="text-center">
@@ -463,19 +455,19 @@
             <td><span class="codigo-pill">${item.codigo}</span></td>
             <td class="fw-semibold">${item.nombre}</td>
             <td><span class="small text-secondary">${item.familia}</span></td>
-            <td><span class="small">${item.direccionBase}</span></td>
-            <td><span class="badge bg-light text-dark border">${item.periodicidadTexto || item.perBase}</span></td>
-            <td><span class="small text-muted">${item.unidad}</span></td>
+            <td><span class="small">${item.direccionBase || ""}</span></td>
+            <td><span class="badge bg-light text-dark border">${item.periodicidadTexto || item.perBase || ""}</span></td>
+            <td><span class="small text-muted">${item.unidad || ""}</span></td>
             <td class="small"><strong>${item.valor}</strong> / ${item.meta}</td>
             <td>
               <span class="badge bg-${est.badge}">${item.cumplimiento}% · ${est.texto}</span>
             </td>
             <td>
-              <div class="formula-cell">${item.formula}</div>
+              <div class="formula-cell">${item.formula || ""}</div>
             </td>
           </tr>
         `;
-      }).join('');
+      }).join("");
 
       if (window.MathJax && MathJax.typesetPromise) {
         MathJax.typesetPromise([tbody]).catch(() => {});
@@ -514,22 +506,22 @@
     }
 
     function actualizarEstadisticas() {
-      document.getElementById('statSeleccionados').innerText = codigosSeleccionados.size;
+      document.getElementById("statSeleccionados").innerText = codigosSeleccionados.size;
       const baseCalculo = codigosSeleccionados.size > 0
         ? registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo))
         : filtradosActuales;
 
       if (baseCalculo.length === 0) {
-        document.getElementById('statPromedioCump').innerText = '0%';
+        document.getElementById("statPromedioCump").innerText = "0%";
         return;
       }
       const prom = baseCalculo.reduce((acc, x) => acc + x.cumplimiento, 0) / baseCalculo.length;
-      document.getElementById('statPromedioCump').innerText = `${prom.toFixed(1)}%`;
+      document.getElementById("statPromedioCump").innerText = `${prom.toFixed(1)}%`;
     }
 
     function renderizarGraficoSeleccion() {
       const seleccionados = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
-      const chipsDiv = document.getElementById('listaChipsSeleccion');
+      const chipsDiv = document.getElementById("listaChipsSeleccion");
 
       if (seleccionados.length === 0) {
         chipsDiv.innerHTML = `<div class="text-muted small">No hay indicadores marcados. Selecciona uno o más en la tabla.</div>`;
@@ -545,13 +537,13 @@
               <span class="badge bg-${est.badge}">${s.cumplimiento}%</span>
             </div>
           `;
-        }).join('');
+        }).join("");
       }
 
-      const ctx = document.getElementById('graficoComparativo').getContext('2d');
+      const ctx = document.getElementById("graficoComparativo").getContext("2d");
       if (graficoComp) graficoComp.destroy();
 
-      const tipo = document.getElementById('tipoGrafico').value;
+      const tipo = document.getElementById("tipoGrafico").value;
       const labels = seleccionados.map(x => x.codigo);
       const dataCumpl = seleccionados.map(x => x.cumplimiento);
       const colores = seleccionados.map(x => obtenerEstadoCumplimiento(x.cumplimiento).color);
@@ -561,26 +553,26 @@
         data: {
           labels,
           datasets: [{
-            label: 'Cumplimiento (%)',
+            label: "Cumplimiento (%)",
             data: dataCumpl,
-            backgroundColor: tipo === 'line' ? 'rgba(13, 27, 94, 0.15)' : (tipo === 'radar' ? 'rgba(139, 21, 56, 0.22)' : colores),
-            borderColor: tipo === 'radar' ? '#8b1538' : '#0d1b5e',
+            backgroundColor: tipo === "line" ? "rgba(13, 27, 94, 0.15)" : (tipo === "radar" ? "rgba(139, 21, 56, 0.22)" : colores),
+            borderColor: tipo === "radar" ? "#8b1538" : "#0d1b5e",
             borderWidth: 2,
-            fill: tipo === 'line' || tipo === 'radar',
+            fill: tipo === "line" || tipo === "radar",
             tension: 0.3,
-            borderRadius: tipo === 'bar' ? 6 : 0
+            borderRadius: tipo === "bar" ? 6 : 0
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { display: tipo === 'radar' }
+            legend: { display: tipo === "radar" }
           },
-          scales: tipo === 'radar' ? {
+          scales: tipo === "radar" ? {
             r: { beginAtZero: true, max: 120 }
           } : {
-            y: { beginAtZero: true, max: 120, ticks: { callback: v => v + '%' } }
+            y: { beginAtZero: true, max: 120, ticks: { callback: v => v + "%" } }
           }
         }
       });
@@ -589,10 +581,10 @@
     function construirInformeSlides() {
       const items = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
       const lista = items.length > 0 ? items : filtradosActuales.slice(0, 6);
-      const fechaHoy = new Date().toLocaleDateString('es-VE', { year: 'numeric', month: 'long', day: 'numeric' });
+      const fechaHoy = new Date().toLocaleDateString("es-VE", { year: "numeric", month: "long", day: "numeric" });
       const promedio = lista.length
         ? (lista.reduce((a, b) => a + b.cumplimiento, 0) / lista.length).toFixed(1)
-        : '0.0';
+        : "0.0";
 
       const slide1 = `
         <div class="slide-preview">
@@ -651,13 +643,13 @@
                     <tr>
                       <td><strong>${it.codigo}</strong></td>
                       <td>${it.nombre}</td>
-                      <td>${it.direccionBase}</td>
-                      <td>${it.periodicidadTexto || it.perBase}</td>
-                      <td>${it.valor} / ${it.meta} (${it.unidad})</td>
+                      <td>${it.direccionBase || ""}</td>
+                      <td>${it.periodicidadTexto || it.perBase || ""}</td>
+                      <td>${it.valor} / ${it.meta} (${it.unidad || ""})</td>
                       <td><span class="badge bg-${est.badge}">${it.cumplimiento}% · ${est.texto}</span></td>
                     </tr>
                   `;
-                }).join('')}
+                }).join("")}
               </tbody>
             </table>
           </div>
@@ -674,47 +666,46 @@
           <h6 class="fw-bold text-primary">Síntesis Operativa</h6>
           <ul>
             <li>Promedio de logro en los indicadores reportados: <strong>${promedio}%</strong>.</li>
-            <li>Indicadores en situación crítica (&lt;75%): <strong>${criticos.length}</strong>${criticos.length ? ' (' + criticos.map(c => c.codigo).join(', ') + ')' : ''}.</li>
+            <li>Indicadores en situación crítica (&lt;75%): <strong>${criticos.length}</strong>${criticos.length ? " (" + criticos.map(c => c.codigo).join(", ") + ")" : ""}.</li>
             <li>Se recomienda revisar planes de acción con las direcciones responsables en los indicadores por debajo del umbral óptimo (90%).</li>
           </ul>
         </div>
       `;
 
-      document.getElementById('contenedorSlides').innerHTML = slide1 + slide2 + slide3;
+      document.getElementById("contenedorSlides").innerHTML = slide1 + slide2 + slide3;
     }
 
     function enviarInformeCorreo() {
-      const correos = document.getElementById('correosDestino').value.trim();
-      const asunto = document.getElementById('asuntoInforme').value.trim();
+      const correos = document.getElementById("correosDestino").value.trim();
+      const asunto = document.getElementById("asuntoInforme").value.trim();
       const items = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
       const lista = items.length > 0 ? items : filtradosActuales.slice(0, 6);
 
       if (!correos) {
-        Swal.fire('Atención', 'Ingresa al menos un correo electrónico destinatario.', 'warning');
+        Swal.fire("Atención", "Ingresa al menos un correo electrónico destinatario.", "warning");
         return;
       }
 
       const resumenTexto = lista
         .map(x => `- ${x.codigo} (${x.nombre}): ${x.valor} / ${x.meta} [${x.cumplimiento}%]`)
-        .join('\n');
+        .join("\n");
 
       const cuerpo = `Estimados,\n\nSe remite el informe ejecutivo generado desde el Observatorio Estadístico — Control de Indicadores Postales (IPOSTEL):\n\n${resumenTexto}\n\nAtentamente,\nObservatorio Estadístico IPOSTEL`;
 
-      // Intenta envío vía Apps Script si está configurado y abre fallback mailto si corresponde
       fetch(URL_APPS_SCRIPT, {
-        method: 'POST',
+        method: "POST",
         body: JSON.stringify({
-          accion: 'enviarInformeSlides',
+          accion: "enviarInformeSlides",
           destinatarios: correos,
           asunto,
           cuerpo
         }),
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+        headers: { "Content-Type": "text/plain;charset=utf-8" }
       })
       .then(r => r.json())
       .then(resp => {
         if (resp && resp.exito) {
-          Swal.fire('¡Enviado!', 'El informe ha sido remitido a los correos indicados.', 'success');
+          Swal.fire("¡Enviado!", "El informe ha sido remitido a los correos indicados.", "success");
         } else {
           window.location.href = `mailto:${encodeURIComponent(correos)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
         }
@@ -725,31 +716,30 @@
     }
 
     function exportarCsvFiltrado() {
-      const encabezados = ['Codigo', 'Indicador', 'Familia', 'Direccion', 'Periodicidad', 'Unidad', 'Valor', 'Meta', 'Cumplimiento_%'];
+      const encabezados = ["Codigo", "Indicador", "Familia", "Direccion", "Periodicidad", "Unidad", "Valor", "Meta", "Cumplimiento_%"];
       const filas = filtradosActuales.map(x => [
-        `"${(x.codigo || '').replace(/"/g, '""')}"`,
-        `"${(x.nombre || '').replace(/"/g, '""')}"`,
-        `"${(x.familia || '').replace(/"/g, '""')}"`,
-        `"${(x.direccionBase || '').replace(/"/g, '""')}"`,
-        `"${(x.periodicidadTexto || x.perBase || '').replace(/"/g, '""')}"`,
-        `"${(x.unidad || '').replace(/"/g, '""')}"`,
+        `"${String(x.codigo || "").replace(/"/g, '""')}"`,
+        `"${String(x.nombre || "").replace(/"/g, '""')}"`,
+        `"${String(x.familia || "").replace(/"/g, '""')}"`,
+        `"${String(x.direccionBase || "").replace(/"/g, '""')}"`,
+        `"${String(x.periodicidadTexto || x.perBase || "").replace(/"/g, '""')}"`,
+        `"${String(x.unidad || "").replace(/"/g, '""')}"`,
         x.valor,
         x.meta,
         x.cumplimiento
-      ].join(','));
+      ].join(","));
 
-      const csv = '﻿' + [encabezados.join(','), ...filas].join('
-');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const csv = "\uFEFF" + [encabezados.join(","), ...filas].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = 'indicadores_observatorio_ipostel.csv';
+      a.download = "indicadores_observatorio_ipostel.csv";
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener("DOMContentLoaded", () => {
       inicializarFiltros();
       aplicarFiltros();
     });
