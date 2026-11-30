@@ -1,572 +1,498 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>IPOSTEL · Observatorio Estadístico</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Indicadores Postales - Observatorio Estadístico</title>
+
+  <meta property="og:title" content="Control de Indicadores Postales">
+  <meta property="og:description" content="Observatorio Estadístico - Sistema de control, carga y análisis de indicadores postales IPOSTEL.">
+  <meta property="og:type" content="website">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    :root {
-      --azul-ipostel: #0d3b66;
-      --vino-ipostel: #922b21;
-      --oro-ipostel: #c9a961;
-      --fondo: #f4f6f9;
+    /* ========================================================
+       PORTADA ANIMADA INSTITUCIONAL
+       ======================================================== */
+    #pantalla-portada {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(rgba(13, 27, 94, 0.92), rgba(5, 15, 40, 1)),
+                  url('fondo_tecnologico.jpg') center/cover no-repeat;
+      background-color: #0d1b5e;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 9999;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
     }
+
+    .titulo-portada {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #00d2ff;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      z-index: 10;
+      text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+    }
+
+    .subtitulo-portada {
+      font-family: 'Arial Black', Impact, sans-serif;
+      color: #ffffff;
+      font-size: clamp(1.8rem, 4.2vw, 3.1rem);
+      font-weight: 900;
+      margin-bottom: 14px;
+      z-index: 10;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      background: linear-gradient(to right, #ffffff 20%, #e0e0e0 50%, #ffffff 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: shine 3s linear infinite;
+      text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+      max-width: 960px;
+    }
+
+    @keyframes shine {
+      to { background-position: 200% center; }
+    }
+
+    .card-container {
+      width: 300px;
+      height: 300px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+      filter: drop-shadow(0 0 25px rgba(0, 210, 255, 0.3));
+      margin-bottom: 18px;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .sphere-light-band { animation: continuousBandSweep 4.5s ease-in-out infinite; }
+    @keyframes continuousBandSweep {
+      0% { transform: translateX(-60px) translateY(30px) rotate(-15deg); opacity: 0; }
+      20% { opacity: 0.55; }
+      50% { transform: translateX(10px) translateY(-5px) rotate(-15deg); opacity: 0.6; }
+      70% { transform: translateX(45px) translateY(-25px) rotate(-15deg); opacity: 0; }
+      100% { transform: translateX(-60px) translateY(30px) rotate(-15deg); opacity: 0; }
+    }
+
+    .yellow-halo { animation: pulseHalo 2.5s ease-in-out infinite alternate; transform-origin: 194px 145px; }
+    @keyframes pulseHalo {
+      0% { opacity: 0.85; filter: drop-shadow(0 0 2px rgba(255, 214, 0, 0.4)); }
+      100% { opacity: 1; filter: drop-shadow(0 0 10px rgba(255, 214, 0, 0.8)); }
+    }
+
+    .orbit-shine-inner { animation: orbitLightSweep 2.8s linear infinite; }
+    .delay-1 { animation-delay: 0s; }
+    .delay-2 { animation-delay: 0.4s; }
+    .delay-3 { animation-delay: 0.8s; }
+    @keyframes orbitLightSweep {
+      0% { transform: translateX(-140px) rotate(-13deg); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateX(140px) rotate(-13deg); opacity: 0; }
+    }
+
+    .star-twinkle { animation: starFlash 2s ease-in-out infinite alternate; }
+    .st-1 { animation-delay: 0.0s; } .st-2 { animation-delay: 0.3s; } .st-3 { animation-delay: 0.6s; } .st-4 { animation-delay: 0.9s; }
+    .st-5 { animation-delay: 0.2s; } .st-6 { animation-delay: 0.5s; } .st-7 { animation-delay: 0.8s; } .st-8 { animation-delay: 1.1s; }
+    @keyframes starFlash {
+      0% { opacity: 0.4; r: 0.8; }
+      100% { opacity: 1; r: 1.4; filter: drop-shadow(0 0 3px #ffffff); }
+    }
+
+    .text-sheen { animation: sheenMove 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    @keyframes sheenMove {
+      0% { transform: translateX(-220px); }
+      35% { transform: translateX(220px); }
+      100% { transform: translateX(220px); }
+    }
+
+    .btn-ingresar-portada {
+      background: transparent;
+      border: 2px solid #00d2ff;
+      border-radius: 50px;
+      padding: 12px 45px;
+      font-size: 1rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+      color: #ffffff;
+      text-decoration: none;
+      box-shadow: 0 0 15px rgba(0, 210, 255, 0.3);
+      cursor: pointer;
+      z-index: 10;
+      letter-spacing: 2px;
+    }
+
+    .btn-ingresar-portada:hover {
+      background: #00d2ff;
+      color: #0d1b5e;
+      box-shadow: 0 0 25px rgba(0, 210, 255, 0.8);
+      transform: scale(1.05);
+    }
+
+    /* ========================================================
+       ESTILOS DEL LOGIN
+       ======================================================== */
     body {
-      background-color: var(--fondo);
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0d1b5e 0%, #1e3a8a 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      margin: 0;
     }
-    .topbar {
-      background: linear-gradient(90deg, var(--azul-ipostel), #164e85);
-      color: #fff;
-      border-bottom: 4px solid var(--oro-ipostel);
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
     }
-    .btn-tab-obs {
-      background-color: var(--oro-ipostel);
-      color: #1a1a1a;
-      font-weight: 700;
-      border: none;
-    }
-    .btn-tab-obs.active-tab {
-      outline: 3px solid #fff;
-    }
-    .btn-competencia-si.activa {
-      background-color: #198754;
-      color: #fff;
-      border-color: #198754;
-      font-weight: 600;
-    }
-    .btn-competencia-no.activa {
-      background-color: var(--vino-ipostel);
-      color: #fff;
-      border-color: var(--vino-ipostel);
-      font-weight: 600;
-    }
-    .select-periodicidad.modificado {
-      background-color: #fff8e1;
-      border-color: var(--oro-ipostel);
-      font-weight: 600;
-    }
-    .fila-bloqueada {
-      background-color: #f8f9fa;
-      opacity: 0.92;
-    }
-    .paso-pill.active {
-      background-color: var(--azul-ipostel) !important;
-      color: #fff !important;
+
+    .flag-bar {
+      height: 5px;
+      background: linear-gradient(to right, #FFCC00 33%, #0033A0 33%, #0033A0 66%, #EF3340 66%);
     }
   </style>
 </head>
 <body>
-  <header class="topbar py-3 mb-4 shadow-sm">
-    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <div>
-        <h4 class="mb-0 fw-bold">IPOSTEL · Observatorio Estadístico</h4>
-        <small class="text-light opacity-75">Gobernanza de Indicadores, Solicitudes al Gerente y Monitoreo en Vivo</small>
-      </div>
-      <div class="d-flex gap-2">
-        <button id="btnVistaDirectores" class="btn btn-light btn-sm fw-bold" onclick="cambiarVista('directores')">
-          Panel de Directores
-        </button>
-        <button id="btnVistaObservatorio" class="btn btn-tab-obs btn-sm" onclick="cambiarVista('observatorio')">
-          Acceso al Observatorio / Gerencia
-        </button>
-      </div>
-    </div>
-  </header>
 
-  <!-- VISTA 1: PANEL DE DIRECTORES -->
-  <main id="vistaDirectores" class="container pb-5">
-    <div class="card border-0 shadow-sm mb-4">
-      <div class="card-body">
-        <div class="row g-3 align-items-end">
-          <div class="col-md-5">
-            <label class="form-label fw-semibold">Dirección / Unidad Evaluadora</label>
-            <select id="selDireccion" class="form-select" onchange="renderizarPaso()">
+  <!-- PORTADA ANIMADA -->
+  <div id="pantalla-portada">
+    <div class="titulo-portada">Observatorio Estadístico</div>
+    <div class="subtitulo-portada">Control de Indicadores Postales</div>
+
+    <div class="card-container">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <mask id="crescentMask">
+            <circle cx="194" cy="145" r="74" fill="#ffffff" />
+            <circle cx="203" cy="145" r="74" fill="#000000" />
+          </mask>
+          <mask id="orbitMask1">
+            <ellipse cx="200" cy="142" rx="90" ry="24" fill="#ffffff" transform="rotate(-13 200 142)" />
+            <ellipse cx="200" cy="138" rx="90" ry="24" fill="#000000" transform="rotate(-13 200 138)" />
+          </mask>
+          <mask id="orbitMask2">
+            <ellipse cx="200" cy="157" rx="90" ry="24" fill="#ffffff" transform="rotate(-13 200 157)" />
+            <ellipse cx="200" cy="153" rx="90" ry="24" fill="#000000" transform="rotate(-13 200 153)" />
+          </mask>
+          <mask id="orbitMask3">
+            <ellipse cx="200" cy="172" rx="90" ry="24" fill="#ffffff" transform="rotate(-13 200 172)" />
+            <ellipse cx="200" cy="168" rx="90" ry="24" fill="#000000" transform="rotate(-13 200 168)" />
+          </mask>
+          <clipPath id="sphereClip">
+            <circle cx="200" cy="145" r="65" />
+          </clipPath>
+          <radialGradient id="sphereGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ff4b72" />
+            <stop offset="40%" stop-color="#ab1c3e" />
+            <stop offset="85%" stop-color="#58081c" />
+            <stop offset="100%" stop-color="#30000c" />
+          </radialGradient>
+          <linearGradient id="softBandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="30%" stop-color="#ffffff" stop-opacity="0.4" />
+            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.75" />
+            <stop offset="70%" stop-color="#ffffff" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="orbitLightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="30%" stop-color="#ffffff" stop-opacity="0.8" />
+            <stop offset="50%" stop-color="#ffffff" stop-opacity="1" />
+            <stop offset="70%" stop-color="#ffffff" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="tricolorGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffd600" />
+            <stop offset="28%" stop-color="#ffd600" />
+            <stop offset="35%" stop-color="#001871" />
+            <stop offset="65%" stop-color="#001871" />
+            <stop offset="72%" stop-color="#e30613" />
+            <stop offset="100%" stop-color="#e30613" />
+          </linearGradient>
+          <linearGradient id="sheenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+          <mask id="textAndBarMask">
+            <rect x="85" y="308" width="242" height="12" rx="2" fill="#ffffff" />
+            <polygon points="108,292 124,292 116,320 100,320" fill="#ffffff" />
+            <text x="200" y="295" text-anchor="middle" fill="#ffffff" font-family="'Arial Black', 'Impact', sans-serif" font-size="68" font-weight="900" font-style="italic" letter-spacing="-2">Ipostel</text>
+          </mask>
+        </defs>
+        <g>
+          <circle class="yellow-halo" cx="194" cy="145" r="74" fill="#ffd600" mask="url(#crescentMask)" />
+          <g clip-path="url(#sphereClip)">
+            <circle cx="200" cy="145" r="65" fill="url(#sphereGrad)" />
+            <rect class="sphere-light-band" x="130" y="130" width="140" height="32" rx="16" fill="url(#softBandGrad)" filter="blur(10px)" />
+          </g>
+          <g mask="url(#orbitMask1)">
+            <rect x="90" y="90" width="220" height="120" fill="#c2c9d1" />
+            <rect class="orbit-shine-inner delay-1" x="130" y="80" width="70" height="140" fill="url(#orbitLightGrad)" filter="drop-shadow(0 0 5px #ffffff)" />
+          </g>
+          <g mask="url(#orbitMask2)">
+            <rect x="90" y="105" width="220" height="120" fill="#c2c9d1" />
+            <rect class="orbit-shine-inner delay-2" x="130" y="95" width="70" height="140" fill="url(#orbitLightGrad)" filter="drop-shadow(0 0 5px #ffffff)" />
+          </g>
+          <g mask="url(#orbitMask3)">
+            <rect x="90" y="120" width="220" height="120" fill="#c2c9d1" />
+            <rect class="orbit-shine-inner delay-3" x="130" y="110" width="70" height="140" fill="url(#orbitLightGrad)" filter="drop-shadow(0 0 5px #ffffff)" />
+          </g>
+        </g>
+        <g>
+          <rect x="85" y="308" width="242" height="12" rx="2" fill="url(#tricolorGradient)" />
+          <polygon points="112,292 128,292 124,320 108,320" fill="#006865" />
+          <polygon points="116,292 124,292 120,320 112,320" fill="#ffffff" />
+          <g fill="#ffffff" transform="translate(206, 314)">
+            <circle class="star-twinkle st-1" cx="-32" cy="1.2" r="1.0" /><circle class="star-twinkle st-2" cx="-23" cy="-0.8" r="1.0" /><circle class="star-twinkle st-3" cx="-14" cy="-2.2" r="1.0" /><circle class="star-twinkle st-4" cx="-5" cy="-3.0" r="1.0" />
+            <circle class="star-twinkle st-5" cx="4" cy="-3.0" r="1.0" /><circle class="star-twinkle st-6" cx="13" cy="-2.2" r="1.0" /><circle class="star-twinkle st-7" cx="22" cy="-0.8" r="1.0" /><circle class="star-twinkle st-8" cx="31" cy="1.2" r="1.0" />
+          </g>
+          <text x="200" y="295" text-anchor="middle" fill="#ffffff" font-family="'Arial Black', 'Impact', sans-serif" font-size="68" font-weight="900" font-style="italic" letter-spacing="-2">Ipostel</text>
+          <g mask="url(#textAndBarMask)">
+            <rect class="text-sheen" x="80" y="220" width="50" height="130" fill="url(#sheenGrad)" transform="skewX(-20)" />
+          </g>
+          <text x="85" y="338" fill="#ffffff" font-family="'Arial Black', sans-serif" font-size="14.5" font-weight="900" textLength="242" lengthAdjust="spacingAndGlyphs">Revolucionando el correo</text>
+        </g>
+      </svg>
+    </div>
+
+    <button class="btn-ingresar-portada" onclick="ocultarPortada()">
+      INGRESAR AL SISTEMA
+    </button>
+  </div>
+
+  <!-- CAPA 2: LOGIN INSTITUCIONAL -->
+  <div class="card login-card bg-white">
+    <div class="flag-bar"></div>
+    <div class="card-body p-4">
+      <div class="text-center mb-3">
+        <div class="text-uppercase fw-semibold small text-primary" style="letter-spacing: 1.5px;">Observatorio Estadístico</div>
+        <h4 class="fw-bold mb-1">Control de Indicadores Postales</h4>
+        <div class="text-muted small">IPOSTEL — Acceso Institucional</div>
+      </div>
+
+      <form id="loginForm" onsubmit="SEGURIDAD_CAOP_iniciarSesion(event)">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Seleccione Perfil / Área</label>
+          <select class="form-select" id="tipoUsuario" required onchange="verificarPerfil()">
+            <option value="" disabled selected>Elija una opción...</option>
+            <optgroup label="Alta Gerencia (15 KPI Estratégicos — Solo Lectura)">
+              <option value="Presidencia">Presidencia</option>
+              <option value="Despacho">Despacho</option>
+            </optgroup>
+            <optgroup label="Análisis y Control Central">
+              <option value="Observatorio">Observatorio</option>
+            </optgroup>
+            <optgroup label="Direcciones / Unidades Responsables (Carga de KPI)">
               <option value="Dirección de Gestión Operativa">Dirección de Gestión Operativa</option>
-              <option value="Dirección de Gestión Postal">Dirección de Gestión Postal</option>
+              <option value="Dirección de Gestión del Sector Postal">Dirección de Gestión del Sector Postal</option>
               <option value="Dirección de Gestión Comercial">Dirección de Gestión Comercial</option>
               <option value="Dirección de Infraestructura">Dirección de Infraestructura</option>
               <option value="Dirección de Planificación y Presupuesto">Dirección de Planificación y Presupuesto</option>
+              <option value="Dirección de Tecnología e Informática">Dirección de Tecnología e Informática</option>
+              <option value="Dirección de Administración y Finanzas">Dirección de Administración y Finanzas</option>
+              <option value="Dirección de Seguridad Postal">Dirección de Seguridad Postal</option>
               <option value="Oficina de Atención al Ciudadano">Oficina de Atención al Ciudadano</option>
-            </select>
-          </div>
-          <div class="col-md-7 text-md-end">
-            <button class="btn btn-outline-secondary btn-sm me-1" onclick="cambiarPaso(-1)">← Paso anterior</button>
-            <button class="btn btn-outline-primary btn-sm me-2" onclick="cambiarPaso(1)">Siguiente paso →</button>
-            <button class="btn btn-success btn-sm fw-semibold" onclick="guardarPasoActual()">
-              Guardar y Bloquear Pantalla
-            </button>
-          </div>
+              <option value="Otra Dirección / Área">Otra Dirección / Área</option>
+            </optgroup>
+          </select>
         </div>
-        <hr />
-        <div id="barraPasos" class="d-flex flex-wrap gap-1"></div>
-      </div>
-    </div>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-      <div>
-        <h5 id="tituloPaso" class="mb-0 fw-bold text-dark"></h5>
-        <small id="subtituloPaso" class="text-muted"></small>
-      </div>
-      <div id="resumenEstado" class="d-flex gap-2"></div>
-    </div>
-
-    <div class="card border-0 shadow-sm">
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead class="table-light">
-            <tr>
-              <th style="width: 110px;">Código</th>
-              <th>Indicador</th>
-              <th style="width: 130px;">Unidad</th>
-              <th style="width: 230px;">Competencia</th>
-              <th style="width: 155px;">Periodicidad</th>
-              <th style="width: 175px;">Estado / Gobernanza</th>
-            </tr>
-          </thead>
-          <tbody id="cuerpoTabla"></tbody>
-        </table>
-      </div>
-    </div>
-  </main>
-
-  <!-- VISTA 2: OBSERVATORIO / GERENCIA -->
-  <main id="vistaObservatorio" class="container pb-5 d-none">
-    <div class="row g-4">
-      <!-- Solicitudes de desbloqueo dirigidas al Gerente -->
-      <div class="col-lg-6">
-        <div class="card border-0 shadow-sm h-100">
-          <div class="card-header bg-white fw-bold">
-            Solicitudes de Cambio / Desbloqueo (Gerente del Observatorio)
-          </div>
-          <div class="card-body" id="listaSolicitudes"></div>
+        <div class="mb-3" id="grupoCorreo">
+          <label class="form-label fw-semibold">Correo electrónico institucional</label>
+          <input type="email" class="form-control" id="correo" placeholder="nombre.apellido@ipostel.gob.ve">
         </div>
-      </div>
 
-      <!-- Carga de valores para indicadores de competencia -->
-      <div class="col-lg-6">
-        <div class="card border-0 shadow-sm h-100">
-          <div class="card-header bg-white fw-bold">
-            Cargar Valor de Indicador (Fase 2 · En Tiempo Real)
-          </div>
-          <div class="card-body">
-            <div class="mb-2">
-              <label class="form-label small fw-semibold">Dirección</label>
-              <select id="cargaDireccion" class="form-select form-select-sm" onchange="actualizarIndicadoresCarga()">
-                <option value="Dirección de Gestión Operativa">Dirección de Gestión Operativa</option>
-                <option value="Dirección de Gestión Postal">Dirección de Gestión Postal</option>
-                <option value="Dirección de Gestión Comercial">Dirección de Gestión Comercial</option>
-                <option value="Dirección de Infraestructura">Dirección de Infraestructura</option>
-                <option value="Dirección de Planificación y Presupuesto">Dirección de Planificación y Presupuesto</option>
-                <option value="Oficina de Atención al Ciudadano">Oficina de Atención al Ciudadano</option>
-              </select>
-            </div>
-            <div class="mb-2">
-              <label class="form-label small fw-semibold">Indicador marcado como COMPETENCIA</label>
-              <select id="cargaIndicador" class="form-select form-select-sm"></select>
-            </div>
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label class="form-label small fw-semibold">Período (ej. 2026-11)</label>
-                <input id="cargaPeriodo" type="text" class="form-control form-control-sm" value="2026-11" />
-              </div>
-              <div class="col-6">
-                <label class="form-label small fw-semibold">Valor</label>
-                <input id="cargaValor" type="number" step="any" class="form-control form-control-sm" placeholder="0" />
-              </div>
-            </div>
-            <button class="btn btn-primary btn-sm w-100 fw-semibold" onclick="registrarCarga()">
-              Registrar Dato y Actualizar Gráfico
-            </button>
-          </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Clave (4 dígitos)</label>
+          <input type="password" class="form-control" id="clave" maxlength="4" pattern="\d{4}" required placeholder="****" inputmode="numeric">
         </div>
-      </div>
 
-      <!-- Gráfico en tiempo real -->
-      <div class="col-12">
-        <div class="card border-0 shadow-sm">
-          <div class="card-header bg-white fw-bold">
-            Tablero Estadístico en Tiempo Real por Indicador
-          </div>
-          <div class="card-body">
-            <canvas id="graficoObservatorio" height="95"></canvas>
-          </div>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="btnLogin">Ingresar</button>
+
+        <div class="text-center mt-3">
+          <a href="#" onclick="SEGURIDAD_CAOP_olvideClave(event)" class="small text-decoration-none">¿Olvidaste tu clave?</a>
         </div>
-      </div>
+      </form>
+
+      <div id="mensajeError" class="text-danger mt-2 small text-center fw-semibold"></div>
     </div>
-  </main>
+  </div>
 
-  <script>
-    const PERIODICIDADES = ["Mensual", "Trimestral", "Semestral", "Anual"];
-    const STORAGE_KEY = "ipostel_obs_estado_v1";
-    const CARGAS_KEY = "ipostel_obs_cargas_v1";
+<script>
+const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
 
-    const CATALOGO = [
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-01", nombre: "Envíos postales totales", unidad: "Objetos (Nº)", perBase: "Mensual" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-02", nombre: "Variación interanual del tráfico", unidad: "Porcentaje (%)", perBase: "Mensual" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-03", nombre: "Paquetes movilizados", unidad: "Paquetes (Nº)", perBase: "Mensual" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-04", nombre: "Participación e-commerce en paquetería", unidad: "Porcentaje (%)", perBase: "Trimestral" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-05", nombre: "Envíos internacionales", unidad: "Objetos (Nº)", perBase: "Mensual" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-06", nombre: "Valor exportado vía postal", unidad: "USD / Bs", perBase: "Mensual" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-07", nombre: "Operadores activos", unidad: "Operadores (Nº)", perBase: "Trimestral" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-08", nombre: "Puntos postales operativos", unidad: "Puntos (Nº)", perBase: "Mensual" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-09", nombre: "Población con cobertura postal", unidad: "Porcentaje (%)", perBase: "Semestral" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-10", nombre: "Cobertura municipal", unidad: "Porcentaje (%)", perBase: "Semestral" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-11", nombre: "Tiempo medio de entrega nacional", unidad: "Días promedio", perBase: "Mensual" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-12", nombre: "Entregas dentro del plazo", unidad: "Porcentaje (%)", perBase: "Mensual" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-13", nombre: "Reclamos por 10.000 envíos", unidad: "Tasa × 10.000", perBase: "Mensual" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-14", nombre: "Ingresos del sector postal", unidad: "Bs / USD", perBase: "Trimestral" },
-      { paso: 0, familia: "KPI Estratégicos", codigo: "OPV-EST-15", nombre: "Índice de Desarrollo Postal (IVDP)", unidad: "Escala 0–100", perBase: "Anual" },
-      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-001", nombre: "Operadores postales registrados", unidad: "Nº Operadores", perBase: "Trimestral" },
-      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-002", nombre: "Operadores postales activos", unidad: "Nº Operadores", perBase: "Trimestral" },
-      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-003", nombre: "Operadores públicos", unidad: "Nº Operadores", perBase: "Trimestral" },
-      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-004", nombre: "Operadores privados", unidad: "Nº Operadores", perBase: "Trimestral" },
-      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-005", nombre: "Operadores nacionales", unidad: "Nº Operadores", perBase: "Trimestral" },
-      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-006", nombre: "Operadores internacionales", unidad: "Nº Operadores", perBase: "Trimestral" },
-      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-007", nombre: "Operadores courier / express", unidad: "Nº Operadores", perBase: "Trimestral" },
-      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-008", nombre: "Nuevas habilitaciones", unidad: "Nº Período", perBase: "Trimestral" },
-      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-009", nombre: "Ceses o suspensiones", unidad: "Nº Período", perBase: "Trimestral" },
-      { paso: 1, familia: "1. MER — Mercado y Estructura", codigo: "OPV-MER-010", nombre: "Índice de concentración (HHI)", unidad: "Puntos HHI", perBase: "Anual" },
-      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-001", nombre: "Oficinas postales totales", unidad: "Unidades (Nº)", perBase: "Trimestral" },
-      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-002", nombre: "Oficinas postales operativas", unidad: "Unidades (Nº)", perBase: "Trimestral" },
-      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-003", nombre: "Agencias y puntos tercerizados", unidad: "Unidades (Nº)", perBase: "Trimestral" },
-      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-004", nombre: "Centros de clasificación", unidad: "Unidades (Nº)", perBase: "Trimestral" },
-      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-005", nombre: "Centros de distribución", unidad: "Unidades (Nº)", perBase: "Trimestral" },
-      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-006", nombre: "Hubs logísticos", unidad: "Unidades (Nº)", perBase: "Trimestral" },
-      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-007", nombre: "Oficinas de cambio internacional", unidad: "Unidades (Nº)", perBase: "Trimestral" },
-      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-008", nombre: "Lockers y puntos automáticos", unidad: "Unidades (Nº)", perBase: "Trimestral" },
-      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-009", nombre: "Vehículos operativos", unidad: "Vehículos (Nº)", perBase: "Trimestral" },
-      { paso: 2, familia: "2. INF — Infraestructura Postal", codigo: "OPV-INF-010", nombre: "Capacidad de procesamiento", unidad: "Objetos / Hora", perBase: "Semestral" }
-    ];
+function ocultarPortada() {
+  const portada = document.getElementById('pantalla-portada');
+  portada.style.opacity = '0';
+  setTimeout(() => {
+    portada.style.display = 'none';
+  }, 600);
+}
 
-    let pasoActual = 0;
-    let chartInstance = null;
+function verificarPerfil() {
+  const usuario = document.getElementById('tipoUsuario').value;
+  const grupoCorreo = document.getElementById('grupoCorreo');
+  const inputCorreo = document.getElementById('correo');
 
-    function cargarEstado() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+  if (usuario === 'Presidencia' || usuario === 'Despacho' || usuario === 'Observatorio') {
+    grupoCorreo.style.display = 'none';
+    inputCorreo.required = false;
+    inputCorreo.value = 'sin_correo@sistema.local';
+  } else {
+    grupoCorreo.style.display = 'block';
+    inputCorreo.required = true;
+    if (inputCorreo.value === 'sin_correo@sistema.local') inputCorreo.value = '';
+  }
+}
+
+function resolverDestinoPorUsuario(usuario) {
+  const u = (usuario || '').trim();
+  if (u === 'Presidencia' || u === 'Despacho') {
+    return 'ejecutivo.html';
+  }
+  if (u === 'Observatorio') {
+    return 'observatorio.html';
+  }
+  return 'formulario.html';
+}
+
+function SEGURIDAD_CAOP_iniciarSesion(event) {
+  event.preventDefault();
+  const usuario = document.getElementById('tipoUsuario').value;
+  const correo = document.getElementById('correo').value.trim() || 'sin_correo@sistema.local';
+  const clave = document.getElementById('clave').value.trim();
+  const btn = document.getElementById('btnLogin');
+  const errorDiv = document.getElementById('mensajeError');
+
+  btn.innerText = "Verificando...";
+  btn.disabled = true;
+  errorDiv.innerText = "";
+
+  fetch(URL_APPS_SCRIPT, {
+    method: 'POST',
+    body: JSON.stringify({ accion: 'login', usuario, clave, correo }),
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+  })
+  .then(r => r.json())
+  .then(resp => {
+    if (!resp.exito) {
+      errorDiv.innerText = resp.mensaje || "Credenciales inválidas.";
+      btn.innerText = "Ingresar";
+      btn.disabled = false;
+      return;
     }
-    function guardarEstado(d) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+    const rolAsignado = resp.rol || usuario;
+    if (resp.requiereCambio) {
+      btn.innerText = "Ingresar";
+      btn.disabled = false;
+      SEGURIDAD_CAOP_pedirCambioClave(usuario, correo, rolAsignado);
+    } else {
+      SEGURIDAD_CAOP_redirigir(rolAsignado, usuario, correo);
     }
-    function cargarCargas() {
-      try { return JSON.parse(localStorage.getItem(CARGAS_KEY)) || []; } catch { return []; }
-    }
-    function guardarCargas(arr) {
-      localStorage.setItem(CARGAS_KEY, JSON.stringify(arr));
-    }
+  })
+  .catch(() => {
+    errorDiv.innerText = "Error de conexión. Verifique su Apps Script.";
+    btn.innerText = "Ingresar";
+    btn.disabled = false;
+  });
+}
 
-    function cambiarVista(vista) {
-      const esObs = vista === "observatorio";
-      document.getElementById("vistaDirectores").classList.toggle("d-none", esObs);
-      document.getElementById("vistaObservatorio").classList.toggle("d-none", !esObs);
-      document.getElementById("btnVistaDirectores").classList.toggle("btn-light", !esObs);
-      document.getElementById("btnVistaDirectores").classList.toggle("btn-outline-light", esObs);
-      document.getElementById("btnVistaObservatorio").classList.toggle("active-tab", esObs);
-
-      if (esObs) {
-        renderizarObservatorio();
+function SEGURIDAD_CAOP_pedirCambioClave(usuario, correo, rol) {
+  Swal.fire({
+    title: '🔐 Crea tu clave',
+    text: 'Es tu primer ingreso. Debes crear una clave nueva de 4 dígitos (no puede ser 1234).',
+    input: 'password',
+    inputLabel: 'Nueva clave (4 dígitos)',
+    inputAttributes: { maxlength: 4, pattern: '\\d{4}', inputmode: 'numeric' },
+    inputValidator: (v) => {
+      if (!v || v.length !== 4 || !/^\d+$/.test(v)) return 'Debe ser de 4 dígitos numéricos.';
+      if (v === '1234') return 'No puedes usar la clave inicial.';
+    },
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    confirmButtonText: 'Guardar y Entrar',
+    confirmButtonColor: '#0d1b5e'
+  }).then(res => {
+    if (!res.isConfirmed) return;
+    fetch(URL_APPS_SCRIPT, {
+      method: 'POST',
+      body: JSON.stringify({ accion: 'actualizarClave', usuario, nuevaClave: res.value, correo }),
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+    })
+    .then(r => r.json())
+    .then(r2 => {
+      if (r2.exito) {
+        Swal.fire('¡Listo!', 'Clave creada. Entrando...', 'success')
+          .then(() => SEGURIDAD_CAOP_redirigir(rol, usuario, correo));
       } else {
-        renderizarPaso();
+        Swal.fire('Error', r2.mensaje || 'No se pudo actualizar la clave.', 'error');
       }
-    }
+    })
+    .catch(() => {
+      Swal.fire('Error', 'Error de conexión al guardar la clave.', 'error');
+    });
+  });
+}
 
-    function obtenerRegistro(direccion, item) {
-      const estado = cargarEstado();
-      return estado[`${direccion}::${item.codigo}`] || {
-        competencia: null,
-        periodicidad: item.perBase,
-        bloqueado: false,
-        solicitudPendiente: null
-      };
-    }
+function SEGURIDAD_CAOP_olvideClave(event) {
+  event.preventDefault();
+  Swal.fire({
+    title: '📧 Recuperar clave',
+    text: 'Escribe el correo con el que te registraste.',
+    input: 'email',
+    inputLabel: 'Correo electrónico',
+    inputValidator: (v) => (!v || !v.includes('@')) ? 'Correo inválido.' : null,
+    showCancelButton: true,
+    confirmButtonText: 'Enviar',
+    confirmButtonColor: '#0d1b5e'
+  }).then(res => {
+    if (!res.isConfirmed) return;
+    fetch(URL_APPS_SCRIPT, {
+      method: 'POST',
+      body: JSON.stringify({ accion: 'recuperarClave', correo: res.value }),
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+    })
+    .then(r => r.json())
+    .then(r2 => Swal.fire(r2.exito ? '¡Enviado!' : 'Error', r2.mensaje, r2.exito ? 'success' : 'error'))
+    .catch(() => Swal.fire('Error', 'Error de conexión al solicitar recuperación.', 'error'));
+  });
+}
 
-    function setRegistro(direccion, codigo, patch) {
-      const estado = cargarEstado();
-      const key = `${direccion}::${codigo}`;
-      estado[key] = { ...(estado[key] || {}), ...patch };
-      guardarEstado(estado);
-    }
+function SEGURIDAD_CAOP_redirigir(rol, usuario, correo) {
+  const u = (usuario || '').trim();
+  sessionStorage.setItem('usuario', u);
+  sessionStorage.setItem('usuarioLogueado', u);
+  sessionStorage.setItem('rol', (rol || u).trim());
+  sessionStorage.setItem('correo', (correo || '').trim());
 
-    function construirBarraPasos() {
-      const pasos = [...new Set(CATALOGO.map(i => i.paso))].sort((a, b) => a - b);
-      document.getElementById("barraPasos").innerHTML = pasos.map(p => {
-        const label = p === 0 ? "Paso 0: 15 KPI" : `Familia ${p}`;
-        return `<button class="btn btn-outline-dark btn-sm paso-pill ${p === pasoActual ? "active" : ""}" onclick="irAPaso(${p})">${label}</button>`;
-      }).join("");
-    }
-
-    function irAPaso(p) {
-      pasoActual = p;
-      renderizarPaso();
-    }
-
-    function cambiarPaso(delta) {
-      const pasos = [...new Set(CATALOGO.map(i => i.paso))].sort((a, b) => a - b);
-      const idx = pasos.indexOf(pasoActual);
-      pasoActual = pasos[Math.max(0, Math.min(pasos.length - 1, idx + delta))];
-      renderizarPaso();
-    }
-
-    function marcarCompetencia(codigo, valor) {
-      const dir = document.getElementById("selDireccion").value;
-      const item = CATALOGO.find(x => x.codigo === codigo);
-      const reg = obtenerRegistro(dir, item);
-      if (reg.bloqueado) return;
-      setRegistro(dir, codigo, { competencia: valor, periodicidad: reg.periodicidad || item.perBase });
-      renderizarPaso();
-    }
-
-    function cambiarPeriodicidad(codigo, per) {
-      const dir = document.getElementById("selDireccion").value;
-      const item = CATALOGO.find(x => x.codigo === codigo);
-      const reg = obtenerRegistro(dir, item);
-      if (reg.bloqueado) return;
-      setRegistro(dir, codigo, { competencia: reg.competencia, periodicidad: per });
-      renderizarPaso();
-    }
-
-    function guardarPasoActual() {
-      const dir = document.getElementById("selDireccion").value;
-      const items = CATALOGO.filter(x => x.paso === pasoActual);
-      let bloqueadosAhora = 0;
-
-      items.forEach(item => {
-        const reg = obtenerRegistro(dir, item);
-        if (!reg.bloqueado && reg.competencia) {
-          setRegistro(dir, item.codigo, {
-            competencia: reg.competencia,
-            periodicidad: reg.periodicidad || item.perBase,
-            bloqueado: true
-          });
-          bloqueadosAhora++;
-        }
-      });
-
-      renderizarPaso();
-      Swal.fire({
-        icon: "success",
-        title: "Pantalla guardada y bloqueada",
-        text: `Se bloquearon ${bloqueadosAhora} indicador(es) para "${dir}".`,
-        confirmButtonColor: "#0d3b66"
-      });
-    }
-
-    async function solicitarCambioGerente(codigo, nombre) {
-      const dir = document.getElementById("selDireccion").value;
-      const { value: motivo } = await Swal.fire({
-        title: `Solicitar cambio — ${codigo}`,
-        html: `<p class="text-muted small mb-2">${nombre}</p><p class="small">Se envía a la <strong>Gerencia del Observatorio Estadístico</strong>.</p>`,
-        input: "textarea",
-        inputPlaceholder: "Motivo del ajuste...",
-        showCancelButton: true,
-        confirmButtonText: "Enviar solicitud",
-        cancelButtonText: "Cancelar",
-        confirmButtonColor: "#922b21",
-        inputValidator: (val) => !val || !val.trim() ? "Debe escribir un motivo" : undefined
-      });
-
-      if (motivo) {
-        setRegistro(dir, codigo, { solicitudPendiente: motivo.trim() });
-        renderizarPaso();
-        Swal.fire({
-          icon: "info",
-          title: "Solicitud enviada al Gerente",
-          text: `Ya aparece en "Acceso al Observatorio / Gerencia" para su aprobación.`,
-          confirmButtonColor: "#0d3b66"
-        });
-      }
-    }
-
-    function renderizarPaso() {
-      construirBarraPasos();
-      const dir = document.getElementById("selDireccion").value;
-      const items = CATALOGO.filter(x => x.paso === pasoActual);
-      const familia = items[0]?.familia || `Paso ${pasoActual}`;
-
-      document.getElementById("tituloPaso").textContent =
-        pasoActual === 0 ? "Paso 0: 15 KPI Estratégicos" : `Paso ${pasoActual}: ${familia}`;
-      document.getElementById("subtituloPaso").textContent =
-        `Dirección: ${dir} · Total en pantalla: ${items.length} indicadores`;
-
-      let cntComp = 0;
-      let cntBloq = 0;
-
-      document.getElementById("cuerpoTabla").innerHTML = items.map(item => {
-        const reg = obtenerRegistro(dir, item);
-        if (reg.competencia === "COMPETENCIA") cntComp++;
-        if (reg.bloqueado) cntBloq++;
-
-        const esSi = reg.competencia === "COMPETENCIA";
-        const esNo = reg.competencia === "NO_COMPETENCIA";
-        const perMod = reg.periodicidad && reg.periodicidad !== item.perBase;
-
-        const optsPer = PERIODICIDADES.map(p =>
-          `<option value="${p}" ${reg.periodicidad === p ? "selected" : ""}>${p}</option>`
-        ).join("");
-
-        const estadoHtml = reg.bloqueado
-          ? `<span class="badge bg-secondary d-block mb-1">Bloqueado</span>
-             ${reg.solicitudPendiente
-               ? `<span class="badge bg-warning text-dark d-block">Pendiente Gerente</span>`
-               : `<button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="solicitarCambioGerente('${item.codigo}', '${item.nombre.replace(/'/g, "\\'")}')">Pedir cambio al Gerente</button>`}`
-          : `<span class="badge bg-light text-dark border">Editable</span>`;
-
-        return `
-          <tr class="${reg.bloqueado ? "fila-bloqueada" : ""}">
-            <td class="fw-bold text-nowrap">${item.codigo}</td>
-            <td>${item.nombre}</td>
-            <td><small class="text-muted">${item.unidad}</small></td>
-            <td>
-              <div class="btn-group btn-group-sm w-100">
-                <button type="button" class="btn btn-outline-success btn-competencia-si ${esSi ? "activa" : ""}"
-                  ${reg.bloqueado ? "disabled" : ""} onclick="marcarCompetencia('${item.codigo}', 'COMPETENCIA')">Competencia</button>
-                <button type="button" class="btn btn-outline-danger btn-competencia-no ${esNo ? "activa" : ""}"
-                  ${reg.bloqueado ? "disabled" : ""} onclick="marcarCompetencia('${item.codigo}', 'NO_COMPETENCIA')">No Comp.</button>
-              </div>
-            </td>
-            <td>
-              <select class="form-select form-select-sm select-periodicidad ${perMod ? "modificado" : ""}"
-                ${reg.bloqueado ? "disabled" : ""} onchange="cambiarPeriodicidad('${item.codigo}', this.value)">
-                ${optsPer}
-              </select>
-            </td>
-            <td>${estadoHtml}</td>
-          </tr>
-        `;
-      }).join("");
-
-      document.getElementById("resumenEstado").innerHTML = `
-        <span class="badge bg-success px-3 py-2">Competencia: ${cntComp}</span>
-        <span class="badge bg-secondary px-3 py-2">Bloqueados: ${cntBloq}/${items.length}</span>
-      `;
-    }
-
-    function renderizarObservatorio() {
-      const estado = cargarEstado();
-      const pendientes = Object.entries(estado)
-        .filter(([, v]) => v && v.solicitudPendiente)
-        .map(([k, v]) => {
-          const [direccion, codigo] = k.split("::");
-          return { direccion, codigo, motivo: v.solicitudPendiente };
-        });
-
-      const contSol = document.getElementById("listaSolicitudes");
-      if (!pendientes.length) {
-        contSol.innerHTML = `<p class="text-muted small mb-0">No hay solicitudes de desbloqueo pendientes en este momento.</p>`;
-      } else {
-        contSol.innerHTML = pendientes.map(s => `
-          <div class="border rounded p-2 mb-2 bg-light">
-            <div class="fw-bold small">${s.codigo} · <span class="text-primary">${s.direccion}</span></div>
-            <div class="small text-secondary my-1">Motivo: ${s.motivo}</div>
-            <div class="d-flex gap-2 mt-2">
-              <button class="btn btn-success btn-sm py-0 px-2" onclick="resolverSolicitud('${s.direccion}', '${s.codigo}', true)">
-                Aprobar y Desbloquear
-              </button>
-              <button class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="resolverSolicitud('${s.direccion}', '${s.codigo}', false)">
-                Rechazar
-              </button>
-            </div>
-          </div>
-        `).join("");
-      }
-
-      actualizarIndicadoresCarga();
-      actualizarGrafico();
-    }
-
-    function resolverSolicitud(direccion, codigo, aprobar) {
-      setRegistro(direccion, codigo, {
-        bloqueado: aprobar ? false : true,
-        solicitudPendiente: null
-      });
-      renderizarObservatorio();
-      Swal.fire({
-        icon: aprobar ? "success" : "warning",
-        title: aprobar ? "Indicador desbloqueado" : "Solicitud rechazada",
-        text: aprobar
-          ? `${codigo} quedó editable nuevamente para ${direccion}.`
-          : `Se mantuvo el bloqueo para ${codigo}.`,
-        confirmButtonColor: "#0d3b66"
-      });
-    }
-
-    function actualizarIndicadoresCarga() {
-      const dir = document.getElementById("cargaDireccion").value;
-      const estado = cargarEstado();
-      const disponibles = CATALOGO.filter(item => {
-        const reg = estado[`${dir}::${item.codigo}`];
-        return reg && reg.competencia === "COMPETENCIA";
-      });
-
-      const sel = document.getElementById("cargaIndicador");
-      if (!disponibles.length) {
-        sel.innerHTML = `<option value="">(Marque algún indicador como COMPETENCIA en el Panel de Directores)</option>`;
-      } else {
-        sel.innerHTML = disponibles.map(i => `<option value="${i.codigo}">${i.codigo} — ${i.nombre}</option>`).join("");
-      }
-    }
-
-    function registrarCarga() {
-      const direccion = document.getElementById("cargaDireccion").value;
-      const codigo = document.getElementById("cargaIndicador").value;
-      const periodo = document.getElementById("cargaPeriodo").value.trim();
-      const valor = parseFloat(document.getElementById("cargaValor").value);
-
-      if (!codigo) {
-        Swal.fire({ icon: "warning", title: "Sin indicador", text: "Seleccione un indicador asignado como COMPETENCIA." });
-        return;
-      }
-      if (!periodo || Number.isNaN(valor)) {
-        Swal.fire({ icon: "warning", title: "Datos incompletos", text: "Ingrese un período y un valor numérico válido." });
-        return;
-      }
-
-      const cargas = cargarCargas();
-      cargas.push({ direccion, codigo, periodo, valor, fecha: new Date().toISOString() });
-      guardarCargas(cargas);
-      document.getElementById("cargaValor").value = "";
-      actualizarGrafico();
-    }
-
-    function actualizarGrafico() {
-      const cargas = cargarCargas();
-      const acumPorCodigo = {};
-      cargas.forEach(c => {
-        acumPorCodigo[c.codigo] = (acumPorCodigo[c.codigo] || 0) + c.valor;
-      });
-
-      const labels = Object.keys(acumPorCodigo);
-      const data = Object.values(acumPorCodigo);
-      const ctx = document.getElementById("graficoObservatorio").getContext("2d");
-
-      if (chartInstance) {
-        chartInstance.destroy();
-      }
-
-      chartInstance = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels: labels.length ? labels : ["Sin cargas aún"],
-          datasets: [{
-            label: "Valor acumulado reportado",
-            data: data.length ? data : [0],
-            backgroundColor: "#0d3b66",
-            borderColor: "#c9a961",
-            borderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: { legend: { display: true } },
-          scales: { y: { beginAtZero: true } }
-        }
-      });
-    }
-
-    renderizarPaso();
-  </script>
+  window.location.href = resolverDestinoPorUsuario(u);
+}
+</script>
 </body>
 </html>
