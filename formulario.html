@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carga de Indicadores - Control de Indicadores Postales</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+  <script src="catalogo.js"></script>
+
+  <style>
+    :root {
+      --ipostel-azul: #0d1b5e;
+      --ipostel-azul-2: #1e3a8a;
+      --ipostel-vino: #8b1538;
+      --ipostel-cyan: #00d2ff;
+    }
+
+    body {
+      background-color: #f4f6fa;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+    }
+
+    .flag-bar {
+      height: 5px;
+      background: linear-gradient(to right, #FFCC00 33%, #0033A0 33%, #0033A0 66%, #EF3340 66%);
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, var(--ipostel-azul) 0%, var(--ipostel-azul-2) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(13, 27, 94, 0.22);
+    }
+
+    .card-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .ficha-indicador {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid var(--ipostel-vino);
+      border-radius: 12px;
+    }
+
+    .codigo-badge {
+      font-family: 'Consolas', monospace;
+      font-weight: 700;
+      background: #eef2ff;
+      color: var(--ipostel-azul);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="flag-bar"></div>
+
+  <header class="top-bar py-3 px-4 mb-4">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="text-uppercase small fw-semibold" style="color: var(--ipostel-cyan); letter-spacing: 2px;">
+          Observatorio Estadístico — IPOSTEL
+        </div>
+        <h4 class="fw-bold mb-0">Control de Indicadores Postales</h4>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge bg-light text-dark px-3 py-2 fw-semibold" id="badgeArea">
+          <i class="bi bi-building me-1"></i> Dirección / Área
+        </span>
+        <span class="badge bg-info text-dark px-3 py-2 fw-semibold" id="badgeCorreo">
+          <i class="bi bi-envelope me-1"></i> usuario@ipostel.gob.ve
+        </span>
+        <button class="btn btn-danger btn-sm" onclick="cerrarSesion()">
+          <i class="bi bi-box-arrow-right me-1"></i> Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-2 pb-5" style="max-width: 980px;">
+
+    <!-- RESUMEN DE ASIGNACIÓN -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card-panel p-3 border-start border-4 border-primary">
+          <div class="small text-muted fw-semibold">Indicadores Asignados</div>
+          <div class="fs-3 fw-bold text-primary" id="totalAsignados">0</div>
+          <div class="small text-secondary" id="textoAlcance">Filtrados por unidad responsable</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-panel p-3 border-start border-4 border-success">
+          <div class="small text-muted fw-semibold">Reportados en esta Sesión</div>
+          <div class="fs-3 fw-bold text-success" id="totalReportadosSesion">0</div>
+          <div class="small text-secondary">Envíos confirmados al servidor</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-panel p-3 border-start border-4 border-warning">
+          <div class="small text-muted fw-semibold">Cumplimiento Calculado</div>
+          <div class="fs-3 fw-bold text-warning" id="previewCumplimiento">—</div>
+          <div class="small text-secondary">Estimación automática en tiempo real</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULARIO DE CARGA -->
+    <div class="card-panel p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h5 class="fw-bold text-primary mb-0">
+            <i class="bi bi-pencil-square me-2"></i> Registro y Actualización de Indicador
+          </h5>
+          <div class="small text-muted">Complete los valores del período para enviar el reporte oficial al Observatorio Estadístico.</div>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="verTodosCatalogo" onchange="cargarListaIndicadores()">
+          <label class="form-check-label small fw-semibold" for="verTodosCatalogo">Mostrar todo el catálogo (226)</label>
+        </div>
+      </div>
+
+      <form id="formCargaIndicador" onsubmit="enviarReporteIndicador(event)">
+        <div class="row g-3 mb-3">
+          <div class="col-md-8">
+            <label class="form-label fw-semibold">Indicador Asignado</label>
+            <select id="selectIndicador" class="form-select" required onchange="actualizarFichaIndicador()"></select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label fw-semibold">Año</label>
+            <select id="anioReporte" class="form-select" required>
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label fw-semibold">Período</label>
+            <select id="periodoReporte" class="form-select" required>
+              <option value="Enero">Enero</option>
+              <option value="Febrero">Febrero</option>
+              <option value="Marzo">Marzo</option>
+              <option value="Abril">Abril</option>
+              <option value="Mayo">Mayo</option>
+              <option value="Junio">Junio</option>
+              <option value="Julio">Julio</option>
+              <option value="Agosto">Agosto</option>
+              <option value="Septiembre">Septiembre</option>
+              <option value="Octubre">Octubre</option>
+              <option value="Noviembre" selected>Noviembre</option>
+              <option value="Diciembre">Diciembre</option>
+              <option value="T1">I Trimestre (T1)</option>
+              <option value="T2">II Trimestre (T2)</option>
+              <option value="T3">III Trimestre (T3)</option>
+              <option value="T4">IV Trimestre (T4)</option>
+              <option value="S1">I Semestre (S1)</option>
+              <option value="S2">II Semestre (S2)</option>
+              <option value="Anual">Anual</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- FICHA TÉCNICA DEL INDICADOR SELECCIONADO -->
+        <div class="ficha-indicador p-3 mb-4" id="fichaIndicador">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="codigo-badge" id="fichaCodigo">OPV-EST-01</span>
+            <span class="badge bg-primary" id="fichaPeriodicidad">Mensual</span>
+          </div>
+          <h6 class="fw-bold mb-1" id="fichaNombre" style="color: #0d1b5e;">Seleccione un indicador</h6>
+          <div class="row g-2 small text-secondary mb-2">
+            <div class="col-md-6"><strong>Familia:</strong> <span id="fichaFamilia">—</span></div>
+            <div class="col-md-6"><strong>Unidad de Medida:</strong> <span id="fichaUnidad">—</span></div>
+            <div class="col-12"><strong>Dirección Responsable:</strong> <span id="fichaDireccion">—</span></div>
+          </div>
+          <div class="bg-white border rounded-2 p-2 small">
+            <strong class="text-muted">Fórmula / Algoritmo:</strong> <span id="fichaFormula">—</span>
+          </div>
+        </div>
+
+        <!-- CAMPOS NUMÉRICOS Y OBSERVACIONES -->
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Valor Observado / Ejecutado</label>
+            <input type="number" step="any" class="form-control" id="valorObservado" required placeholder="Ej. 145000" oninput="calcularVistaPrevia()">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Meta Programada del Período</label>
+            <input type="number" step="any" class="form-control" id="metaProgramada" required placeholder="Ej. 150000" oninput="calcularVistaPrevia()">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Fuente / Soporte Documental</label>
+            <input type="text" class="form-control" id="fuenteSoporte" required placeholder="Ej. Informe CNC / Hoja de Ruta">
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Observaciones Técnicas o Justificación de Variación</label>
+          <textarea class="form-control" id="observaciones" rows="2" placeholder="Detalle brevemente hallazgos, novedades operativas o causas de desvío..."></textarea>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <button type="reset" class="btn btn-outline-secondary" onclick="setTimeout(calcularVistaPrevia, 10)">
+            <i class="bi bi-eraser me-1"></i> Limpiar Campos
+          </button>
+          <button type="submit" class="btn btn-primary px-4 fw-semibold" id="btnGuardar">
+            <i class="bi bi-cloud-upload-fill me-1"></i> Guardar y Enviar Reporte
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- HISTORIAL DE ENVÍOS EN ESTA SESIÓN -->
+    <div class="card-panel p-4 mt-4">
+      <h6 class="fw-bold text-primary mb-3"><i class="bi bi-clock-history me-1"></i> Envíos Registrados en esta Sesión</h6>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Hora</th>
+              <th>Código</th>
+              <th>Indicador</th>
+              <th>Período</th>
+              <th>Valor / Meta</th>
+              <th>Cumplimiento</th>
+            </tr>
+          </thead>
+          <tbody id="tablaHistorialSesion">
+            <tr>
+              <td colspan="6" class="text-center text-muted small py-3">Aún no se han enviado indicadores en esta sesión.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+<script>
+const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
+
+const usuarioActual = (sessionStorage.getItem('usuario') || '').trim();
+const correoActual = (sessionStorage.getItem('correo') || '').trim();
+let enviadosSesion = [];
+
+(function inicializarSesion() {
+  if (!usuarioActual) {
+    window.location.href = 'index.html';
+    return;
+  }
+  document.getElementById('badgeArea').innerHTML = `<i class="bi bi-building me-1"></i> ${usuarioActual}`;
+  document.getElementById('badgeCorreo').innerHTML = `<i class="bi bi-envelope me-1"></i> ${correoActual || 'sin_correo@sistema.local'}`;
+})();
+
+function cerrarSesion() {
+  sessionStorage.clear();
+  window.location.href = 'index.html';
+}
+
+const catalogo = (typeof CATALOGO_INDICADORES !== 'undefined' && Array.isArray(CATALOGO_INDICADORES))
+  ? CATALOGO_INDICADORES
+  : [];
+
+function filtrarPorAreaActual() {
+  const verTodos = document.getElementById('verTodosCatalogo').checked;
+  if (verTodos || usuarioActual === 'Otra Dirección / Área') {
+    document.getElementById('textoAlcance').innerText = verTodos
+      ? 'Mostrando catálogo completo'
+      : 'Acceso general por área';
+    return catalogo;
+  }
+
+  // Normaliza palabras clave para coincidir con direccionBase (ej. "Dirección de Gestión Operativa" -> "Gestión Operativa" o "DGO")
+  const tokens = usuarioActual
+    .replace(/^Dirección de\s+/i, '')
+    .replace(/^Oficina de\s+/i, '')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(w => w.length > 3);
+
+  const coincidencias = catalogo.filter(item => {
+    const dir = (item.direccionBase || '').toLowerCase();
+    return tokens.some(t => dir.includes(t));
+  });
+
+  document.getElementById('textoAlcance').innerText = coincidencias.length > 0
+    ? 'Coincidentes con su dirección'
+    : 'Catálogo disponible para carga';
+
+  return coincidencias.length > 0 ? coincidencias : catalogo;
+}
+
+function cargarListaIndicadores() {
+  const lista = filtrarPorAreaActual();
+  const select = document.getElementById('selectIndicador');
+  select.innerHTML = '';
+
+  lista.forEach((item, idx) => {
+    const opt = document.createElement('option');
+    opt.value = item.codigo;
+    opt.textContent = `${item.codigo} — ${item.nombre} (${item.periodicidadTexto || item.perBase})`;
+    opt.dataset.index = idx;
+    select.appendChild(opt);
+  });
+
+  document.getElementById('totalAsignados').innerText = lista.length;
+  actualizarFichaIndicador();
+}
+
+function actualizarFichaIndicador() {
+  const codigo = document.getElementById('selectIndicador').value;
+  const item = catalogo.find(x => x.codigo === codigo);
+  if (!item) return;
+
+  document.getElementById('fichaCodigo').innerText = item.codigo;
+  document.getElementById('fichaPeriodicidad').innerText = item.periodicidadTexto || item.perBase;
+  document.getElementById('fichaNombre').innerText = item.nombre;
+  document.getElementById('fichaFamilia').innerText = item.familia;
+  document.getElementById('fichaUnidad').innerText = item.unidad;
+  document.getElementById('fichaDireccion').innerText = item.direccionBase;
+  document.getElementById('fichaFormula').innerHTML = item.formula;
+
+  // Sugiere periodicidad por defecto si coincide con las opciones
+  const perSelect = document.getElementById('periodoReporte');
+  if (item.perBase === 'Anual') perSelect.value = 'Anual';
+  else if (item.perBase === 'Semestral') perSelect.value = 'S2';
+  else if (item.perBase === 'Trimestral') perSelect.value = 'T4';
+
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise([document.getElementById('fichaIndicador')]).catch(() => {});
+  }
+  calcularVistaPrevia();
+}
+
+function calcularVistaPrevia() {
+  const val = parseFloat(document.getElementById('valorObservado').value);
+  const meta = parseFloat(document.getElementById('metaProgramada').value);
+  const el = document.getElementById('previewCumplimiento');
+
+  if (isNaN(val) || isNaN(meta) || meta === 0) {
+    el.innerText = '—';
+    return;
+  }
+  const pct = ((val / meta) * 100).toFixed(1);
+  el.innerText = `${pct}%`;
+}
+
+function enviarReporteIndicador(event) {
+  event.preventDefault();
+  const codigo = document.getElementById('selectIndicador').value;
+  const item = catalogo.find(x => x.codigo === codigo) || {};
+  const anio = document.getElementById('anioReporte').value;
+  const periodo = document.getElementById('periodoReporte').value;
+  const valor = parseFloat(document.getElementById('valorObservado').value);
+  const meta = parseFloat(document.getElementById('metaProgramada').value);
+  const fuente = document.getElementById('fuenteSoporte').value.trim();
+  const observaciones = document.getElementById('observaciones').value.trim();
+  const btn = document.getElementById('btnGuardar');
+
+  const cumplimiento = meta !== 0 ? +((valor / meta) * 100).toFixed(1) : 0;
+
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Enviando...`;
+
+  const payload = {
+    accion: 'guardarIndicador',
+    usuario: usuarioActual,
+    correo: correoActual,
+    codigo: item.codigo,
+    indicador: item.nombre,
+    familia: item.familia,
+    unidad: item.unidad,
+    direccionResponsable: item.direccionBase,
+    anio,
+    periodo,
+    valor,
+    meta,
+    cumplimiento,
+    fuente,
+    observaciones
+  };
+
+  fetch(URL_APPS_SCRIPT, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+  })
+  .then(r => r.json())
+  .then(resp => {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-cloud-upload-fill me-1"></i> Guardar y Enviar Reporte`;
+
+    if (resp && resp.exito === false) {
+      Swal.fire('Error', resp.mensaje || 'No se pudo guardar el registro.', 'error');
+      return;
+    }
+
+    registrarEnHistorial({
+      hora: new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }),
+      codigo: item.codigo,
+      nombre: item.nombre,
+      periodo: `${periodo} ${anio}`,
+      valor,
+      meta,
+      cumplimiento
+    });
+
+    Swal.fire('¡Reporte Enviado!', `Se registró ${item.codigo} (${cumplimiento}% de meta).`, 'success');
+    document.getElementById('valorObservado').value = '';
+    document.getElementById('metaProgramada').value = '';
+    document.getElementById('observaciones').value = '';
+    calcularVistaPrevia();
+  })
+  .catch(() => {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-cloud-upload-fill me-1"></i> Guardar y Enviar Reporte`;
+    Swal.fire('Error de Conexión', 'No se pudo comunicar con el servidor de Apps Script.', 'error');
+  });
+}
+
+function registrarEnHistorial(reg) {
+  enviadosSesion.unshift(reg);
+  document.getElementById('totalReportadosSesion').innerText = enviadosSesion.length;
+
+  const tbody = document.getElementById('tablaHistorialSesion');
+  tbody.innerHTML = enviadosSesion.map(r => {
+    const color = r.cumplimiento >= 90 ? 'success' : (r.cumplimiento >= 75 ? 'warning' : 'danger');
+    return `
+      <tr>
+        <td class="small text-muted">${r.hora}</td>
+        <td><span class="badge bg-light text-dark border">${r.codigo}</span></td>
+        <td class="small fw-semibold">${r.nombre}</td>
+        <td class="small">${r.periodo}</td>
+        <td class="small">${r.valor} / ${r.meta}</td>
+        <td><span class="badge bg-${color}">${r.cumplimiento}%</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', cargarListaIndicadores);
+</script>
+</body>
+</html>
