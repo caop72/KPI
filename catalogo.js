@@ -18,7 +18,7 @@ const CATALOGO = [
     "codigo": "OPV-EST-02",
     "nombre": "Variación interanual del tráfico",
     "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Tráfico}t - \\text{Tráfico}{t-12}}{\\text{Tráfico}_{t-12}}\\right) \\times 100$",
+    "formula": "$\\left(\\frac{\\text{Tráfico}_{t} - \\text{Tráfico}_{t-12}}{\\text{Tráfico}_{t-12}}\\right) \\times 100$",
     "direccionBase": "Dirección de Gestión Operativa / CNC",
     "perBase": "Mensual",
     "periodicidadTexto": "Mensual"
@@ -744,7 +744,7 @@ const CATALOGO = [
     "codigo": "OPV-ECM-003",
     "nombre": "Crecimiento paquetería e-comm",
     "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Paquetes E-comm}t - \\text{Paquetes E-comm}{t-12}}{\\text{Paquetes E-comm}_{t-12}}\\right) \\times 100$",
+    "formula": "$\\left(\\frac{\\text{Paquetes E-comm}_{t} - \\text{Paquetes E-comm}_{t-12}}{\\text{Paquetes E-comm}_{t-12}}\\right) \\times 100$",
     "direccionBase": "Dirección de Gestión Comercial / Observatorio",
     "perBase": "Mensual",
     "periodicidadTexto": "Mensual"
@@ -815,7 +815,7 @@ const CATALOGO = [
     "perBase": "Mensual",
     "periodicidadTexto": "Mensual"
   },
-  {
+{
     "paso": 6,
     "familia": "6. ECM — Comercio Electrónico Postal",
     "codigo": "OPV-ECM-010",
@@ -1349,7 +1349,7 @@ const CATALOGO = [
     "codigo": "OPV-PRE-007",
     "nombre": "Variación tarifas",
     "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Tarifa Promedio}t - \\text{Tarifa Promedio}{t-12}}{\\text{Tarifa Promedio}_{t-12}}\\right) \\times 100$",
+    "formula": "$\\left(\\frac{\\text{Tarifa Promedio}_{t} - \\text{Tarifa Promedio}_{t-12}}{\\text{Tarifa Promedio}_{t-12}}\\right) \\times 100$",
     "direccionBase": "Dirección de Planificación y Presupuesto",
     "perBase": "Trimestral",
     "periodicidadTexto": "Trimestral"
@@ -1607,7 +1607,7 @@ const CATALOGO = [
     "perBase": "Anual",
     "periodicidadTexto": "Anual"
   },
-  {
+{
     "paso": 14,
     "familia": "14. DIG — Digitalización y Tecnología",
     "codigo": "OPV-DIG-001",
@@ -2080,7 +2080,7 @@ const CATALOGO = [
     "perBase": "Anual",
     "periodicidadTexto": "Anual"
   },
-{
+  {
     "paso": 18,
     "familia": "18. SOS — Sostenibilidad Ambiental",
     "codigo": "OPV-SOS-004",
@@ -2480,11 +2480,39 @@ const CATALOGO = [
     "paso": 21,
     "familia": "21. IVD — Desarrollo, Innovación y Prospectiva",
     "codigo": "OPV-IVD-010",
-    "nombre": "Brecha desarrollo territorial",
-    "unidad": "Puntos de diferencia",
-    "formula": "$\\text{IVDP Estado Máximo} - \\text{IVDP Estado Mínimo}$",
+    "nombre": "Índice prospectiva postal",
+    "unidad": "Escala 0–100",
+    "formula": "Evaluación prospectiva de tendencias, innovación y sostenibilidad del sector",
     "direccionBase": "Observatorio Estadístico / Planificación",
     "perBase": "Anual",
     "periodicidadTexto": "Anual"
   }
 ];
+
+const CATALOGO_INDICADORES = CATALOGO;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
