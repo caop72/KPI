@@ -1,0 +1,101 @@
+<script>
+(function() {
+  "use strict";
+
+  var form     = document.getElementById("formLogin");
+  var usuario  = document.getElementById("usuario");
+  var clave    = document.getElementById("clave");
+  var boton    = document.getElementById("btnEntrar");
+  var mensaje  = document.getElementById("mensaje");
+
+  if (!form || !usuario || !clave || !boton || !mensaje) return;
+
+  function mostrarMensaje(texto, tipo) {
+    mensaje.className = "mensaje " + tipo;
+    mensaje.textContent = texto;
+  }
+
+  function limpiarMensaje() {
+    mensaje.className = "mensaje";
+    mensaje.textContent = "";
+  }
+
+  function bloquear(b) {
+    boton.disabled = b;
+    boton.innerHTML = b
+      ? '<span class="cargando"></span>Verificando...'
+      : 'Iniciar sesión';
+  }
+
+  function construirURL(destino, resp) {
+    var params = new URLSearchParams();
+    params.set("pagina", destino);
+    params.set("u", resp.usuario || "");
+    params.set("r", resp.rol || "");
+    params.set("n", resp.nivel || "");
+    params.set("d", resp.direccion || "");
+    params.set("g", resp.grupo || "");
+    params.set("sg", resp.subgrupo || "");
+    params.set("nom", resp.nombre_completo || "");
+    if (resp.requiereCambioClave) {
+      params.set("nc", "1");
+    }
+    return "?" + params.toString();
+  }
+
+  function enviarLogin() {
+    var u = usuario.value.trim();
+    var c = clave.value;
+
+    if (u === "" || c === "") {
+      mostrarMensaje("Ingresa usuario y clave", "error");
+      if (u === "") usuario.focus();
+      else clave.focus();
+      return;
+    }
+
+    limpiarMensaje();
+    bloquear(true);
+
+    google.script.run
+      .withSuccessHandler(function(resp) {
+        bloquear(false);
+        if (!resp || !resp.ok) {
+          mostrarMensaje((resp && resp.motivo) || "Error al iniciar sesión", "error");
+          clave.value = "";
+          clave.focus();
+          return;
+        }
+
+        if (resp.requiereCambioClave) {
+          window.top.location.href = construirURL("cambiarClave", resp);
+          return;
+        }
+
+        window.top.location.href = construirURL("inicio", resp);
+      })
+      .withFailureHandler(function(err) {
+        bloquear(false);
+        clave.value = "";
+        mostrarMensaje("Error de conexión: " + (err && err.message ? err.message : String(err)), "error");
+      })
+      .verificarLogin(u, c);
+  }
+
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+    enviarLogin();
+  });
+
+  usuario.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      clave.focus();
+    }
+  });
+
+  window.addEventListener("load", function() {
+    usuario.focus();
+  });
+})();
+</script>
