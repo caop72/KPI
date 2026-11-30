@@ -345,7 +345,13 @@
   </div>
 
 <script>
-const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
+const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxMnElZYcwHl4glhdX08k-QjqhWhWd_Oo4qpf3z7OjNpYAmg-rD5Nj_hlxfBPX3R0K1KQ/exec";
+const CONFIG_SISTEMA = {
+  appName: "IPOSTEL_APP",
+  urlExec: URL_APPS_SCRIPT,
+  accesoTotalObservatorio: true,
+  incluirEstrategicosY21Familias: true
+};
 
 function ocultarPortada() {
   const portada = document.getElementById('pantalla-portada');
@@ -382,6 +388,14 @@ function resolverDestinoPorUsuario(usuario) {
   return 'formulario.html';
 }
 
+function enviarPeticionPost(payload) {
+  return fetch(URL_APPS_SCRIPT, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+  }).then(r => r.json());
+}
+
 function SEGURIDAD_CAOP_iniciarSesion(event) {
   event.preventDefault();
   const usuario = document.getElementById('tipoUsuario').value;
@@ -394,33 +408,28 @@ function SEGURIDAD_CAOP_iniciarSesion(event) {
   btn.disabled = true;
   errorDiv.innerText = "";
 
-  fetch(URL_APPS_SCRIPT, {
-    method: 'POST',
-    body: JSON.stringify({ accion: 'login', usuario, clave, correo }),
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-  })
-  .then(r => r.json())
-  .then(resp => {
-    if (!resp.exito) {
-      errorDiv.innerText = resp.mensaje || "Credenciales inválidas.";
+  enviarPeticionPost({ accion: 'login', action: 'login', usuario, clave, correo })
+    .then(resp => {
+      if (!resp.exito && !resp.ok) {
+        errorDiv.innerText = resp.mensaje || resp.error || "Credenciales inválidas.";
+        btn.innerText = "Ingresar";
+        btn.disabled = false;
+        return;
+      }
+      const rolAsignado = resp.rol || usuario;
+      if (resp.requiereCambio) {
+        btn.innerText = "Ingresar";
+        btn.disabled = false;
+        SEGURIDAD_CAOP_pedirCambioClave(usuario, correo, rolAsignado);
+      } else {
+        SEGURIDAD_CAOP_redirigir(rolAsignado, usuario, correo);
+      }
+    })
+    .catch(() => {
+      errorDiv.innerText = "Error de conexión. Verifique su Apps Script.";
       btn.innerText = "Ingresar";
       btn.disabled = false;
-      return;
-    }
-    const rolAsignado = resp.rol || usuario;
-    if (resp.requiereCambio) {
-      btn.innerText = "Ingresar";
-      btn.disabled = false;
-      SEGURIDAD_CAOP_pedirCambioClave(usuario, correo, rolAsignado);
-    } else {
-      SEGURIDAD_CAOP_redirigir(rolAsignado, usuario, correo);
-    }
-  })
-  .catch(() => {
-    errorDiv.innerText = "Error de conexión. Verifique su Apps Script.";
-    btn.innerText = "Ingresar";
-    btn.disabled = false;
-  });
+    });
 }
 
 function SEGURIDAD_CAOP_pedirCambioClave(usuario, correo, rol) {
@@ -440,18 +449,19 @@ function SEGURIDAD_CAOP_pedirCambioClave(usuario, correo, rol) {
     confirmButtonColor: '#0d1b5e'
   }).then(res => {
     if (!res.isConfirmed) return;
-    fetch(URL_APPS_SCRIPT, {
-      method: 'POST',
-      body: JSON.stringify({ accion: 'actualizarClave', usuario, nuevaClave: res.value, correo }),
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+    enviarPeticionPost({
+      accion: 'actualizarClave',
+      action: 'actualizarClave',
+      usuario,
+      nuevaClave: res.value,
+      correo
     })
-    .then(r => r.json())
     .then(r2 => {
-      if (r2.exito) {
+      if (r2.exito || r2.ok) {
         Swal.fire('¡Listo!', 'Clave creada. Entrando...', 'success')
           .then(() => SEGURIDAD_CAOP_redirigir(rol, usuario, correo));
       } else {
-        Swal.fire('Error', r2.mensaje || 'No se pudo actualizar la clave.', 'error');
+        Swal.fire('Error', r2.mensaje || r2.error || 'No se pudo actualizar la clave.', 'error');
       }
     })
     .catch(() => {
@@ -473,23 +483,25 @@ function SEGURIDAD_CAOP_olvideClave(event) {
     confirmButtonColor: '#0d1b5e'
   }).then(res => {
     if (!res.isConfirmed) return;
-    fetch(URL_APPS_SCRIPT, {
-      method: 'POST',
-      body: JSON.stringify({ accion: 'recuperarClave', correo: res.value }),
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+    enviarPeticionPost({
+      accion: 'recuperarClave',
+      action: 'recuperarClave',
+      correo: res.value
     })
-    .then(r => r.json())
-    .then(r2 => Swal.fire(r2.exito ? '¡Enviado!' : 'Error', r2.mensaje, r2.exito ? 'success' : 'error'))
+    .then(r2 => Swal.fire((r2.exito || r2.ok) ? '¡Enviado!' : 'Error', r2.mensaje || r2.error, (r2.exito || r2.ok) ? 'success' : 'error'))
     .catch(() => Swal.fire('Error', 'Error de conexión al solicitar recuperación.', 'error'));
   });
 }
 
 function SEGURIDAD_CAOP_redirigir(rol, usuario, correo) {
   const u = (usuario || '').trim();
+  const r = (rol || u).trim();
   sessionStorage.setItem('usuario', u);
   sessionStorage.setItem('usuarioLogueado', u);
-  sessionStorage.setItem('rol', (rol || u).trim());
+  sessionStorage.setItem('rol', r);
   sessionStorage.setItem('correo', (correo || '').trim());
+  sessionStorage.setItem('urlAppsScript', URL_APPS_SCRIPT);
+  sessionStorage.setItem('observatorioVistaCompleta', (r === 'Observatorio' || u === 'Observatorio') ? 'true' : 'false');
 
   window.location.href = resolverDestinoPorUsuario(u);
 }
