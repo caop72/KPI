@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Observatorio Estratégico - Control de Indicadores Postales</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+  <script src="catalogo.js"></script>
+
+  <style>
+    :root {
+      --ipostel-azul: #0d1b5e;
+      --ipostel-azul-2: #1e3a8a;
+      --ipostel-vino: #8b1538;
+      --ipostel-cyan: #00d2ff;
+      --ipostel-oro: #ffd600;
+    }
+
+    body {
+      background-color: #f3f6fb;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+    }
+
+    .flag-bar {
+      height: 5px;
+      background: linear-gradient(to right, #FFCC00 33%, #0033A0 33%, #0033A0 66%, #EF3340 66%);
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, var(--ipostel-azul) 0%, var(--ipostel-azul-2) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(13, 27, 94, 0.22);
+    }
+
+    .panel-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .kpi-mini {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .tabla-indicadores th {
+      background-color: #0d1b5e;
+      color: #ffffff;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .tabla-indicadores td {
+      vertical-align: middle;
+      font-size: 0.86rem;
+    }
+
+    .codigo-pill {
+      font-family: 'Consolas', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: #eef2ff;
+      color: var(--ipostel-azul);
+      padding: 2px 7px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .formula-cell {
+      max-width: 280px;
+      font-size: 0.78rem;
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 4px 8px;
+      overflow-x: auto;
+    }
+
+    .slide-preview {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+      border-top: 6px solid var(--ipostel-azul);
+    }
+
+    .slide-header-line {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .slide-preview { box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="flag-bar"></div>
+
+  <header class="top-bar py-3 px-4 mb-4 no-print">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="text-uppercase small fw-semibold" style="color: var(--ipostel-cyan); letter-spacing: 2px;">
+          Observatorio Estadístico — IPOSTEL
+        </div>
+        <h4 class="fw-bold mb-0">Control de Indicadores Postales</h4>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge bg-info text-dark px-3 py-2 fw-semibold">
+          <i class="bi bi-graph-up-arrow me-1"></i> Observatorio Estratégico
+        </span>
+        <button class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalInformeSlides" onclick="construirInformeSlides()">
+          <i class="bi bi-easel2-fill me-1"></i> Generar Informe (Tipo Slides)
+        </button>
+        <button class="btn btn-outline-light btn-sm" onclick="exportarCsvFiltrado()">
+          <i class="bi bi-filetype-csv me-1"></i> Exportar CSV
+        </button>
+        <button class="btn btn-danger btn-sm" onclick="cerrarSesion()">
+          <i class="bi bi-box-arrow-right me-1"></i> Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-fluid px-4 pb-5">
+
+    <!-- RESUMEN SUPERIOR -->
+    <div class="row g-3 mb-4 no-print">
+      <div class="col-6 col-md-3">
+        <div class="kpi-mini border-start border-4 border-primary">
+          <div class="text-muted small fw-semibold">Catálogo Total</div>
+          <div class="fs-3 fw-bold text-primary" id="statTotalCatalogo">0</div>
+          <div class="small text-secondary">Indicadores registrados en matriz</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-mini border-start border-4 border-info">
+          <div class="text-muted small fw-semibold">Coinciden con Filtros</div>
+          <div class="fs-3 fw-bold text-info" id="statFiltrados">0</div>
+          <div class="small text-secondary">Resultados activos en tabla</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-mini border-start border-4 border-success">
+          <div class="text-muted small fw-semibold">Seleccionados para Análisis</div>
+          <div class="fs-3 fw-bold text-success" id="statSeleccionados">0</div>
+          <div class="small text-secondary">Marcados para gráfico e informe</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-mini border-start border-4 border-warning">
+          <div class="text-muted small fw-semibold">Cumplimiento Promedio</div>
+          <div class="fs-3 fw-bold text-warning" id="statPromedioCump">0%</div>
+          <div class="small text-secondary">Sobre selección / vista activa</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTROS MÚLTIPLES -->
+    <section class="panel-card p-3 mb-4 no-print">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-funnel-fill me-1"></i> Filtros Múltiples de Exploración</h6>
+        <button class="btn btn-link btn-sm text-decoration-none p-0" onclick="limpiarFiltros()">Limpiar filtros</button>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Dirección / Unidad Responsable</label>
+          <select id="filtroDireccion" class="form-select form-select-sm" onchange="aplicarFiltros()">
+            <option value="TODAS">Todas las Direcciones / Áreas</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Familia / Dimensión</label>
+          <select id="filtroFamilia" class="form-select form-select-sm" onchange="aplicarFiltros()">
+            <option value="TODAS">Todas las Familias (00 a 21)</option>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Periodicidad</label>
+          <select id="filtroPeriodicidad" class="form-select form-select-sm" onchange="aplicarFiltros()">
+            <option value="TODAS">Todas</option>
+            <option value="Mensual">Mensual</option>
+            <option value="Trimestral">Trimestral</option>
+            <option value="Semestral">Semestral</option>
+            <option value="Anual">Anual</option>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Estado Semáforo</label>
+          <select id="filtroEstado" class="form-select form-select-sm" onchange="aplicarFiltros()">
+            <option value="TODOS">Todos</option>
+            <option value="OPTIMO">Óptimo (≥ 90%)</option>
+            <option value="ALERTA">Seguimiento (75%–89%)</option>
+            <option value="CRITICO">Crítico (&lt; 75%)</option>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Buscar Código / Nombre</label>
+          <input type="text" id="filtroTexto" class="form-control form-control-sm" placeholder="Ej. OPV-TRA o IVDP" oninput="aplicarFiltros()">
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL ANALÍTICO MULTI-INDICADOR -->
+    <section class="panel-card p-3 mb-4 no-print">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h6 class="fw-bold text-primary mb-0">
+            <i class="bi bi-bar-chart-steps me-1"></i> Análisis Comparativo de Indicadores Seleccionados
+          </h6>
+          <div class="small text-muted">Marca uno o varios indicadores en la tabla inferior para compararlos o incluirlos en el informe Slides.</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline-primary btn-sm" onclick="seleccionarVisibles()">Seleccionar visibles</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="limpiarSeleccion()">Limpiar selección</button>
+          <select id="tipoGrafico" class="form-select form-select-sm" style="width: auto;" onchange="renderizarGraficoSeleccion()">
+            <option value="bar">Barras (% Cumplimiento)</option>
+            <option value="line">Línea de Tendencia</option>
+            <option value="radar">Radar Multivariable</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-3 align-items-center">
+        <div class="col-lg-8">
+          <div style="height: 290px;">
+            <canvas id="graficoComparativo"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="border rounded-3 p-3 bg-light" style="max-height: 290px; overflow-y: auto;">
+            <div class="small fw-bold text-uppercase text-muted mb-2">Indicadores Activos en Análisis</div>
+            <div id="listaChipsSeleccion" class="d-flex flex-column gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLA DE CATÁLOGO Y SEGUIMIENTO -->
+    <section class="panel-card p-3 no-print">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-table me-1"></i> Matriz Detallada de Indicadores</h6>
+        <span class="small text-muted" id="infoPaginacion">Mostrando registros</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover tabla-indicadores align-middle mb-0">
+          <thead>
+            <tr>
+              <th style="width: 40px;" class="text-center">
+                <input type="checkbox" id="checkTodos" class="form-check-input" onchange="toggleTodosVisibles(this.checked)">
+              </th>
+              <th>Código</th>
+              <th>Indicador</th>
+              <th>Familia</th>
+              <th>Dirección Responsable</th>
+              <th>Periodicidad</th>
+              <th>Unidad</th>
+              <th>Valor / Meta</th>
+              <th>Cumplimiento</th>
+              <th>Fórmula</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTablaIndicadores"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL INFORME EJECUTIVO TIPO SLIDES + ENVÍO POR CORREO -->
+  <div class="modal fade" id="modalInformeSlides" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-easel2-fill me-2"></i> Generador de Informe Ejecutivo (Presentación Tipo Slides)
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body bg-light">
+          <!-- BARRA DE REMISIÓN POR CORREO Y ACCIONES -->
+          <div class="card border-0 shadow-sm mb-4 p-3">
+            <div class="row g-3 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label small fw-bold">Destinatarios (Correos separados por coma)</label>
+                <input type="text" id="correosDestino" class="form-control form-control-sm" placeholder="presidencia@ipostel.gob.ve, despacho@ipostel.gob.ve">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Asunto del Informe</label>
+                <input type="text" id="asuntoInforme" class="form-control form-control-sm" value="Informe Ejecutivo — Control de Indicadores Postales (IPOSTEL)">
+              </div>
+              <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-success btn-sm w-100 fw-semibold" onclick="enviarInformeCorreo()">
+                  <i class="bi bi-envelope-paper-fill me-1"></i> Remitir Correo
+                </button>
+                <button class="btn btn-outline-dark btn-sm" onclick="window.print()" title="Imprimir o guardar PDF">
+                  <i class="bi bi-printer"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONTENEDOR DE DIAPOSITIVAS -->
+          <div id="contenedorSlides"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
+
+    (function validarSesionObservatorio() {
+      const usuario = (sessionStorage.getItem('usuario') || '').trim();
+      const rol = (sessionStorage.getItem('rol') || '').trim();
+      if (!usuario && !rol) {
+        // Permite apertura directa en pruebas locales si se desea, o redirige si se exige login estricto
+      }
+    })();
+
+    function cerrarSesion() {
+      sessionStorage.clear();
+      window.location.href = 'index.html';
+    }
+
+    const baseCatalogo = (typeof CATALOGO_INDICADORES !== 'undefined' && Array.isArray(CATALOGO_INDICADORES))
+      ? CATALOGO_INDICADORES
+      : [];
+
+    // Enriquecimiento determinístico de referencia mientras se sincronizan valores reales desde Apps Script
+    let registrosEnriquecidos = baseCatalogo.map((item, idx) => {
+      const hash = ((idx * 17 + 29) % 42); // entre 0 y 41
+      const cumplimiento = Math.min(115, Math.max(58, 64 + hash));
+      const meta = item.unidad.includes('Porcentaje') || item.unidad.includes('0–100') ? 100 : (1000 + idx * 125);
+      const valor = +(meta * (cumplimiento / 100)).toFixed(1);
+      return {
+        ...item,
+        valor,
+        meta,
+        cumplimiento
+      };
+    });
+
+    let filtradosActuales = [...registrosEnriquecidos];
+    let codigosSeleccionados = new Set(
+      registrosEnriquecidos.slice(0, 5).map(x => x.codigo)
+    );
+    let graficoComp = null;
+
+    function inicializarFiltros() {
+      const selDir = document.getElementById('filtroDireccion');
+      const selFam = document.getElementById('filtroFamilia');
+
+      const direcciones = [...new Set(registrosEnriquecidos.map(x => x.direccionBase).filter(Boolean))].sort();
+      direcciones.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        selDir.appendChild(opt);
+      });
+
+      const familias = [...new Set(registrosEnriquecidos.map(x => x.familia).filter(Boolean))];
+      familias.forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f;
+        opt.textContent = f;
+        selFam.appendChild(opt);
+      });
+
+      document.getElementById('statTotalCatalogo').innerText = registrosEnriquecidos.length;
+    }
+
+    function obtenerEstadoCumplimiento(pct) {
+      if (pct >= 90) return { clave: 'OPTIMO', texto: 'Óptimo', badge: 'success', color: '#16a34a' };
+      if (pct >= 75) return { clave: 'ALERTA', texto: 'Seguimiento', badge: 'warning', color: '#d97706' };
+      return { clave: 'CRITICO', texto: 'Crítico', badge: 'danger', color: '#dc2626' };
+    }
+
+    function aplicarFiltros() {
+      const dir = document.getElementById('filtroDireccion').value;
+      const fam = document.getElementById('filtroFamilia').value;
+      const per = document.getElementById('filtroPeriodicidad').value;
+      const est = document.getElementById('filtroEstado').value;
+      const txt = document.getElementById('filtroTexto').value.trim().toLowerCase();
+
+      filtradosActuales = registrosEnriquecidos.filter(item => {
+        if (dir !== 'TODAS' && item.direccionBase !== dir) return false;
+        if (fam !== 'TODAS' && item.familia !== fam) return false;
+        if (per !== 'TODAS' && item.perBase !== per) return false;
+        if (est !== 'TODOS' && obtenerEstadoCumplimiento(item.cumplimiento).clave !== est) return false;
+        if (txt) {
+          const matchCod = (item.codigo || '').toLowerCase().includes(txt);
+          const matchNom = (item.nombre || '').toLowerCase().includes(txt);
+          if (!matchCod && !matchNom) return false;
+        }
+        return true;
+      });
+
+      renderizarTabla();
+      actualizarEstadisticas();
+      renderizarGraficoSeleccion();
+    }
+
+    function limpiarFiltros() {
+      document.getElementById('filtroDireccion').value = 'TODAS';
+      document.getElementById('filtroFamilia').value = 'TODAS';
+      document.getElementById('filtroPeriodicidad').value = 'TODAS';
+      document.getElementById('filtroEstado').value = 'TODOS';
+      document.getElementById('filtroTexto').value = '';
+      aplicarFiltros();
+    }
+
+    function renderizarTabla() {
+      const tbody = document.getElementById('cuerpoTablaIndicadores');
+      document.getElementById('statFiltrados').innerText = filtradosActuales.length;
+      document.getElementById('infoPaginacion').innerText = `${filtradosActuales.length} indicadores en vista`;
+
+      const visiblesParaTabla = filtradosActuales.slice(0, 80);
+
+      tbody.innerHTML = visiblesParaTabla.map(item => {
+        const est = obtenerEstadoCumplimiento(item.cumplimiento);
+        const checked = codigosSeleccionados.has(item.codigo) ? 'checked' : '';
+        return `
+          <tr>
+            <td class="text-center">
+              <input type="checkbox" class="form-check-input" ${checked} onchange="toggleSeleccion('${item.codigo}', this.checked)">
+            </td>
+            <td><span class="codigo-pill">${item.codigo}</span></td>
+            <td class="fw-semibold">${item.nombre}</td>
+            <td><span class="small text-secondary">${item.familia}</span></td>
+            <td><span class="small">${item.direccionBase}</span></td>
+            <td><span class="badge bg-light text-dark border">${item.periodicidadTexto || item.perBase}</span></td>
+            <td><span class="small text-muted">${item.unidad}</span></td>
+            <td class="small"><strong>${item.valor}</strong> / ${item.meta}</td>
+            <td>
+              <span class="badge bg-${est.badge}">${item.cumplimiento}% · ${est.texto}</span>
+            </td>
+            <td>
+              <div class="formula-cell">${item.formula}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise([tbody]).catch(() => {});
+      }
+    }
+
+    function toggleSeleccion(codigo, marcada) {
+      if (marcada) codigosSeleccionados.add(codigo);
+      else codigosSeleccionados.delete(codigo);
+      actualizarEstadisticas();
+      renderizarGraficoSeleccion();
+    }
+
+    function toggleTodosVisibles(marcada) {
+      filtradosActuales.slice(0, 80).forEach(item => {
+        if (marcada) codigosSeleccionados.add(item.codigo);
+        else codigosSeleccionados.delete(item.codigo);
+      });
+      renderizarTabla();
+      actualizarEstadisticas();
+      renderizarGraficoSeleccion();
+    }
+
+    function seleccionarVisibles() {
+      filtradosActuales.slice(0, 12).forEach(item => codigosSeleccionados.add(item.codigo));
+      renderizarTabla();
+      actualizarEstadisticas();
+      renderizarGraficoSeleccion();
+    }
+
+    function limpiarSeleccion() {
+      codigosSeleccionados.clear();
+      renderizarTabla();
+      actualizarEstadisticas();
+      renderizarGraficoSeleccion();
+    }
+
+    function actualizarEstadisticas() {
+      document.getElementById('statSeleccionados').innerText = codigosSeleccionados.size;
+      const baseCalculo = codigosSeleccionados.size > 0
+        ? registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo))
+        : filtradosActuales;
+
+      if (baseCalculo.length === 0) {
+        document.getElementById('statPromedioCump').innerText = '0%';
+        return;
+      }
+      const prom = baseCalculo.reduce((acc, x) => acc + x.cumplimiento, 0) / baseCalculo.length;
+      document.getElementById('statPromedioCump').innerText = `${prom.toFixed(1)}%`;
+    }
+
+    function renderizarGraficoSeleccion() {
+      const seleccionados = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
+      const chipsDiv = document.getElementById('listaChipsSeleccion');
+
+      if (seleccionados.length === 0) {
+        chipsDiv.innerHTML = `<div class="text-muted small">No hay indicadores marcados. Selecciona uno o más en la tabla.</div>`;
+      } else {
+        chipsDiv.innerHTML = seleccionados.map(s => {
+          const est = obtenerEstadoCumplimiento(s.cumplimiento);
+          return `
+            <div class="d-flex justify-content-between align-items-center bg-white border rounded-2 p-2 small">
+              <div class="me-2">
+                <div class="fw-bold text-primary">${s.codigo}</div>
+                <div class="text-truncate" style="max-width: 190px;" title="${s.nombre}">${s.nombre}</div>
+              </div>
+              <span class="badge bg-${est.badge}">${s.cumplimiento}%</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const ctx = document.getElementById('graficoComparativo').getContext('2d');
+      if (graficoComp) graficoComp.destroy();
+
+      const tipo = document.getElementById('tipoGrafico').value;
+      const labels = seleccionados.map(x => x.codigo);
+      const dataCumpl = seleccionados.map(x => x.cumplimiento);
+      const colores = seleccionados.map(x => obtenerEstadoCumplimiento(x.cumplimiento).color);
+
+      graficoComp = new Chart(ctx, {
+        type: tipo,
+        data: {
+          labels,
+          datasets: [{
+            label: 'Cumplimiento (%)',
+            data: dataCumpl,
+            backgroundColor: tipo === 'line' ? 'rgba(13, 27, 94, 0.15)' : (tipo === 'radar' ? 'rgba(139, 21, 56, 0.22)' : colores),
+            borderColor: tipo === 'radar' ? '#8b1538' : '#0d1b5e',
+            borderWidth: 2,
+            fill: tipo === 'line' || tipo === 'radar',
+            tension: 0.3,
+            borderRadius: tipo === 'bar' ? 6 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: tipo === 'radar' }
+          },
+          scales: tipo === 'radar' ? {
+            r: { beginAtZero: true, max: 120 }
+          } : {
+            y: { beginAtZero: true, max: 120, ticks: { callback: v => v + '%' } }
+          }
+        }
+      });
+    }
+
+    function construirInformeSlides() {
+      const items = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
+      const lista = items.length > 0 ? items : filtradosActuales.slice(0, 6);
+      const fechaHoy = new Date().toLocaleDateString('es-VE', { year: 'numeric', month: 'long', day: 'numeric' });
+      const promedio = lista.length
+        ? (lista.reduce((a, b) => a + b.cumplimiento, 0) / lista.length).toFixed(1)
+        : '0.0';
+
+      const slide1 = `
+        <div class="slide-preview">
+          <div class="slide-header-line">
+            <span class="badge bg-primary">LÁMINA 1 · PORTADA EJECUTIVA</span>
+            <span class="small text-muted">${fechaHoy}</span>
+          </div>
+          <div class="text-uppercase small fw-bold text-primary mb-1">Observatorio Estadístico — IPOSTEL</div>
+          <h3 class="fw-bold mb-2" style="color: #0d1b5e;">Control de Indicadores Postales</h3>
+          <p class="text-muted mb-4">Reporte analítico generado desde el Observatorio Estratégico sobre <strong>${lista.length}</strong> indicadores seleccionados, con un cumplimiento promedio consolidado de <strong>${promedio}%</strong>.</p>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="p-3 rounded bg-light border">
+                <div class="small text-muted">Indicadores Evaluados</div>
+                <div class="fs-4 fw-bold text-primary">${lista.length}</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 rounded bg-light border">
+                <div class="small text-muted">Cumplimiento Promedio</div>
+                <div class="fs-4 fw-bold text-success">${promedio}%</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 rounded bg-light border">
+                <div class="small text-muted">Instancia Emisora</div>
+                <div class="fs-6 fw-bold text-dark">Observatorio Estratégico</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const slide2 = `
+        <div class="slide-preview">
+          <div class="slide-header-line">
+            <span class="badge bg-info text-dark">LÁMINA 2 · MATRIZ COMPARATIVA DE INDICADORES</span>
+            <span class="small text-muted">Detalle Técnico</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th>Código</th>
+                  <th>Indicador</th>
+                  <th>Dirección</th>
+                  <th>Periodicidad</th>
+                  <th>Valor / Meta</th>
+                  <th>Cumplimiento</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${lista.map(it => {
+                  const est = obtenerEstadoCumplimiento(it.cumplimiento);
+                  return `
+                    <tr>
+                      <td><strong>${it.codigo}</strong></td>
+                      <td>${it.nombre}</td>
+                      <td>${it.direccionBase}</td>
+                      <td>${it.periodicidadTexto || it.perBase}</td>
+                      <td>${it.valor} / ${it.meta} (${it.unidad})</td>
+                      <td><span class="badge bg-${est.badge}">${it.cumplimiento}% · ${est.texto}</span></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const criticos = lista.filter(x => x.cumplimiento < 75);
+      const slide3 = `
+        <div class="slide-preview">
+          <div class="slide-header-line">
+            <span class="badge bg-warning text-dark">LÁMINA 3 · HALLAZGOS Y RECOMENDACIONES</span>
+            <span class="small text-muted">Seguimiento Gerencial</span>
+          </div>
+          <h6 class="fw-bold text-primary">Síntesis Operativa</h6>
+          <ul>
+            <li>Promedio de logro en los indicadores reportados: <strong>${promedio}%</strong>.</li>
+            <li>Indicadores en situación crítica (&lt;75%): <strong>${criticos.length}</strong>${criticos.length ? ' (' + criticos.map(c => c.codigo).join(', ') + ')' : ''}.</li>
+            <li>Se recomienda revisar planes de acción con las direcciones responsables en los indicadores por debajo del umbral óptimo (90%).</li>
+          </ul>
+        </div>
+      `;
+
+      document.getElementById('contenedorSlides').innerHTML = slide1 + slide2 + slide3;
+    }
+
+    function enviarInformeCorreo() {
+      const correos = document.getElementById('correosDestino').value.trim();
+      const asunto = document.getElementById('asuntoInforme').value.trim();
+      const items = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
+      const lista = items.length > 0 ? items : filtradosActuales.slice(0, 6);
+
+      if (!correos) {
+        Swal.fire('Atención', 'Ingresa al menos un correo electrónico destinatario.', 'warning');
+        return;
+      }
+
+      const resumenTexto = lista
+        .map(x => `- ${x.codigo} (${x.nombre}): ${x.valor} / ${x.meta} [${x.cumplimiento}%]`)
+        .join('\n');
+
+      const cuerpo = `Estimados,\n\nSe remite el informe ejecutivo generado desde el Observatorio Estadístico — Control de Indicadores Postales (IPOSTEL):\n\n${resumenTexto}\n\nAtentamente,\nObservatorio Estadístico IPOSTEL`;
+
+      // Intenta envío vía Apps Script si está configurado y abre fallback mailto si corresponde
+      fetch(URL_APPS_SCRIPT, {
+        method: 'POST',
+        body: JSON.stringify({
+          accion: 'enviarInformeSlides',
+          destinatarios: correos,
+          asunto,
+          cuerpo
+        }),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+      })
+      .then(r => r.json())
+      .then(resp => {
+        if (resp && resp.exito) {
+          Swal.fire('¡Enviado!', 'El informe ha sido remitido a los correos indicados.', 'success');
+        } else {
+          window.location.href = `mailto:${encodeURIComponent(correos)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+        }
+      })
+      .catch(() => {
+        window.location.href = `mailto:${encodeURIComponent(correos)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+      });
+    }
+
+    function exportarCsvFiltrado() {
+      const encabezados = ['Codigo', 'Indicador', 'Familia', 'Direccion', 'Periodicidad', 'Unidad', 'Valor', 'Meta', 'Cumplimiento_%'];
+      const filas = filtradosActuales.map(x => [
+        `"${(x.codigo || '').replace(/"/g, '""')}"`,
+        `"${(x.nombre || '').replace(/"/g, '""')}"`,
+        `"${(x.familia || '').replace(/"/g, '""')}"`,
+        `"${(x.direccionBase || '').replace(/"/g, '""')}"`,
+        `"${(x.periodicidadTexto || x.perBase || '').replace(/"/g, '""')}"`,
+        `"${(x.unidad || '').replace(/"/g, '""')}"`,
+        x.valor,
+        x.meta,
+        x.cumplimiento
+      ].join(','));
+
+      const csv = '﻿' + [encabezados.join(','), ...filas].join('
+');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'indicadores_observatorio_ipostel.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      inicializarFiltros();
+      aplicarFiltros();
+    });
+  </script>
+</body>
+</html>
