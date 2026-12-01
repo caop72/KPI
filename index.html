@@ -391,6 +391,7 @@ function resolverDestinoPorUsuario(usuario) {
 function enviarPeticionPost(payload) {
   return fetch(URL_APPS_SCRIPT, {
     method: 'POST',
+    redirect: 'follow',
     body: JSON.stringify(payload),
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }
   }).then(r => r.json());
