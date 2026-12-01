@@ -943,7 +943,7 @@
       Swal.fire('Borrador guardado', `Quedó guardado localmente para ${kpiEnEdicion.codigo}.`, 'info');
     }
 
-    function guardarModalKpi(event) {
+   function guardarModalKpi(event) {
       event.preventDefault();
       if (!kpiEnEdicion) return;
 
@@ -959,20 +959,22 @@
       btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Enviando...`;
 
       const payload = {
-        accion: 'guardarIndicador',
-        usuario: usuarioActual,
-        correo: correoActual,
+        action: 'registrar_valor',
         codigo: kpiEnEdicion.codigo,
         indicador: kpiEnEdicion.nombre,
-        familia: kpiEnEdicion.familia,
-        unidad: kpiEnEdicion.unidad,
-        direccionResponsable: usuarioActual,
         periodo: periodoDato,
-        valor,
-        meta,
-        cumplimiento,
-        fuente,
-        observaciones
+        valor: valor,
+        meta: meta,
+        cumplimiento: cumplimiento,
+        ente: usuarioActual,
+        direccion: usuarioActual,
+        direccionResponsable: usuarioActual,
+        familia: kpiEnEdicion.familia || '',
+        unidad: kpiEnEdicion.unidad || '',
+        fuente: fuente,
+        observaciones: observaciones,
+        usuario: usuarioActual,
+        correo: correoActual
       };
 
       const aplicarActualizacionLocal = () => {
@@ -1004,10 +1006,13 @@
       .then(resp => {
         btn.disabled = false;
         btn.innerHTML = `<i class="bi bi-cloud-upload me-1"></i> Enviar Reporte Oficial`;
-        if (resp && resp.exito === false) {
-          Swal.fire('Error', resp.mensaje || 'No se pudo guardar en servidor.', 'error');
+
+        const falloServidor = (resp && (resp.ok === false || resp.exito === false));
+        if (falloServidor) {
+          Swal.fire('Error', resp.error || resp.mensaje || 'No se pudo guardar en servidor.', 'error');
           return;
         }
+
         aplicarActualizacionLocal();
         bootstrap.Modal.getInstance(document.getElementById('modalActualizarKpi')).hide();
         Swal.fire('Reporte enviado', `${kpiEnEdicion.codigo} actualizado (${cumplimiento}%).`, 'success');
@@ -1015,9 +1020,7 @@
       .catch(() => {
         btn.disabled = false;
         btn.innerHTML = `<i class="bi bi-cloud-upload me-1"></i> Enviar Reporte Oficial`;
-        aplicarActualizacionLocal();
-        bootstrap.Modal.getInstance(document.getElementById('modalActualizarKpi')).hide();
-        Swal.fire('Registrado en panel', 'Sin respuesta de red en este momento; se actualizó su tablero local.', 'info');
+        Swal.fire('Error de conexión', 'No se pudo comunicar con el servidor de Apps Script. Su borrador sigue intacto.', 'warning');
       });
     }
 
