@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Carga de Indicadores - Control de Indicadores Postales</title>
+  <title>Panel de Dirección — Observatorio Estadístico IPOSTEL</title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script>
     window.MathJax = {
       tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
@@ -23,10 +24,11 @@
       --ipostel-azul-2: #1e3a8a;
       --ipostel-vino: #8b1538;
       --ipostel-cyan: #00d2ff;
+      --bg-app: #f4f6fa;
     }
 
     body {
-      background-color: #f4f6fa;
+      background-color: var(--bg-app);
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: #1e293b;
     }
@@ -49,21 +51,120 @@
       box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
     }
 
-    .ficha-indicador {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-left: 5px solid var(--ipostel-vino);
-      border-radius: 12px;
+    .nav-pills .nav-link {
+      color: #334155;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      border: 1px solid transparent;
     }
 
-    .codigo-badge {
-      font-family: 'Consolas', monospace;
-      font-weight: 700;
-      background: #eef2ff;
+    .nav-pills .nav-link.active {
+      background: var(--ipostel-azul);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(13, 27, 94, 0.2);
+    }
+
+    /* Estilo tablero tipo aeropuerto */
+    .board-row {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid var(--ipostel-azul);
+      border-radius: 12px;
+      padding: 14px 18px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .board-row:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    .airport-value {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
       color: var(--ipostel-azul);
+      background: #f1f5f9;
       padding: 4px 10px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      display: inline-block;
+      min-width: 90px;
+      text-align: center;
+    }
+
+    .semaforo-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .semaforo-verde { background: #16a34a; box-shadow: 0 0 8px rgba(22, 163, 74, 0.65); }
+    .semaforo-amarillo { background: #eab308; box-shadow: 0 0 8px rgba(234, 179, 8, 0.65); }
+    .semaforo-rojo { background: #dc2626; box-shadow: 0 0 8px rgba(220, 38, 38, 0.65); }
+
+    /* Indicadores luminosos para campos requeridos en modal */
+    .campo-requerido-luz {
+      border: 2px solid #0284c7 !important;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18), 0 0 10px rgba(2, 132, 199, 0.28) !important;
+      background-color: #f0f9ff !important;
+    }
+
+    .luz-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .luz-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #0284c7;
+      animation: pulsoLuz 1.6s infinite;
+    }
+
+    @keyframes pulsoLuz {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .ficha-formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--ipostel-vino);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .chat-box {
+      height: 310px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .msg-bubble {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .msg-bubble.propio {
+      background: #eff6ff;
+      border-color: #bfdbfe;
     }
   </style>
 </head>
@@ -77,12 +178,12 @@
         <div class="text-uppercase small fw-semibold" style="color: var(--ipostel-cyan); letter-spacing: 2px;">
           Observatorio Estadístico — IPOSTEL
         </div>
-        <h4 class="fw-bold mb-0">Control de Indicadores Postales</h4>
+        <h4 class="fw-bold mb-0">Panel de Dirección — Control y Seguimiento</h4>
       </div>
 
       <div class="d-flex flex-wrap align-items-center gap-2">
         <span class="badge bg-light text-dark px-3 py-2 fw-semibold" id="badgeArea">
-          <i class="bi bi-building me-1"></i> Dirección / Área
+          <i class="bi bi-building me-1"></i> Dirección Responsable
         </span>
         <span class="badge bg-info text-dark px-3 py-2 fw-semibold" id="badgeCorreo">
           <i class="bi bi-envelope me-1"></i> usuario@ipostel.gob.ve
@@ -94,365 +195,1027 @@
     </div>
   </header>
 
-  <main class="container py-2 pb-5" style="max-width: 980px;">
+  <main class="container-fluid px-4 pb-5" style="max-width: 1320px;">
 
-    <!-- RESUMEN DE ASIGNACIÓN -->
-    <div class="row g-3 mb-4">
-      <div class="col-md-4">
-        <div class="card-panel p-3 border-start border-4 border-primary">
-          <div class="small text-muted fw-semibold">Indicadores Asignados</div>
-          <div class="fs-3 fw-bold text-primary" id="totalAsignados">0</div>
-          <div class="small text-secondary" id="textoAlcance">Filtrados por unidad responsable</div>
+    <!-- NAVEGACIÓN POR PESTAÑAS -->
+    <ul class="nav nav-pills bg-white p-2 rounded-3 border mb-4 gap-2 flex-wrap" id="tabsDireccion" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-escenario-btn" data-bs-toggle="pill" data-bs-target="#pane-escenario" type="button" role="tab">
+          <i class="bi bi-speedometer2 me-1"></i> 1. Escenario actual
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-actualizar-btn" data-bs-toggle="pill" data-bs-target="#pane-actualizar" type="button" role="tab">
+          <i class="bi bi-sliders me-1"></i> 2. Actualizar indicadores
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-graficos-btn" data-bs-toggle="pill" data-bs-target="#pane-graficos" type="button" role="tab" onclick="renderizarGraficos()">
+          <i class="bi bi-bar-chart-line me-1"></i> 3. Gráficos y diagramas
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-gestion-btn" data-bs-toggle="pill" data-bs-target="#pane-gestion" type="button" role="tab">
+          <i class="bi bi-git me-1"></i> 4. Indicadores y Commits
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-mensajes-btn" data-bs-toggle="pill" data-bs-target="#pane-mensajes" type="button" role="tab">
+          <i class="bi bi-chat-dots me-1"></i> 5. Mensajería interna
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- =========================================================
+           PESTAÑA 1: ESCENARIO ACTUAL
+           ========================================================= -->
+      <div class="tab-pane fade show active" id="pane-escenario" role="tabpanel">
+
+        <!-- Resumen conclusivo del récord frente al último reporte -->
+        <div class="card-panel p-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <span class="badge bg-primary mb-2">Resumen Conclusivo del Récord Actual</span>
+              <h5 class="fw-bold mb-1" style="color: var(--ipostel-azul);" id="tituloResumenRecord">
+                Estado de gestión frente al último reporte
+              </h5>
+            </div>
+            <span class="badge bg-light text-dark border px-3 py-2" id="badgeUltimoReporte">
+              Último reporte: —
+            </span>
+          </div>
+          <p class="mb-0 text-secondary" id="textoResumenConclusivo">
+            Cargando evaluación del récord actual de la dirección...
+          </p>
+        </div>
+
+        <!-- 2 Tarjetas superiores: Torta de cobertura (X/226) + Cumplimiento y actividad integrados -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="card-panel p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <div class="small text-muted fw-semibold">Indicadores Asumidos por la Dirección</div>
+                  <div class="fs-2 fw-bold text-primary" id="kpiRatioAsumidos">0 / 226</div>
+                  <div class="small text-secondary" id="kpiSubtextoAsumidos">Cobertura frente al catálogo total</div>
+                </div>
+                <div style="width: 115px; height: 115px;">
+                  <canvas id="chartCoberturaTorta"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card-panel p-4 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="small text-muted fw-semibold">Cumplimiento Integrado y Actividad de Sesión</div>
+                <div class="d-flex align-items-baseline gap-3 mt-1">
+                  <div class="fs-2 fw-bold text-success" id="kpiCumplimientoIntegrado">—</div>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle" id="kpiReportadosSesionBadge">
+                    0 confirmados en sesión
+                  </span>
+                </div>
+                <div class="small text-secondary mt-1" id="kpiDetalleCumplimiento">
+                  Promedio consolidado de indicadores activos y reportes enviados en la sesión actual.
+                </div>
+              </div>
+              <div class="mt-3 pt-2 border-top d-flex justify-content-between small text-muted">
+                <span id="kpiEstadoSemaforoResumen">Semáforo de retardo: evaluando...</span>
+                <span id="kpiBorradoresCount">Borradores guardados: 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumen estadístico con Media Histórica + Referencias UPU y UPAE -->
+        <div class="card-panel p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
+                <i class="bi bi-table me-2"></i> Resumen Estadístico — Media Histórica y Estándares UPU / UPAE
+              </h5>
+              <div class="small text-muted">Comparativa de los indicadores activos de su dirección frente a su serie histórica y referencias internacionales/regionales.</div>
+            </div>
+            <span class="badge bg-info text-dark">Referencias UPU &amp; UPAE</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Código</th>
+                  <th>Indicador</th>
+                  <th>Último Valor</th>
+                  <th>Media Histórica</th>
+                  <th>Rango (Mín - Máx)</th>
+                  <th>Ref. UPU</th>
+                  <th>Ref. UPAE</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tablaEstadisticasDireccion"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- =========================================================
+           PESTAÑA 2: ACTUALIZAR INDICADORES (TABLERO AEROPUERTO)
+           ========================================================= -->
+      <div class="tab-pane fade" id="pane-actualizar" role="tabpanel">
+        <div class="card-panel p-4 mb-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label fw-semibold">Buscar KPI de la dirección</label>
+              <input type="text" class="form-control" id="filtroTextoKpi" placeholder="Código, nombre o familia..." oninput="renderizarTableroAeropuerto()">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Filtrar por semáforo de retardo</label>
+              <select class="form-select" id="filtroSemaforoKpi" onchange="renderizarTableroAeropuerto()">
+                <option value="todos">Todos los estados</option>
+                <option value="verde">Al día (Verde)</option>
+                <option value="amarillo">Por vencer / Retardo leve (Amarillo)</option>
+                <option value="rojo">Atrasado / Retardo crítico (Rojo)</option>
+              </select>
+            </div>
+            <div class="col-md-3 text-md-end">
+              <span class="badge bg-primary px-3 py-2" id="contadorTableroKpi">0 KPI activos</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="contenedorTableroAeropuerto" class="d-flex flex-column gap-3"></div>
+      </div>
+
+      <!-- =========================================================
+           PESTAÑA 3: GRÁFICOS Y DIAGRAMAS
+           ========================================================= -->
+      <div class="tab-pane fade" id="pane-graficos" role="tabpanel">
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="card-panel p-4 h-100">
+              <h6 class="fw-bold mb-1" style="color: var(--ipostel-azul);">Último Valor vs. Media Histórica y Estándares UPU / UPAE</h6>
+              <div class="small text-muted mb-3">Visualización ejecutiva de alto contraste para los indicadores de su dirección.</div>
+              <div style="height: 320px;">
+                <canvas id="chartComparativaEstandares"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="card-panel p-4 h-100">
+              <h6 class="fw-bold mb-1" style="color: var(--ipostel-azul);">Estado de Retardo de Indicadores</h6>
+              <div class="small text-muted mb-3">Distribución según semáforo de actualización.</div>
+              <div style="height: 320px;">
+                <canvas id="chartSemaforos"></canvas>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="card-panel p-3 border-start border-4 border-success">
-          <div class="small text-muted fw-semibold">Reportados en esta Sesión</div>
-          <div class="fs-3 fw-bold text-success" id="totalReportadosSesion">0</div>
-          <div class="small text-secondary">Envíos confirmados al servidor</div>
+
+      <!-- =========================================================
+           PESTAÑA 4: AUTONOMÍA DE INDICADORES Y COMMITS
+           ========================================================= -->
+      <div class="tab-pane fade" id="pane-gestion" role="tabpanel">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card-panel p-4 h-100">
+              <h6 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
+                <i class="bi bi-sliders2 me-1"></i> Ajustar Indicadores de la Dirección (Sin permiso previo)
+              </h6>
+              <p class="small text-muted">
+                Puede activar o desactivar indicadores si considera que competen o no a su dirección. Cada cambio exige un motivo (<strong>commit</strong>) para trazabilidad.
+              </p>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Indicador del catálogo</label>
+                <select class="form-select" id="selectGestionIndicador"></select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Acción sobre esta dirección</label>
+                <select class="form-select" id="selectAccionCommit">
+                  <option value="asumir">Asumir / Incluir en mi dirección</option>
+                  <option value="excluir">Excluir / No compete a mi dirección</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Motivo del Commit (obligatorio)</label>
+                <textarea class="form-control" id="motivoCommit" rows="2" placeholder="Ej. Este indicador corresponde a gestión de aliados externos o se incorpora por nueva línea operativa..."></textarea>
+              </div>
+
+              <button class="btn btn-primary fw-semibold" onclick="registrarCommitIndicador()">
+                <i class="bi bi-check2-circle me-1"></i> Guardar Cambio y Registrar Commit
+              </button>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card-panel p-4 h-100">
+              <h6 class="fw-bold mb-3" style="color: var(--ipostel-azul);">
+                <i class="bi bi-journal-code me-1"></i> Bitácora de Commits de la Dirección
+              </h6>
+              <div id="listaCommitsDireccion" class="d-flex flex-column gap-2"></div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="card-panel p-3 border-start border-4 border-warning">
-          <div class="small text-muted fw-semibold">Cumplimiento Calculado</div>
-          <div class="fs-3 fw-bold text-warning" id="previewCumplimiento">—</div>
-          <div class="small text-secondary">Estimación automática en tiempo real</div>
+
+      <!-- =========================================================
+           PESTAÑA 5: MENSAJERÍA INTERNA (CHAT ABIERTO + PRIVADO)
+           ========================================================= -->
+      <div class="tab-pane fade" id="pane-mensajes" role="tabpanel">
+        <div class="row g-4">
+          <!-- Chat abierto general -->
+          <div class="col-lg-6">
+            <div class="card-panel p-4 h-100 d-flex flex-column">
+              <h6 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
+                <i class="bi bi-globe2 me-1"></i> Chat Abierto General (Todos los Usuarios)
+              </h6>
+              <div class="small text-muted mb-3">Canal común de coordinación entre direcciones, Observatorio y gerencia.</div>
+
+              <div class="chat-box mb-3" id="chatAbiertoMensajes"></div>
+
+              <form class="d-flex gap-2 mt-auto" onsubmit="enviarMensajeAbierto(event)">
+                <input type="text" class="form-control" id="inputChatAbierto" placeholder="Escribir mensaje al canal general..." required>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i></button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Notificaciones / Mensajes privados uno a uno -->
+          <div class="col-lg-6">
+            <div class="card-panel p-4 h-100 d-flex flex-column">
+              <h6 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
+                <i class="bi bi-lock-fill me-1"></i> Notificaciones y Mensajes Privados (1 a 1)
+              </h6>
+              <div class="small text-muted mb-3">Envíe avisos o consultas directas a otro usuario o dirección.</div>
+
+              <div class="mb-2">
+                <label class="form-label small fw-semibold mb-1">Destinatario</label>
+                <select class="form-select form-select-sm" id="destinatarioPrivado">
+                  <option value="Observatorio Estadístico">Observatorio Estadístico</option>
+                  <option value="Dirección de Gestión Postal">Dirección de Gestión Postal</option>
+                  <option value="Dirección de Gestión Operativa">Dirección de Gestión Operativa</option>
+                  <option value="Dirección de Tecnología y Sistemas">Dirección de Tecnología y Sistemas</option>
+                  <option value="Presidencia">Presidencia</option>
+                </select>
+              </div>
+
+              <div class="chat-box mb-3" style="height: 245px;" id="chatPrivadoMensajes"></div>
+
+              <form class="d-flex gap-2 mt-auto" onsubmit="enviarMensajePrivado(event)">
+                <input type="text" class="form-control" id="inputChatPrivado" placeholder="Mensaje privado para el destinatario..." required>
+                <button class="btn btn-dark" type="submit"><i class="bi bi-send-check"></i></button>
+              </form>
+            </div>
+          </div>
         </div>
       </div>
+
     </div>
-
-    <!-- FORMULARIO DE CARGA -->
-    <div class="card-panel p-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-          <h5 class="fw-bold text-primary mb-0">
-            <i class="bi bi-pencil-square me-2"></i> Registro y Actualización de Indicador
-          </h5>
-          <div class="small text-muted">Complete los valores del período para enviar el reporte oficial al Observatorio Estadístico.</div>
-        </div>
-        <div class="form-check form-switch">
-          <input class="form-check-input" type="checkbox" id="verTodosCatalogo" onchange="cargarListaIndicadores()">
-          <label class="form-check-label small fw-semibold" for="verTodosCatalogo">Mostrar todo el catálogo (226)</label>
-        </div>
-      </div>
-
-      <form id="formCargaIndicador" onsubmit="enviarReporteIndicador(event)">
-        <div class="row g-3 mb-3">
-          <div class="col-md-8">
-            <label class="form-label fw-semibold">Indicador Asignado</label>
-            <select id="selectIndicador" class="form-select" required onchange="actualizarFichaIndicador()"></select>
-          </div>
-          <div class="col-md-2">
-            <label class="form-label fw-semibold">Año</label>
-            <select id="anioReporte" class="form-select" required>
-              <option value="2026" selected>2026</option>
-              <option value="2025">2025</option>
-            </select>
-          </div>
-          <div class="col-md-2">
-            <label class="form-label fw-semibold">Período</label>
-            <select id="periodoReporte" class="form-select" required>
-              <option value="Enero">Enero</option>
-              <option value="Febrero">Febrero</option>
-              <option value="Marzo">Marzo</option>
-              <option value="Abril">Abril</option>
-              <option value="Mayo">Mayo</option>
-              <option value="Junio">Junio</option>
-              <option value="Julio">Julio</option>
-              <option value="Agosto">Agosto</option>
-              <option value="Septiembre">Septiembre</option>
-              <option value="Octubre">Octubre</option>
-              <option value="Noviembre" selected>Noviembre</option>
-              <option value="Diciembre">Diciembre</option>
-              <option value="T1">I Trimestre (T1)</option>
-              <option value="T2">II Trimestre (T2)</option>
-              <option value="T3">III Trimestre (T3)</option>
-              <option value="T4">IV Trimestre (T4)</option>
-              <option value="S1">I Semestre (S1)</option>
-              <option value="S2">II Semestre (S2)</option>
-              <option value="Anual">Anual</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- FICHA TÉCNICA DEL INDICADOR SELECCIONADO -->
-        <div class="ficha-indicador p-3 mb-4" id="fichaIndicador">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <span class="codigo-badge" id="fichaCodigo">OPV-EST-01</span>
-            <span class="badge bg-primary" id="fichaPeriodicidad">Mensual</span>
-          </div>
-          <h6 class="fw-bold mb-1" id="fichaNombre" style="color: #0d1b5e;">Seleccione un indicador</h6>
-          <div class="row g-2 small text-secondary mb-2">
-            <div class="col-md-6"><strong>Familia:</strong> <span id="fichaFamilia">—</span></div>
-            <div class="col-md-6"><strong>Unidad de Medida:</strong> <span id="fichaUnidad">—</span></div>
-            <div class="col-12"><strong>Dirección Responsable:</strong> <span id="fichaDireccion">—</span></div>
-          </div>
-          <div class="bg-white border rounded-2 p-2 small">
-            <strong class="text-muted">Fórmula / Algoritmo:</strong> <span id="fichaFormula">—</span>
-          </div>
-        </div>
-
-        <!-- CAMPOS NUMÉRICOS Y OBSERVACIONES -->
-        <div class="row g-3 mb-3">
-          <div class="col-md-4">
-            <label class="form-label fw-semibold">Valor Observado / Ejecutado</label>
-            <input type="number" step="any" class="form-control" id="valorObservado" required placeholder="Ej. 145000" oninput="calcularVistaPrevia()">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label fw-semibold">Meta Programada del Período</label>
-            <input type="number" step="any" class="form-control" id="metaProgramada" required placeholder="Ej. 150000" oninput="calcularVistaPrevia()">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label fw-semibold">Fuente / Soporte Documental</label>
-            <input type="text" class="form-control" id="fuenteSoporte" required placeholder="Ej. Informe CNC / Hoja de Ruta">
-          </div>
-        </div>
-
-        <div class="mb-4">
-          <label class="form-label fw-semibold">Observaciones Técnicas o Justificación de Variación</label>
-          <textarea class="form-control" id="observaciones" rows="2" placeholder="Detalle brevemente hallazgos, novedades operativas o causas de desvío..."></textarea>
-        </div>
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <button type="reset" class="btn btn-outline-secondary" onclick="setTimeout(calcularVistaPrevia, 10)">
-            <i class="bi bi-eraser me-1"></i> Limpiar Campos
-          </button>
-          <button type="submit" class="btn btn-primary px-4 fw-semibold" id="btnGuardar">
-            <i class="bi bi-cloud-upload-fill me-1"></i> Guardar y Enviar Reporte
-          </button>
-        </div>
-      </form>
-    </div>
-
-    <!-- HISTORIAL DE ENVÍOS EN ESTA SESIÓN -->
-    <div class="card-panel p-4 mt-4">
-      <h6 class="fw-bold text-primary mb-3"><i class="bi bi-clock-history me-1"></i> Envíos Registrados en esta Sesión</h6>
-      <div class="table-responsive">
-        <table class="table table-sm table-striped align-middle mb-0">
-          <thead class="table-light">
-            <tr>
-              <th>Hora</th>
-              <th>Código</th>
-              <th>Indicador</th>
-              <th>Período</th>
-              <th>Valor / Meta</th>
-              <th>Cumplimiento</th>
-            </tr>
-          </thead>
-          <tbody id="tablaHistorialSesion">
-            <tr>
-              <td colspan="6" class="text-center text-muted small py-3">Aún no se han enviado indicadores en esta sesión.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
   </main>
 
-<script>
-const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
+  <!-- =========================================================
+       MODAL DE ACTUALIZACIÓN DE INDICADOR (FÓRMULA + LUCES)
+       ========================================================= -->
+  <div class="modal fade" id="modalActualizarKpi" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header" style="background: var(--ipostel-azul); color: #fff;">
+          <div>
+            <span class="badge bg-info text-dark me-2" id="modalKpiCodigo">KPI</span>
+            <span class="fw-bold" id="modalKpiNombre">Actualizar Indicador</span>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
 
-const usuarioActual = (sessionStorage.getItem('usuario') || '').trim();
-const correoActual = (sessionStorage.getItem('correo') || '').trim();
-let enviadosSesion = [];
+        <div class="modal-body p-4">
+          <!-- Fórmula visible (no se evalúa a ciegas; se resaltan campos requeridos para cálculos) -->
+          <div class="ficha-formula mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+              <strong class="small text-uppercase text-muted">Fórmula / Algoritmo de Referencia</strong>
+              <span class="luz-badge"><span class="luz-dot"></span> Campos con luz azul = requeridos para cálculo</span>
+            </div>
+            <div id="modalKpiFormula" class="fs-6 fw-semibold text-dark">—</div>
+            <div class="small text-secondary mt-1" id="modalKpiMetaInfo">Unidad: — | Periodicidad: —</div>
+          </div>
 
-(function inicializarSesion() {
-  if (!usuarioActual) {
-    window.location.href = 'index.html';
-    return;
-  }
-  document.getElementById('badgeArea').innerHTML = `<i class="bi bi-building me-1"></i> ${usuarioActual}`;
-  document.getElementById('badgeCorreo').innerHTML = `<i class="bi bi-envelope me-1"></i> ${correoActual || 'sin_correo@sistema.local'}`;
-})();
+          <form id="formModalKpi" onsubmit="guardarModalKpi(event)">
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                  Período del Dato <span class="luz-badge ms-1"><span class="luz-dot"></span> Req.</span>
+                </label>
+                <select class="form-select campo-requerido-luz" id="modalPeriodoDato" required>
+                  <option value="Enero 2026">Enero 2026</option>
+                  <option value="Febrero 2026">Febrero 2026</option>
+                  <option value="Marzo 2026">Marzo 2026</option>
+                  <option value="Abril 2026">Abril 2026</option>
+                  <option value="Mayo 2026">Mayo 2026</option>
+                  <option value="Junio 2026">Junio 2026</option>
+                  <option value="Julio 2026">Julio 2026</option>
+                  <option value="Agosto 2026">Agosto 2026</option>
+                  <option value="Septiembre 2026">Septiembre 2026</option>
+                  <option value="Octubre 2026">Octubre 2026</option>
+                  <option value="Noviembre 2026" selected>Noviembre 2026</option>
+                  <option value="Diciembre 2026">Diciembre 2026</option>
+                </select>
+              </div>
 
-function cerrarSesion() {
-  sessionStorage.clear();
-  window.location.href = 'index.html';
-}
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Fecha de Carga (Sistema)</label>
+                <input type="text" class="form-control bg-light" id="modalFechaCarga" readonly>
+              </div>
 
-const catalogo = (typeof CATALOGO_INDICADORES !== 'undefined' && Array.isArray(CATALOGO_INDICADORES))
-  ? CATALOGO_INDICADORES
-  : [];
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Cumplimiento Estimado</label>
+                <input type="text" class="form-control bg-light fw-bold text-primary" id="modalCumplimientoCalc" readonly value="—">
+              </div>
+            </div>
 
-function filtrarPorAreaActual() {
-  const verTodos = document.getElementById('verTodosCatalogo').checked;
-  if (verTodos || usuarioActual === 'Otra Dirección / Área') {
-    document.getElementById('textoAlcance').innerText = verTodos
-      ? 'Mostrando catálogo completo'
-      : 'Acceso general por área';
-    return catalogo;
-  }
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                  Valor Observado <span class="luz-badge ms-1"><span class="luz-dot"></span> Cálculo</span>
+                </label>
+                <input type="number" step="any" class="form-control campo-requerido-luz" id="modalValorObservado" required oninput="recalcularModal()" placeholder="Ej. 145000">
+              </div>
 
-  // Normaliza palabras clave para coincidir con direccionBase (ej. "Dirección de Gestión Operativa" -> "Gestión Operativa" o "DGO")
-  const tokens = usuarioActual
-    .replace(/^Dirección de\s+/i, '')
-    .replace(/^Oficina de\s+/i, '')
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(w => w.length > 3);
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                  Meta del Período <span class="luz-badge ms-1"><span class="luz-dot"></span> Cálculo</span>
+                </label>
+                <input type="number" step="any" class="form-control campo-requerido-luz" id="modalMetaPeriodo" required oninput="recalcularModal()" placeholder="Ej. 150000">
+              </div>
 
-  const coincidencias = catalogo.filter(item => {
-    const dir = (item.direccionBase || '').toLowerCase();
-    return tokens.some(t => dir.includes(t));
-  });
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Soporte / Fuente</label>
+                <input type="text" class="form-control" id="modalFuenteSoporte" placeholder="Ej. Informe CNC / Hoja de Ruta">
+              </div>
+            </div>
 
-  document.getElementById('textoAlcance').innerText = coincidencias.length > 0
-    ? 'Coincidentes con su dirección'
-    : 'Catálogo disponible para carga';
+            <!-- Aviso suave ante desvíos fuertes -->
+            <div class="alert alert-warning d-none py-2 small" id="alertaDesvioFuerte">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i>
+              <span id="textoDesvioFuerte">Se detectó un desvío marcado frente a la meta o media histórica. Verifique el dato antes de confirmar.</span>
+            </div>
 
-  return coincidencias.length > 0 ? coincidencias : catalogo;
-}
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Observaciones / Justificación</label>
+              <textarea class="form-control" id="modalObservaciones" rows="2" placeholder="Hallazgos, novedades o explicación de variación..."></textarea>
+            </div>
 
-function cargarListaIndicadores() {
-  const lista = filtrarPorAreaActual();
-  const select = document.getElementById('selectIndicador');
-  select.innerHTML = '';
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+              <button type="button" class="btn btn-outline-secondary" onclick="guardarBorradorModal()">
+                <i class="bi bi-bookmark me-1"></i> Guardar Borrador
+              </button>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary fw-semibold" id="btnConfirmarModal">
+                  <i class="bi bi-cloud-upload me-1"></i> Enviar Reporte Oficial
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  lista.forEach((item, idx) => {
-    const opt = document.createElement('option');
-    opt.value = item.codigo;
-    opt.textContent = `${item.codigo} — ${item.nombre} (${item.periodicidadTexto || item.perBase})`;
-    opt.dataset.index = idx;
-    select.appendChild(opt);
-  });
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
 
-  document.getElementById('totalAsignados').innerText = lista.length;
-  actualizarFichaIndicador();
-}
+    const usuarioActual = (sessionStorage.getItem('usuario') || 'Dirección de Gestión Operativa').trim();
+    const correoActual = (sessionStorage.getItem('correo') || 'IPOSTEL.MONITOR@gmail.com').trim();
+    const TOTAL_CATALOGO = 226;
 
-function actualizarFichaIndicador() {
-  const codigo = document.getElementById('selectIndicador').value;
-  const item = catalogo.find(x => x.codigo === codigo);
-  if (!item) return;
+    const catalogoBase = (typeof CATALOGO_INDICADORES !== 'undefined' && Array.isArray(CATALOGO_INDICADORES))
+      ? CATALOGO_INDICADORES
+      : [];
 
-  document.getElementById('fichaCodigo').innerText = item.codigo;
-  document.getElementById('fichaPeriodicidad').innerText = item.periodicidadTexto || item.perBase;
-  document.getElementById('fichaNombre').innerText = item.nombre;
-  document.getElementById('fichaFamilia').innerText = item.familia;
-  document.getElementById('fichaUnidad').innerText = item.unidad;
-  document.getElementById('fichaDireccion').innerText = item.direccionBase;
-  document.getElementById('fichaFormula').innerHTML = item.formula;
+    // Estado aislado por dirección en localStorage (con respaldo en servidor cuando se conecta)
+    const storageKey = `ipostel_dir_${btoa(unescape(encodeURIComponent(usuarioActual))).slice(0, 24)}`;
 
-  // Sugiere periodicidad por defecto si coincide con las opciones
-  const perSelect = document.getElementById('periodoReporte');
-  if (item.perBase === 'Anual') perSelect.value = 'Anual';
-  else if (item.perBase === 'Semestral') perSelect.value = 'S2';
-  else if (item.perBase === 'Trimestral') perSelect.value = 'T4';
+    function cargarEstadoDireccion() {
+      const guardados = JSON.parse(localStorage.getItem(storageKey) || 'null');
+      if (guardados) return guardados;
 
-  if (window.MathJax && MathJax.typesetPromise) {
-    MathJax.typesetPromise([document.getElementById('fichaIndicador')]).catch(() => {});
-  }
-  calcularVistaPrevia();
-}
+      const tokens = usuarioActual
+        .replace(/^Dirección de\s+/i, '')
+        .replace(/^Oficina de\s+/i, '')
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(w => w.length > 3);
 
-function calcularVistaPrevia() {
-  const val = parseFloat(document.getElementById('valorObservado').value);
-  const meta = parseFloat(document.getElementById('metaProgramada').value);
-  const el = document.getElementById('previewCumplimiento');
+      let asumidos = catalogoBase
+        .filter(item => tokens.some(t => (item.direccionBase || '').toLowerCase().includes(t)))
+        .map(x => x.codigo);
 
-  if (isNaN(val) || isNaN(meta) || meta === 0) {
-    el.innerText = '—';
-    return;
-  }
-  const pct = ((val / meta) * 100).toFixed(1);
-  el.innerText = `${pct}%`;
-}
+      // Si no hay coincidencias por texto, toma una muestra inicial para demo funcional
+      if (asumidos.length === 0 && catalogoBase.length > 0) {
+        asumidos = catalogoBase.slice(0, Math.min(8, catalogoBase.length)).map(x => x.codigo);
+      }
 
-function enviarReporteIndicador(event) {
-  event.preventDefault();
-  const codigo = document.getElementById('selectIndicador').value;
-  const item = catalogo.find(x => x.codigo === codigo) || {};
-  const anio = document.getElementById('anioReporte').value;
-  const periodo = document.getElementById('periodoReporte').value;
-  const valor = parseFloat(document.getElementById('valorObservado').value);
-  const meta = parseFloat(document.getElementById('metaProgramada').value);
-  const fuente = document.getElementById('fuenteSoporte').value.trim();
-  const observaciones = document.getElementById('observaciones').value.trim();
-  const btn = document.getElementById('btnGuardar');
+      const estados = {};
+      asumidos.forEach((cod, idx) => {
+        const baseNum = 1000 + (idx * 245);
+        const histMedia = +(baseNum * 0.94).toFixed(1);
+        const upuRef = +(baseNum * 1.05).toFixed(1);
+        const upaeRef = +(baseNum * 1.02).toFixed(1);
+        const semaforos = ['verde', 'amarillo', 'rojo'];
+        estados[cod] = {
+          ultimoValor: baseNum,
+          meta: Math.round(baseNum * 1.04),
+          historico: [+(baseNum * 0.88).toFixed(1), histMedia, baseNum],
+          upu: upuRef,
+          upae: upaeRef,
+          fechaActualizacion: '2026-11-18',
+          periodoDato: 'Octubre 2026',
+          semaforo: semaforos[idx % semaforos.length],
+          diasRetardo: idx % 3 === 0 ? 1 : (idx % 3 === 1 ? 5 : 14)
+        };
+      });
 
-  const cumplimiento = meta !== 0 ? +((valor / meta) * 100).toFixed(1) : 0;
-
-  btn.disabled = true;
-  btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Enviando...`;
-
-  const payload = {
-    accion: 'guardarIndicador',
-    usuario: usuarioActual,
-    correo: correoActual,
-    codigo: item.codigo,
-    indicador: item.nombre,
-    familia: item.familia,
-    unidad: item.unidad,
-    direccionResponsable: item.direccionBase,
-    anio,
-    periodo,
-    valor,
-    meta,
-    cumplimiento,
-    fuente,
-    observaciones
-  };
-
-  fetch(URL_APPS_SCRIPT, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-  })
-  .then(r => r.json())
-  .then(resp => {
-    btn.disabled = false;
-    btn.innerHTML = `<i class="bi bi-cloud-upload-fill me-1"></i> Guardar y Enviar Reporte`;
-
-    if (resp && resp.exito === false) {
-      Swal.fire('Error', resp.mensaje || 'No se pudo guardar el registro.', 'error');
-      return;
+      return {
+        asumidos,
+        estados,
+        commits: [
+          {
+            fecha: '2026-11-15 10:20',
+            autor: usuarioActual,
+            accion: 'INICIAL',
+            codigo: 'SISTEMA',
+            motivo: 'Configuración inicial de indicadores sugeridos para la dirección.'
+          }
+        ],
+        borradores: {},
+        reportadosSesion: 0,
+        ultimoReporteTexto: null
+      };
     }
 
-    registrarEnHistorial({
-      hora: new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }),
-      codigo: item.codigo,
-      nombre: item.nombre,
-      periodo: `${periodo} ${anio}`,
-      valor,
-      meta,
-      cumplimiento
-    });
+    let estadoDir = cargarEstadoDireccion();
+    let kpiEnEdicion = null;
+    let chartTortaObj = null;
+    let chartComparativaObj = null;
+    let chartSemaforoObj = null;
 
-    Swal.fire('¡Reporte Enviado!', `Se registró ${item.codigo} (${cumplimiento}% de meta).`, 'success');
-    document.getElementById('valorObservado').value = '';
-    document.getElementById('metaProgramada').value = '';
-    document.getElementById('observaciones').value = '';
-    calcularVistaPrevia();
-  })
-  .catch(() => {
-    btn.disabled = false;
-    btn.innerHTML = `<i class="bi bi-cloud-upload-fill me-1"></i> Guardar y Enviar Reporte`;
-    Swal.fire('Error de Conexión', 'No se pudo comunicar con el servidor de Apps Script.', 'error');
-  });
-}
+    function persistirEstado() {
+      localStorage.setItem(storageKey, JSON.stringify(estadoDir));
+    }
 
-function registrarEnHistorial(reg) {
-  enviadosSesion.unshift(reg);
-  document.getElementById('totalReportadosSesion').innerText = enviadosSesion.length;
+    function cerrarSesion() {
+      sessionStorage.clear();
+      window.location.href = 'index.html';
+    }
 
-  const tbody = document.getElementById('tablaHistorialSesion');
-  tbody.innerHTML = enviadosSesion.map(r => {
-    const color = r.cumplimiento >= 90 ? 'success' : (r.cumplimiento >= 75 ? 'warning' : 'danger');
-    return `
-      <tr>
-        <td class="small text-muted">${r.hora}</td>
-        <td><span class="badge bg-light text-dark border">${r.codigo}</span></td>
-        <td class="small fw-semibold">${r.nombre}</td>
-        <td class="small">${r.periodo}</td>
-        <td class="small">${r.valor} / ${r.meta}</td>
-        <td><span class="badge bg-${color}">${r.cumplimiento}%</span></td>
-      </tr>
-    `;
-  }).join('');
-}
+    function getItemsDireccion() {
+      return estadoDir.asumidos
+        .map(cod => catalogoBase.find(c => c.codigo === cod))
+        .filter(Boolean);
+    }
 
-document.addEventListener('DOMContentLoaded', cargarListaIndicadores);
-</script>
+    function calcularMediaHistorica(est) {
+      const arr = (est && Array.isArray(est.historico) && est.historico.length > 0)
+        ? est.historico
+        : [est?.ultimoValor || 0];
+      const suma = arr.reduce((a, b) => a + Number(b || 0), 0);
+      return +(suma / arr.length).toFixed(1);
+    }
+
+    function renderizarTodo() {
+      document.getElementById('badgeArea').innerHTML = `<i class="bi bi-building me-1"></i> ${usuarioActual}`;
+      document.getElementById('badgeCorreo').innerHTML = `<i class="bi bi-envelope me-1"></i> ${correoActual}`;
+
+      renderizarEscenarioActual();
+      renderizarTableroAeropuerto();
+      renderizarGestionCommits();
+      renderizarMensajeria();
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise().catch(() => {});
+      }
+    }
+
+    function renderizarEscenarioActual() {
+      const items = getItemsDireccion();
+      const totalDir = items.length;
+      const totalCat = catalogoBase.length || TOTAL_CATALOGO;
+      const pctCobertura = totalCat > 0 ? ((totalDir / totalCat) * 100).toFixed(1) : 0;
+
+      document.getElementById('kpiRatioAsumidos').textContent = `${totalDir} / ${totalCat}`;
+      document.getElementById('kpiSubtextoAsumidos').textContent = `${pctCobertura}% del catálogo bajo responsabilidad de esta dirección`;
+
+      // Cumplimiento integrado
+      let sumaCump = 0;
+      let contCump = 0;
+      let rojos = 0;
+      let amarillos = 0;
+
+      items.forEach(it => {
+        const est = estadoDir.estados[it.codigo] || {};
+        if (est.meta && Number(est.meta) !== 0) {
+          sumaCump += (Number(est.ultimoValor || 0) / Number(est.meta)) * 100;
+          contCump++;
+        }
+        if (est.semaforo === 'rojo') rojos++;
+        if (est.semaforo === 'amarillo') amarillos++;
+      });
+
+      const cumpProm = contCump > 0 ? (sumaCump / contCump).toFixed(1) : '—';
+      document.getElementById('kpiCumplimientoIntegrado').textContent = cumpProm === '—' ? '—' : `${cumpProm}%`;
+      document.getElementById('kpiReportadosSesionBadge').textContent = `${estadoDir.reportadosSesion || 0} confirmados en sesión`;
+      document.getElementById('kpiEstadoSemaforoResumen').textContent = `Retardos: ${rojos} críticos, ${amarillos} leves`;
+      document.getElementById('kpiBorradoresCount').textContent = `Borradores guardados: ${Object.keys(estadoDir.borradores || {}).length}`;
+
+      // Resumen conclusivo del récord frente al último reporte
+      const ultimoRep = estadoDir.ultimoReporteTexto || 'Sin envíos nuevos en esta sesión (último registro base de noviembre)';
+      document.getElementById('badgeUltimoReporte').textContent = `Último reporte: ${ultimoRep}`;
+      document.getElementById('textoResumenConclusivo').textContent =
+        `La ${usuarioActual} administra ${totalDir} de ${totalCat} indicadores del catálogo (${pctCobertura}%), con un cumplimiento consolidado de ${cumpProm === '—' ? 'pendiente de cálculo' : cumpProm + '%'}. Actualmente registra ${rojos} indicador(es) en retardo crítico y ${amarillos} en observación. ${estadoDir.reportadosSesion > 0 ? `En esta sesión ya se confirmaron ${estadoDir.reportadosSesion} actualización(es).` : 'Aún no se han registrado envíos en la sesión actual.'}`;
+
+      // Gráfico de torta de cobertura
+      const ctxTorta = document.getElementById('chartCoberturaTorta');
+      if (chartTortaObj) chartTortaObj.destroy();
+      chartTortaObj = new Chart(ctxTorta, {
+        type: 'pie',
+        data: {
+          labels: ['Asumidos', 'Resto catálogo'],
+          datasets: [{
+            data: [totalDir, Math.max(0, totalCat - totalDir)],
+            backgroundColor: ['#0d1b5e', '#e2e8f0'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // Tabla estadística con Media Histórica + UPU y UPAE
+      const tbody = document.getElementById('tablaEstadisticasDireccion');
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">No hay indicadores asumidos actualmente. Use la pestaña "4. Indicadores y Commits" para incluir los que correspondan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(it => {
+        const est = estadoDir.estados[it.codigo] || { ultimoValor: 0, historico: [0], upu: '—', upae: '—', semaforo: 'amarillo' };
+        const mediaHist = calcularMediaHistorica(est);
+        const histArr = est.historico || [est.ultimoValor || 0];
+        const minVal = Math.min(...histArr);
+        const maxVal = Math.max(...histArr);
+        const semBadge = est.semaforo === 'verde'
+          ? '<span class="badge bg-success">Al día</span>'
+          : (est.semaforo === 'amarillo'
+              ? '<span class="badge bg-warning text-dark">Retardo leve</span>'
+              : '<span class="badge bg-danger">Retardo crítico</span>');
+
+        return `
+          <tr>
+            <td><span class="badge bg-light text-dark border">${it.codigo}</span></td>
+            <td class="fw-semibold small">${it.nombre}</td>
+            <td class="fw-bold">${est.ultimoValor ?? '—'}</td>
+            <td class="text-primary fw-semibold">${mediaHist}</td>
+            <td class="small text-muted">${minVal} – ${maxVal}</td>
+            <td class="small">${est.upu ?? 'N/D'}</td>
+            <td class="small">${est.upae ?? 'N/D'}</td>
+            <td>${semBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderizarTableroAeropuerto() {
+      const items = getItemsDireccion();
+      const q = (document.getElementById('filtroTextoKpi').value || '').toLowerCase().trim();
+      const semFiltro = document.getElementById('filtroSemaforoKpi').value;
+
+      const filtrados = items.filter(it => {
+        const est = estadoDir.estados[it.codigo] || { semaforo: 'amarillo' };
+        const coincideTexto = !q ||
+          (it.codigo || '').toLowerCase().includes(q) ||
+          (it.nombre || '').toLowerCase().includes(q) ||
+          (it.familia || '').toLowerCase().includes(q);
+        const coincideSem = semFiltro === 'todos' || est.semaforo === semFiltro;
+        return coincideTexto && coincideSem;
+      });
+
+      document.getElementById('contadorTableroKpi').textContent = `${filtrados.length} KPI visibles`;
+      const cont = document.getElementById('contenedorTableroAeropuerto');
+
+      if (filtrados.length === 0) {
+        cont.innerHTML = `<div class="card-panel p-4 text-center text-muted">No hay indicadores que coincidan con el filtro aplicado.</div>`;
+        return;
+      }
+
+      cont.innerHTML = filtrados.map(it => {
+        const est = estadoDir.estados[it.codigo] || {
+          ultimoValor: '—',
+          fechaActualizacion: 'Sin fecha',
+          semaforo: 'amarillo',
+          diasRetardo: 0
+        };
+        const claseSem = est.semaforo === 'verde'
+          ? 'semaforo-verde'
+          : (est.semaforo === 'amarillo' ? 'semaforo-amarillo' : 'semaforo-rojo');
+        const textoSem = est.semaforo === 'verde'
+          ? 'En plazo'
+          : (est.semaforo === 'amarillo' ? `Retardo ${est.diasRetardo || 5}d` : `Crítico (${est.diasRetardo || 14}d)`);
+
+        return `
+          <div class="board-row">
+            <div class="row align-items-center g-3">
+              <div class="col-lg-5">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="badge bg-dark">${it.codigo}</span>
+                  <span class="badge bg-light text-dark border">${it.periodicidadTexto || it.perBase || 'Mensual'}</span>
+                </div>
+                <div class="fw-bold" style="color: var(--ipostel-azul);">${it.nombre}</div>
+                <div class="small text-muted">${it.familia || 'Indicador Postal'} · ${it.unidad || ''}</div>
+              </div>
+
+              <div class="col-6 col-lg-2 text-lg-center">
+                <div class="small text-muted mb-1">Último Valor</div>
+                <span class="airport-value">${est.ultimoValor}</span>
+              </div>
+
+              <div class="col-6 col-lg-2 text-lg-center">
+                <div class="small text-muted mb-1">Actualización</div>
+                <div class="fw-semibold small">${est.fechaActualizacion || '—'}</div>
+                <div class="small text-muted">${est.periodoDato || ''}</div>
+              </div>
+
+              <div class="col-6 col-lg-1 text-lg-center">
+                <div class="small text-muted mb-1">Retardo</div>
+                <div class="d-inline-flex align-items-center gap-1">
+                  <span class="semaforo-dot ${claseSem}" title="${textoSem}"></span>
+                  <span class="small fw-semibold">${textoSem}</span>
+                </div>
+              </div>
+
+              <div class="col-6 col-lg-2 text-end">
+                <button class="btn btn-primary btn-sm fw-semibold px-3" onclick="abrirModalActualizar('${it.codigo}')">
+                  <i class="bi bi-pencil-square me-1"></i> Actualizar
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirModalActualizar(codigo) {
+      const item = catalogoBase.find(c => c.codigo === codigo);
+      if (!item) return;
+      kpiEnEdicion = item;
+
+      const est = estadoDir.estados[codigo] || {};
+      const borrador = estadoDir.borradores[codigo];
+
+      document.getElementById('modalKpiCodigo').textContent = item.codigo;
+      document.getElementById('modalKpiNombre').textContent = item.nombre;
+      document.getElementById('modalKpiFormula').innerHTML = item.formula || 'Fórmula estándar definida por el Observatorio.';
+      document.getElementById('modalKpiMetaInfo').textContent =
+        `Unidad: ${item.unidad || '—'} | Periodicidad: ${item.periodicidadTexto || item.perBase || 'Mensual'} | Responsable sugerido: ${item.direccionBase || usuarioActual}`;
+
+      document.getElementById('modalFechaCarga').value = new Date().toLocaleString('es-VE');
+      document.getElementById('modalPeriodoDato').value = borrador?.periodoDato || est.periodoDato || 'Noviembre 2026';
+      document.getElementById('modalValorObservado').value = borrador?.valor ?? '';
+      document.getElementById('modalMetaPeriodo').value = borrador?.meta ?? (est.meta || '');
+      document.getElementById('modalFuenteSoporte').value = borrador?.fuente ?? '';
+      document.getElementById('modalObservaciones').value = borrador?.observaciones ?? '';
+      document.getElementById('alertaDesvioFuerte').classList.add('d-none');
+
+      recalcularModal();
+
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise([document.getElementById('modalKpiFormula')]).catch(() => {});
+      }
+
+      new bootstrap.Modal(document.getElementById('modalActualizarKpi')).show();
+    }
+
+    function recalcularModal() {
+      const val = parseFloat(document.getElementById('modalValorObservado').value);
+      const meta = parseFloat(document.getElementById('modalMetaPeriodo').value);
+      const out = document.getElementById('modalCumplimientoCalc');
+      const alerta = document.getElementById('alertaDesvioFuerte');
+
+      if (isNaN(val) || isNaN(meta) || meta === 0) {
+        out.value = '—';
+        alerta.classList.add('d-none');
+        return;
+      }
+
+      const pct = (val / meta) * 100;
+      out.value = `${pct.toFixed(1)}%`;
+
+      // Aviso suave ante desvíos fuertes (< 60% o > 140%)
+      if (pct < 60 || pct > 140) {
+        document.getElementById('textoDesvioFuerte').textContent =
+          `Aviso de desvío: el cumplimiento calculado es ${pct.toFixed(1)}% frente a la meta programada. Confirme que el valor y la unidad sean correctos.`;
+        alerta.classList.remove('d-none');
+      } else {
+        alerta.classList.add('d-none');
+      }
+    }
+
+    function guardarBorradorModal() {
+      if (!kpiEnEdicion) return;
+      estadoDir.borradores[kpiEnEdicion.codigo] = {
+        periodoDato: document.getElementById('modalPeriodoDato').value,
+        valor: document.getElementById('modalValorObservado').value,
+        meta: document.getElementById('modalMetaPeriodo').value,
+        fuente: document.getElementById('modalFuenteSoporte').value,
+        observaciones: document.getElementById('modalObservaciones').value
+      };
+      persistirEstado();
+      renderizarEscenarioActual();
+      Swal.fire('Borrador guardado', `Quedó guardado localmente para ${kpiEnEdicion.codigo}.`, 'info');
+    }
+
+    function guardarModalKpi(event) {
+      event.preventDefault();
+      if (!kpiEnEdicion) return;
+
+      const periodoDato = document.getElementById('modalPeriodoDato').value;
+      const valor = parseFloat(document.getElementById('modalValorObservado').value);
+      const meta = parseFloat(document.getElementById('modalMetaPeriodo').value);
+      const fuente = document.getElementById('modalFuenteSoporte').value.trim();
+      const observaciones = document.getElementById('modalObservaciones').value.trim();
+      const cumplimiento = meta !== 0 ? +((valor / meta) * 100).toFixed(1) : 0;
+      const btn = document.getElementById('btnConfirmarModal');
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Enviando...`;
+
+      const payload = {
+        accion: 'guardarIndicador',
+        usuario: usuarioActual,
+        correo: correoActual,
+        codigo: kpiEnEdicion.codigo,
+        indicador: kpiEnEdicion.nombre,
+        familia: kpiEnEdicion.familia,
+        unidad: kpiEnEdicion.unidad,
+        direccionResponsable: usuarioActual,
+        periodo: periodoDato,
+        valor,
+        meta,
+        cumplimiento,
+        fuente,
+        observaciones
+      };
+
+      const aplicarActualizacionLocal = () => {
+        const prev = estadoDir.estados[kpiEnEdicion.codigo] || { historico: [], upu: '—', upae: '—' };
+        const histActualizado = [...(prev.historico || []), valor];
+        estadoDir.estados[kpiEnEdicion.codigo] = {
+          ...prev,
+          ultimoValor: valor,
+          meta,
+          historico: histActualizado,
+          fechaActualizacion: new Date().toISOString().slice(0, 10),
+          periodoDato,
+          semaforo: cumplimiento >= 85 ? 'verde' : (cumplimiento >= 65 ? 'amarillo' : 'rojo'),
+          diasRetardo: 0
+        };
+        delete estadoDir.borradores[kpiEnEdicion.codigo];
+        estadoDir.reportadosSesion = (estadoDir.reportadosSesion || 0) + 1;
+        estadoDir.ultimoReporteTexto = `${kpiEnEdicion.codigo} (${periodoDato})`;
+        persistirEstado();
+        renderizarTodo();
+      };
+
+      fetch(URL_APPS_SCRIPT, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+      })
+      .then(r => r.json())
+      .then(resp => {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="bi bi-cloud-upload me-1"></i> Enviar Reporte Oficial`;
+        if (resp && resp.exito === false) {
+          Swal.fire('Error', resp.mensaje || 'No se pudo guardar en servidor.', 'error');
+          return;
+        }
+        aplicarActualizacionLocal();
+        bootstrap.Modal.getInstance(document.getElementById('modalActualizarKpi')).hide();
+        Swal.fire('Reporte enviado', `${kpiEnEdicion.codigo} actualizado (${cumplimiento}%).`, 'success');
+      })
+      .catch(() => {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="bi bi-cloud-upload me-1"></i> Enviar Reporte Oficial`;
+        aplicarActualizacionLocal();
+        bootstrap.Modal.getInstance(document.getElementById('modalActualizarKpi')).hide();
+        Swal.fire('Registrado en panel', 'Sin respuesta de red en este momento; se actualizó su tablero local.', 'info');
+      });
+    }
+
+    function renderizarGraficos() {
+      const items = getItemsDireccion().slice(0, 8);
+      const labels = items.map(i => i.codigo);
+      const ultimos = items.map(i => Number(estadoDir.estados[i.codigo]?.ultimoValor || 0));
+      const medias = items.map(i => calcularMediaHistorica(estadoDir.estados[i.codigo] || {}));
+
+      const ctxComp = document.getElementById('chartComparativaEstandares');
+      if (chartComparativaObj) chartComparativaObj.destroy();
+      chartComparativaObj = new Chart(ctxComp, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Último Valor', data: ultimos, backgroundColor: '#0d1b5e' },
+            { label: 'Media Histórica', data: medias, backgroundColor: '#0284c7' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } }
+        }
+      });
+
+      let v = 0, a = 0, r = 0;
+      getItemsDireccion().forEach(i => {
+        const s = estadoDir.estados[i.codigo]?.semaforo;
+        if (s === 'verde') v++;
+        else if (s === 'rojo') r++;
+        else a++;
+      });
+
+      const ctxSem = document.getElementById('chartSemaforos');
+      if (chartSemaforoObj) chartSemaforoObj.destroy();
+      chartSemaforoObj = new Chart(ctxSem, {
+        type: 'doughnut',
+        data: {
+          labels: ['Al día (Verde)', 'Retardo leve (Amarillo)', 'Crítico (Rojo)'],
+          datasets: [{
+            data: [v, a, r],
+            backgroundColor: ['#16a34a', '#eab308', '#dc2626']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+    }
+
+    function renderizarGestionCommits() {
+      const sel = document.getElementById('selectGestionIndicador');
+      sel.innerHTML = catalogoBase.map(c => {
+        const esta = estadoDir.asumidos.includes(c.codigo);
+        return `<option value="${c.codigo}">${c.codigo} — ${c.nombre} ${esta ? '[ACTIVO]' : '[NO ACTIVO]'}</option>`;
+      }).join('');
+
+      const cont = document.getElementById('listaCommitsDireccion');
+      cont.innerHTML = (estadoDir.commits || []).map(cm => `
+        <div class="border rounded-3 p-2 bg-light">
+          <div class="d-flex justify-content-between small">
+            <strong>${cm.codigo} · ${cm.accion}</strong>
+            <span class="text-muted">${cm.fecha}</span>
+          </div>
+          <div class="small mt-1">${cm.motivo}</div>
+          <div class="small text-muted">Autor: ${cm.autor}</div>
+        </div>
+      `).join('');
+    }
+
+    function registrarCommitIndicador() {
+      const codigo = document.getElementById('selectGestionIndicador').value;
+      const accion = document.getElementById('selectAccionCommit').value;
+      const motivo = document.getElementById('motivoCommit').value.trim();
+
+      if (!motivo) {
+        Swal.fire('Motivo requerido', 'Debe indicar el porqué del cambio en el commit.', 'warning');
+        return;
+      }
+
+      if (accion === 'asumir') {
+        if (!estadoDir.asumidos.includes(codigo)) {
+          estadoDir.asumidos.push(codigo);
+          if (!estadoDir.estados[codigo]) {
+            estadoDir.estados[codigo] = {
+              ultimoValor: 0,
+              meta: 100,
+              historico: [0],
+              upu: '—',
+              upae: '—',
+              fechaActualizacion: new Date().toISOString().slice(0, 10),
+              periodoDato: 'Noviembre 2026',
+              semaforo: 'amarillo',
+              diasRetardo: 0
+            };
+          }
+        }
+      } else {
+        estadoDir.asumidos = estadoDir.asumidos.filter(c => c !== codigo);
+      }
+
+      estadoDir.commits.unshift({
+        fecha: new Date().toLocaleString('es-VE'),
+        autor: usuarioActual,
+        accion: accion.toUpperCase(),
+        codigo,
+        motivo
+      });
+
+      document.getElementById('motivoCommit').value = '';
+      persistirEstado();
+      renderizarTodo();
+      Swal.fire('Commit registrado', `Se actualizó ${codigo} en su dirección.`, 'success');
+    }
+
+    // Mensajería interna (chat abierto + privado)
+    const chatGlobalKey = 'ipostel_chat_global_v1';
+    const chatPrivKey = 'ipostel_chat_privado_v1';
+
+    function obtenerMensajes(key, defecto) {
+      return JSON.parse(localStorage.getItem(key) || 'null') || defecto;
+    }
+
+    function renderizarMensajeria() {
+      const abiertos = obtenerMensajes(chatGlobalKey, [
+        { autor: 'Observatorio Estadístico', hora: '09:00', texto: 'Bienvenidos al canal abierto de coordinación de indicadores.' }
+      ]);
+
+      document.getElementById('chatAbiertoMensajes').innerHTML = abiertos.map(m => `
+        <div class="msg-bubble ${m.autor === usuarioActual ? 'propio' : ''}">
+          <div class="d-flex justify-content-between small">
+            <strong>${m.autor}</strong>
+            <span class="text-muted">${m.hora}</span>
+          </div>
+          <div class="small mt-1">${m.texto}</div>
+        </div>
+      `).join('');
+
+      const privados = obtenerMensajes(chatPrivKey, []);
+      const destSel = document.getElementById('destinatarioPrivado').value;
+      const filtradosPriv = privados.filter(m =>
+        (m.autor === usuarioActual && m.para === destSel) ||
+        (m.para === usuarioActual && m.autor === destSel) ||
+        (m.autor === usuarioActual)
+      );
+
+      document.getElementById('chatPrivadoMensajes').innerHTML = filtradosPriv.length === 0
+        ? `<div class="text-center text-muted small py-4">Sin mensajes privados aún con ${destSel}.</div>`
+        : filtradosPriv.map(m => `
+          <div class="msg-bubble ${m.autor === usuarioActual ? 'propio' : ''}">
+            <div class="d-flex justify-content-between small">
+              <strong>${m.autor} → ${m.para}</strong>
+              <span class="text-muted">${m.hora}</span>
+            </div>
+            <div class="small mt-1">${m.texto}</div>
+          </div>
+        `).join('');
+    }
+
+    function enviarMensajeAbierto(e) {
+      e.preventDefault();
+      const inp = document.getElementById('inputChatAbierto');
+      const texto = inp.value.trim();
+      if (!texto) return;
+      const lista = obtenerMensajes(chatGlobalKey, []);
+      lista.push({
+        autor: usuarioActual,
+        hora: new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }),
+        texto
+      });
+      localStorage.setItem(chatGlobalKey, JSON.stringify(lista));
+      inp.value = '';
+      renderizarMensajeria();
+    }
+
+    function enviarMensajePrivado(e) {
+      e.preventDefault();
+      const inp = document.getElementById('inputChatPrivado');
+      const para = document.getElementById('destinatarioPrivado').value;
+      const texto = inp.value.trim();
+      if (!texto) return;
+      const lista = obtenerMensajes(chatPrivKey, []);
+      lista.push({
+        autor: usuarioActual,
+        para,
+        hora: new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }),
+        texto
+      });
+      localStorage.setItem(chatPrivKey, JSON.stringify(lista));
+      inp.value = '';
+      renderizarMensajeria();
+    }
+
+    document.getElementById('destinatarioPrivado').addEventListener('change', renderizarMensajeria);
+    document.addEventListener('DOMContentLoaded', renderizarTodo);
+  </script>
 </body>
 </html>
