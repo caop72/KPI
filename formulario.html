@@ -843,18 +843,14 @@
       }
 
       fetch(URL_APPS_SCRIPT, {
-  method: 'POST',
-  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-  body: JSON.stringify({
-    ...payload,
-    action: 'registrarValor',
-    accion: 'registrarValor'
-  })
-})
-  .then(res => res.json())
-  .then(data => {
-
-  });
+        method: 'POST',
+        redirect: 'follow',
+        body: JSON.stringify({
+          accion: 'obtenerSemaforosDirector',
+          action: 'obtenerSemaforosDirector',
+          usuario: usuarioActual,
+          periodo
+        }),
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }
       })
         .then(r => r.json())
@@ -1447,7 +1443,8 @@ function renderizarRendimientoOperativo() {
     persistirEstado();
     renderizarTodo();
   };
-fetch(URL_APPS_SCRIPT, {
+
+  fetch(URL_APPS_SCRIPT, {
     method: 'POST',
     redirect: 'follow',
     body: JSON.stringify(payload),
