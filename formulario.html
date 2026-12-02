@@ -970,8 +970,7 @@ function obtenerLineaIpostelObservatorio(recordPctFallback = 0) {
       }
       return +(Number(recordPctFallback || 0) * 1.05).toFixed(1);
     }
-
-    function renderizarRendimientoOperativo() {
+function renderizarRendimientoOperativo() {
       const items = getItemsDireccion();
       const totalDir = items.length;
       const totalCat = catalogoBase.length || TOTAL_CATALOGO;
@@ -1036,18 +1035,23 @@ function obtenerLineaIpostelObservatorio(recordPctFallback = 0) {
       const famUpu = famLabels.map(f => +(mapFamRend[f].upuSuma / Math.max(1, mapFamRend[f].upuN)).toFixed(1));
       const famUpae = famLabels.map(f => +(mapFamRend[f].upaeSuma / Math.max(1, mapFamRend[f].upaeN)).toFixed(1));
 
-      const maxRecordPct = items.reduce((maxAcc, it) => {
-        const est = estadoDir.estados[it.codigo] || {};
+      const ultimoReportePct = (() => {
+        const codUltimo = estadoDir.ultimoReporteTexto
+          ? String(estadoDir.ultimoReporteTexto).split(' ')[0].trim()
+          : '';
+        const objetivo = items.find(it => it.codigo === codUltimo) || items[items.length - 1];
+        if (!objetivo) return 0;
+        const est = estadoDir.estados[objetivo.codigo] || {};
         const meta = Number(est.meta || 0);
         const val = Number(est.ultimoValor || 0);
-        const pctActual = meta !== 0 ? (val / meta) * 100 : 0;
-        const histMax = Array.isArray(est.historico) && est.historico.length > 0 && meta !== 0
-          ? Math.max(...est.historico.map(h => (Number(h || 0) / meta) * 100))
-          : 0;
-        return Math.max(maxAcc, pctActual, histMax);
-      }, 0);
+        return meta !== 0 ? (val / meta) * 100 : 0;
+      })();
 
-      const lineaIpostel = obtenerLineaIpostelObservatorio(maxRecordPct);
+      const baseLinea = ultimoReportePct > 0
+        ? ultimoReportePct
+        : (contCump > 0 ? (sumaCump / contCump) : 0);
+
+      const lineaIpostel = obtenerLineaIpostelObservatorio(baseLinea);
       const famIpostel = famLabels.map(() => lineaIpostel);
 
       const canvasRF = document.getElementById('chartRendimientoFamiliaLineas');
