@@ -1385,7 +1385,12 @@ let estadoDir = cargarEstadoDireccion();
     }
 
     document.getElementById('destinatarioPrivado').addEventListener('change', renderizarMensajeria);
-    document.addEventListener('DOMContentLoaded', renderizarTodo);
+    document.addEventListener('DOMContentLoaded', function() {
+      renderizarTodo();
+      if (typeof cargarSemaforosDirector === 'function') {
+        cargarSemaforosDirector();
+      }
+    });
   </script>
 </body>
 </html>
