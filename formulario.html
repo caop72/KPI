@@ -458,9 +458,6 @@
               <select id="filtroFamiliaRendimiento" class="form-select form-select-sm w-auto" onchange="renderizarRendimientoOperativo()">
                 <option value="TODAS">Todas las familias</option>
               </select>
-              <button type="button" class="btn btn-outline-primary btn-sm" onclick="configurarLineaIpostel()">
-                <i class="bi bi-sliders me-1"></i> Línea IPOSTEL (Observatorio)
-              </button>
             </div>
           </div>
 
@@ -862,37 +859,11 @@
         })
         .catch(() => {});
     }
-
-    function obtenerLineaIpostelObservatorio(recordPctFallback = 85) {
-      const guardado = localStorage.getItem('ipostel_linea_observatorio_v1');
-      if (guardado !== null && guardado !== '') {
-        const num = Number(guardado);
-        if (!isNaN(num)) return num;
-      }
+function obtenerLineaIpostelObservatorio(recordPctFallback = 0) {
       const baseRecord = Number(recordPctFallback || 0);
+      if (baseRecord <= 0) return 5;
       return +(baseRecord * 1.05).toFixed(1);
     }
-
-    function configurarLineaIpostel() {
-      const actual = obtenerLineaIpostelObservatorio();
-      Swal.fire({
-        title: 'Línea IPOSTEL (Observatorio)',
-        input: 'number',
-        inputLabel: 'Valor de referencia institucional (%)',
-        inputValue: actual,
-        inputAttributes: { min: 0, max: 200, step: 0.5 },
-        showCancelButton: true,
-        confirmButtonText: 'Guardar',
-        cancelButtonText: 'Cancelar'
-      }).then(res => {
-        if (!res.isConfirmed) return;
-        const num = parseFloat(res.value);
-        if (isNaN(num)) return;
-        localStorage.setItem('ipostel_linea_observatorio_v1', String(num));
-        renderizarRendimientoOperativo();
-      });
-    }
-
     function renderizarGraficosFamiliaIndividual() {
       const items = getItemsDireccion();
       const selGrp = document.getElementById('filtroFamiliaGrupo');
