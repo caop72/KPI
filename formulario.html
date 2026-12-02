@@ -1389,88 +1389,88 @@ function renderizarRendimientoOperativo() {
       renderizarEscenarioActual();
       Swal.fire('Borrador guardado', `Quedó guardado localmente para ${kpiEnEdicion.codigo}.`, 'info');
     }
-
     function guardarModalKpi(event) {
-      event.preventDefault();
-      if (!kpiEnEdicion) return;
+  event.preventDefault();
+  if (!kpiEnEdicion) return;
 
-      const periodoDato = document.getElementById('modalPeriodoDato').value;
-      const valor = parseFloat(document.getElementById('modalValorObservado').value);
-      const meta = parseFloat(document.getElementById('modalMetaPeriodo').value);
-      const fuente = document.getElementById('modalFuenteSoporte').value.trim();
-      const observaciones = document.getElementById('modalObservaciones').value.trim();
-      const cumplimiento = meta !== 0 ? +((valor / meta) * 100).toFixed(1) : 0;
-      const btn = document.getElementById('btnConfirmarModal');
+  const periodoDato = document.getElementById('modalPeriodoDato').value;
+  const valor = parseFloat(document.getElementById('modalValorObservado').value);
+  const meta = parseFloat(document.getElementById('modalMetaPeriodo').value);
+  const fuente = document.getElementById('modalFuenteSoporte').value.trim();
+  const observaciones = document.getElementById('modalObservaciones').value.trim();
+  const cumplimiento = meta !== 0 ? +((valor / meta) * 100).toFixed(1) : 0;
+  const btn = document.getElementById('btnConfirmarModal');
 
-      btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Enviando...`;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Enviando...`;
 
-      const payload = {
-        action: 'registrar_valor',
-        codigo: kpiEnEdicion.codigo,
-        indicador: kpiEnEdicion.nombre,
-        periodo: periodoDato,
-        valor: valor,
-        meta: meta,
-        cumplimiento: cumplimiento,
-        ente: usuarioActual,
-        direccion: usuarioActual,
-        direccionResponsable: usuarioActual,
-        familia: kpiEnEdicion.familia || '',
-        unidad: kpiEnEdicion.unidad || '',
-        fuente: fuente,
-        observaciones: observaciones,
-        usuario: usuarioActual,
-        correo: correoActual
-      };
+  const payload = {
+    action: 'registrar_valor',
+    accion: 'registrar_valor',
+    codigo: kpiEnEdicion.codigo,
+    indicador: kpiEnEdicion.nombre,
+    periodo: periodoDato,
+    valor: valor,
+    meta: meta,
+    cumplimiento: cumplimiento,
+    ente: usuarioActual,
+    direccion: usuarioActual,
+    direccionResponsable: usuarioActual,
+    familia: kpiEnEdicion.familia || '',
+    unidad: kpiEnEdicion.unidad || '',
+    fuente: fuente,
+    observaciones: observaciones,
+    usuario: usuarioActual,
+    correo: correoActual
+  };
 
-      const aplicarActualizacionLocal = () => {
-        const prev = estadoDir.estados[kpiEnEdicion.codigo] || { historico: [], upu: '—', upae: '—' };
-        const histActualizado = [...(prev.historico || []), valor];
-        estadoDir.estados[kpiEnEdicion.codigo] = {
-          ...prev,
-          ultimoValor: valor,
-          meta,
-          historico: histActualizado,
-          fechaActualizacion: new Date().toISOString().slice(0, 10),
-          periodoDato,
-          semaforo: cumplimiento >= 85 ? 'verde' : (cumplimiento >= 65 ? 'amarillo' : 'rojo'),
-          diasRetardo: 0
-        };
-        delete estadoDir.borradores[kpiEnEdicion.codigo];
-        estadoDir.reportadosSesion = (estadoDir.reportadosSesion || 0) + 1;
-        estadoDir.ultimoReporteTexto = `${kpiEnEdicion.codigo} (${periodoDato})`;
-        persistirEstado();
-        renderizarTodo();
-      };
+  const aplicarActualizacionLocal = () => {
+    const prev = estadoDir.estados[kpiEnEdicion.codigo] || { historico: [], upu: '—', upae: '—' };
+    const histActualizado = [...(prev.historico || []), valor];
+    estadoDir.estados[kpiEnEdicion.codigo] = {
+      ...prev,
+      ultimoValor: valor,
+      meta,
+      historico: histActualizado,
+      fechaActualizacion: new Date().toISOString().slice(0, 10),
+      periodoDato,
+      semaforo: cumplimiento >= 85 ? 'verde' : (cumplimiento >= 65 ? 'amarillo' : 'rojo'),
+      diasRetardo: 0
+    };
+    delete estadoDir.borradores[kpiEnEdicion.codigo];
+    estadoDir.reportadosSesion = (estadoDir.reportadosSesion || 0) + 1;
+    estadoDir.ultimoReporteTexto = `${kpiEnEdicion.codigo} (${periodoDato})`;
+    persistirEstado();
+    renderizarTodo();
+  };
 
-      fetch(URL_APPS_SCRIPT, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-      })
-      .then(r => r.json())
-      .then(resp => {
-        btn.disabled = false;
-        btn.innerHTML = `<i class="bi bi-cloud-upload me-1"></i> Enviar Reporte Oficial`;
+  fetch(URL_APPS_SCRIPT, {
+    method: 'POST',
+    redirect: 'follow',
+    body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+  })
+  .then(r => r.json())
+  .then(resp => {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-cloud-upload me-1"></i> Enviar Reporte Oficial`;
 
-        const falloServidor = (resp && (resp.ok === false || resp.exito === false));
-        if (falloServidor) {
-          Swal.fire('Error', resp.error || resp.mensaje || 'No se pudo guardar en servidor.', 'error');
-          return;
-        }
-
-        aplicarActualizacionLocal();
-        bootstrap.Modal.getInstance(document.getElementById('modalActualizarKpi')).hide();
-        Swal.fire('Reporte enviado', `${kpiEnEdicion.codigo} actualizado (${cumplimiento}%).`, 'success');
-      })
-      .catch(() => {
-        btn.disabled = false;
-        btn.innerHTML = `<i class="bi bi-cloud-upload me-1"></i> Enviar Reporte Oficial`;
-        Swal.fire('Error de conexión', 'No se pudo comunicar con el servidor de Apps Script. Su borrador sigue intacto.', 'warning');
-      });
+    const falloServidor = (resp && (resp.ok === false || resp.exito === false));
+    if (falloServidor) {
+      Swal.fire('Error', resp.error || resp.mensaje || 'No se pudo guardar en servidor.', 'error');
+      return;
     }
 
+    aplicarActualizacionLocal();
+    bootstrap.Modal.getInstance(document.getElementById('modalActualizarKpi')).hide();
+    Swal.fire('Reporte enviado', `${kpiEnEdicion.codigo} actualizado (${cumplimiento}%).`, 'success');
+  })
+  .catch(() => {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-cloud-upload me-1"></i> Enviar Reporte Oficial`;
+    Swal.fire('Error de conexión', 'No se pudo comunicar con el servidor de Apps Script. Su borrador sigue intacto.', 'warning');
+  });
+}
     function renderizarGraficos() {
       const items = getItemsDireccion().slice(0, 8);
       const labels = items.map(i => i.codigo);
