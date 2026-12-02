@@ -65,7 +65,6 @@
       box-shadow: 0 4px 12px rgba(13, 27, 94, 0.2);
     }
 
-    /* Estilo tablero tipo aeropuerto */
     .board-row {
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -105,7 +104,6 @@
     .semaforo-amarillo { background: #eab308; box-shadow: 0 0 8px rgba(234, 179, 8, 0.65); }
     .semaforo-rojo { background: #dc2626; box-shadow: 0 0 8px rgba(220, 38, 38, 0.65); }
 
-    /* Indicadores luminosos para campos requeridos en modal */
     .campo-requerido-luz {
       border: 2px solid #0284c7 !important;
       box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18), 0 0 10px rgba(2, 132, 199, 0.28) !important;
@@ -197,7 +195,6 @@
 
   <main class="container-fluid px-4 pb-5" style="max-width: 1320px;">
 
-    <!-- NAVEGACIÓN POR PESTAÑAS -->
     <ul class="nav nav-pills bg-white p-2 rounded-3 border mb-4 gap-2 flex-wrap" id="tabsDireccion" role="tablist">
       <li class="nav-item" role="presentation">
         <button class="nav-link active" id="tab-escenario-btn" data-bs-toggle="pill" data-bs-target="#pane-escenario" type="button" role="tab">
@@ -233,12 +230,9 @@
 
     <div class="tab-content">
 
-      <!-- =========================================================
-           PESTAÑA 1: ESCENARIO ACTUAL
-           ========================================================= -->
+      <!-- PESTAÑA 1: ESCENARIO ACTUAL -->
       <div class="tab-pane fade show active" id="pane-escenario" role="tabpanel">
 
-        <!-- Resumen conclusivo del récord actual -->
         <div class="card-panel p-4 mb-4">
           <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
             <div>
@@ -267,8 +261,8 @@
             <div class="card-panel p-3 h-100">
               <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                 <div>
-                  <h6 class="fw-bold mb-0" style="color: var(--ipostel-azul);">Estatus de cumplimiento de carga actualizada — Por Familia</h6>
-                  <small class="text-muted">Cumplimiento de meta y carga por familia asignada</small>
+                  <h6 class="fw-bold mb-0" style="color: var(--ipostel-azul);">Estatus de cumplimiento de carga actualizada — Cumplimiento por Familia (Meta vs. Entrega)</h6>
+                  <small class="text-muted">Promedio de cumplimiento de meta por familia asignada</small>
                 </div>
                 <select id="filtroFamiliaGrupo" class="form-select form-select-sm w-auto" onchange="renderizarGraficosFamiliaIndividual()">
                   <option value="TODAS">Todas las familias</option>
@@ -283,7 +277,7 @@
             <div class="card-panel p-3 h-100">
               <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                 <div>
-                  <h6 class="fw-bold mb-0" style="color: var(--ipostel-azul);">Estatus de cumplimiento de carga actualizada — Individual</h6>
+                  <h6 class="fw-bold mb-0" style="color: var(--ipostel-azul);">Estatus de cumplimiento de carga actualizada — Desempeño Individual por Indicador / KPI</h6>
                   <small class="text-muted">Cumplimiento de meta (%) de cada ítem asumido</small>
                 </div>
                 <select id="filtroFamiliaIndividual" class="form-select form-select-sm w-auto" onchange="renderizarGraficosFamiliaIndividual()">
@@ -306,9 +300,8 @@
         <canvas id="chartCoberturaTorta" class="d-none"></canvas>
         <tbody id="tablaEstadisticasDireccion" class="d-none"></tbody>
       </div>
-      <!-- =========================================================
-           PESTAÑA 2: ACTUALIZAR INDICADORES (TABLERO AEROPUERTO)
-           ========================================================= -->
+
+      <!-- PESTAÑA 2: ACTUALIZAR INDICADORES -->
       <div class="tab-pane fade" id="pane-actualizar" role="tabpanel">
         <div class="card-panel p-4 mb-4">
           <div class="row g-3 align-items-end">
@@ -334,9 +327,7 @@
         <div id="contenedorTableroAeropuerto" class="d-flex flex-column gap-3"></div>
       </div>
 
-      <!-- =========================================================
-           PESTAÑA 3: GRÁFICOS Y DIAGRAMAS
-           ========================================================= -->
+      <!-- PESTAÑA 3: GRÁFICOS Y DIAGRAMAS -->
       <div class="tab-pane fade" id="pane-graficos" role="tabpanel">
         <div class="row g-4">
           <div class="col-lg-7">
@@ -360,9 +351,7 @@
         </div>
       </div>
 
-      <!-- =========================================================
-           PESTAÑA 4: AUTONOMÍA DE INDICADORES Y COMMITS
-           ========================================================= -->
+      <!-- PESTAÑA 4: AUTONOMÍA DE INDICADORES Y COMMITS -->
       <div class="tab-pane fade" id="pane-gestion" role="tabpanel">
         <div class="row g-4">
           <div class="col-lg-6">
@@ -409,12 +398,9 @@
         </div>
       </div>
 
-      <!-- =========================================================
-           PESTAÑA 5: MENSAJERÍA INTERNA (CHAT ABIERTO + PRIVADO)
-           ========================================================= -->
+      <!-- PESTAÑA 5: MENSAJERÍA INTERNA -->
       <div class="tab-pane fade" id="pane-mensajes" role="tabpanel">
         <div class="row g-4">
-          <!-- Chat abierto general -->
           <div class="col-lg-6">
             <div class="card-panel p-4 h-100 d-flex flex-column">
               <h6 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
@@ -431,7 +417,6 @@
             </div>
           </div>
 
-          <!-- Notificaciones / Mensajes privados uno a uno -->
           <div class="col-lg-6">
             <div class="card-panel p-4 h-100 d-flex flex-column">
               <h6 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
@@ -461,12 +446,75 @@
         </div>
       </div>
 
+      <!-- PESTAÑA 6: ESTATUS DE RENDIMIENTO OPERATIVO DE LA DIRECCIÓN -->
+      <div class="tab-pane fade" id="pane-rendimiento" role="tabpanel">
+        <div class="card-panel p-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-1" style="color: var(--ipostel-azul);">Estatus de rendimiento Operativo de la Dirección</h5>
+              <small class="text-muted">Eficiencia frente a metas con líneas de referencia UPAE, UPU e IPOSTEL (Observatorio)</small>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <select id="filtroFamiliaRendimiento" class="form-select form-select-sm w-auto" onchange="renderizarRendimientoOperativo()">
+                <option value="TODAS">Todas las familias</option>
+              </select>
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="configurarLineaIpostel()">
+                <i class="bi bi-sliders me-1"></i> Línea IPOSTEL (Observatorio)
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <div class="border rounded-3 p-3 bg-light">
+                <div class="small text-muted">Cobertura Asumida</div>
+                <div class="fs-4 fw-bold text-primary" id="rendRatioAsumidos">0 / 226</div>
+                <div class="small text-secondary" id="rendSubtextoAsumidos">0% del catálogo</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="border rounded-3 p-3 bg-light">
+                <div class="small text-muted">Cumplimiento de Metas</div>
+                <div class="fs-4 fw-bold text-success" id="rendCumplimientoPct">—</div>
+                <div class="small text-secondary" id="rendConfirmadosBadge">0 confirmados en sesión</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="border rounded-3 p-3 bg-light">
+                <div class="small text-muted">Retardos y Borradores</div>
+                <div class="small fw-semibold" id="rendRetardosTxt">Retardos: 0 críticos, 0 leves</div>
+                <div class="small text-muted" id="rendBorradoresTxt">Borradores guardados: 0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-12 col-lg-6">
+              <div class="border rounded-3 p-3 h-100">
+                <h6 class="fw-bold mb-1" style="color: var(--ipostel-azul);">Rendimiento por Familia vs. UPAE, UPU e IPOSTEL</h6>
+                <small class="text-muted d-block mb-2">Barras de dirección + líneas de referencia UPAE, UPU e IPOSTEL</small>
+                <div style="height: 270px; position: relative;">
+                  <canvas id="chartRendimientoFamiliaLineas"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-6">
+              <div class="border rounded-3 p-3 h-100">
+                <h6 class="fw-bold mb-1" style="color: var(--ipostel-azul);">Rendimiento Individual vs. UPAE, UPU e IPOSTEL</h6>
+                <small class="text-muted d-block mb-2">Comparativa por indicador/KPI frente a líneas de referencia</small>
+                <div style="height: 270px; position: relative;">
+                  <canvas id="chartRendimientoIndividualLineas"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </main>
 
-  <!-- =========================================================
-       MODAL DE ACTUALIZACIÓN DE INDICADOR (FÓRMULA + LUCES)
-       ========================================================= -->
+  <!-- MODAL DE ACTUALIZACIÓN DE INDICADOR -->
   <div class="modal fade" id="modalActualizarKpi" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content border-0 shadow-lg">
@@ -479,7 +527,6 @@
         </div>
 
         <div class="modal-body p-4">
-          <!-- Fórmula visible (no se evalúa a ciegas; se resaltan campos requeridos para cálculos) -->
           <div class="ficha-formula mb-3">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
               <strong class="small text-uppercase text-muted">Fórmula / Algoritmo de Referencia</strong>
@@ -543,7 +590,6 @@
               </div>
             </div>
 
-            <!-- Aviso suave ante desvíos fuertes -->
             <div class="alert alert-warning d-none py-2 small" id="alertaDesvioFuerte">
               <i class="bi bi-exclamation-triangle-fill me-1"></i>
               <span id="textoDesvioFuerte">Se detectó un desvío marcado frente a la meta o media histórica. Verifique el dato antes de confirmar.</span>
@@ -570,7 +616,6 @@
       </div>
     </div>
   </div>
-
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
@@ -583,7 +628,6 @@
       ? CATALOGO_INDICADORES
       : [];
 
-    // Estado aislado por dirección en localStorage (con respaldo en servidor cuando se conecta)
     const storageKey = `ipostel_dir_${btoa(unescape(encodeURIComponent(usuarioActual))).slice(0, 24)}`;
 
     function cargarEstadoDireccion() {
@@ -601,7 +645,6 @@
         .filter(item => tokens.some(t => (item.direccionBase || '').toLowerCase().includes(t)))
         .map(x => x.codigo);
 
-      // Si no hay coincidencias por texto, toma una muestra inicial para demo funcional
       if (asumidos.length === 0 && catalogoBase.length > 0) {
         asumidos = catalogoBase.slice(0, Math.min(8, catalogoBase.length)).map(x => x.codigo);
       }
@@ -642,13 +685,17 @@
         reportadosSesion: 0,
         ultimoReporteTexto: null
       };
-}
+    }
 
     let estadoDir = cargarEstadoDireccion();
     let kpiEnEdicion = null;
     let chartTortaObj = null;
     let chartComparativaObj = null;
     let chartSemaforoObj = null;
+    let chartFamiliaObj = null;
+    let chartIndividualObj = null;
+    let chartRendFamObj = null;
+    let chartRendIndObj = null;
     const chartsSemaforoDirector = {};
 
     function renderizarSemaforosDirector(data) {
@@ -738,6 +785,7 @@
         });
       });
     }
+
     function calcularSemaforosLocalDirector() {
       const items = getItemsDireccion();
       const kpisAsig = items.filter(it => /^OPV-EST-\d+$/i.test(String(it.codigo || '').trim()));
@@ -814,26 +862,61 @@
         })
         .catch(() => {});
     }
-let chartFamiliaObj = null;
-    let chartIndividualObj = null;
+
+    function obtenerLineaIpostelObservatorio() {
+      const val = Number(localStorage.getItem('ipostel_linea_observatorio_v1') || 85);
+      return isNaN(val) ? 85 : val;
+    }
+
+    function configurarLineaIpostel() {
+      const actual = obtenerLineaIpostelObservatorio();
+      Swal.fire({
+        title: 'Línea IPOSTEL (Observatorio)',
+        input: 'number',
+        inputLabel: 'Valor de referencia institucional (%)',
+        inputValue: actual,
+        inputAttributes: { min: 0, max: 200, step: 0.5 },
+        showCancelButton: true,
+        confirmButtonText: 'Guardar',
+        cancelButtonText: 'Cancelar'
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        const num = parseFloat(res.value);
+        if (isNaN(num)) return;
+        localStorage.setItem('ipostel_linea_observatorio_v1', String(num));
+        renderizarRendimientoOperativo();
+      });
+    }
 
     function renderizarGraficosFamiliaIndividual() {
       const items = getItemsDireccion();
+      const selGrp = document.getElementById('filtroFamiliaGrupo');
       const selFam = document.getElementById('filtroFamiliaIndividual');
       const canvasFam = document.getElementById('chartCumplimientoFamilia');
       const canvasInd = document.getElementById('chartDesempenoIndividual');
       if (!canvasFam || !canvasInd) return;
 
       const familiasUnicas = [...new Set(items.map(it => it.familia || 'General'))];
-      if (selFam) {
-        const valorActual = selFam.value || 'TODAS';
-        selFam.innerHTML = `<option value="TODAS">Todas las familias</option>` +
+
+      if (selGrp) {
+        const valGrp = selGrp.value || 'TODAS';
+        selGrp.innerHTML = `<option value="TODAS">Todas las familias</option>` +
           familiasUnicas.map(f => `<option value="${f}">${f}</option>`).join('');
-        selFam.value = familiasUnicas.includes(valorActual) ? valorActual : 'TODAS';
+        selGrp.value = familiasUnicas.includes(valGrp) ? valGrp : 'TODAS';
       }
 
+      if (selFam) {
+        const valFam = selFam.value || 'TODAS';
+        selFam.innerHTML = `<option value="TODAS">Todas las familias</option>` +
+          familiasUnicas.map(f => `<option value="${f}">${f}</option>`).join('');
+        selFam.value = familiasUnicas.includes(valFam) ? valFam : 'TODAS';
+      }
+
+      const filtroGrp = selGrp ? selGrp.value : 'TODAS';
+      const itemsGrupo = items.filter(it => filtroGrp === 'TODAS' || (it.familia || 'General') === filtroGrp);
+
       const mapFam = {};
-      items.forEach(it => {
+      itemsGrupo.forEach(it => {
         const fam = it.familia || 'General';
         const est = estadoDir.estados[it.codigo] || {};
         const meta = Number(est.meta || 0);
@@ -893,6 +976,127 @@ let chartFamiliaObj = null;
         }
       });
     }
+
+    function renderizarRendimientoOperativo() {
+      const items = getItemsDireccion();
+      const totalDir = items.length;
+      const totalCat = catalogoBase.length || TOTAL_CATALOGO;
+      const pctCobertura = totalCat > 0 ? ((totalDir / totalCat) * 100).toFixed(1) : 0;
+
+      let sumaCump = 0, contCump = 0, rojos = 0, amarillos = 0;
+      items.forEach(it => {
+        const est = estadoDir.estados[it.codigo] || {};
+        if (est.meta && Number(est.meta) !== 0) {
+          sumaCump += (Number(est.ultimoValor || 0) / Number(est.meta)) * 100;
+          contCump++;
+        }
+        if (est.semaforo === 'rojo') rojos++;
+        if (est.semaforo === 'amarillo') amarillos++;
+      });
+      const cumpProm = contCump > 0 ? (sumaCump / contCump).toFixed(1) : '—';
+
+      const elRatio = document.getElementById('rendRatioAsumidos');
+      if (elRatio) elRatio.textContent = `${totalDir} / ${totalCat}`;
+      const elSub = document.getElementById('rendSubtextoAsumidos');
+      if (elSub) elSub.textContent = `${pctCobertura}% del catálogo bajo responsabilidad de esta dirección`;
+      const elCump = document.getElementById('rendCumplimientoPct');
+      if (elCump) elCump.textContent = cumpProm === '—' ? '—' : `${cumpProm}%`;
+      const elConf = document.getElementById('rendConfirmadosBadge');
+      if (elConf) elConf.textContent = `${estadoDir.reportadosSesion || 0} confirmados en sesión`;
+      const elRet = document.getElementById('rendRetardosTxt');
+      if (elRet) elRet.textContent = `Retardos: ${rojos} críticos, ${amarillos} leves`;
+      const elBor = document.getElementById('rendBorradoresTxt');
+      if (elBor) elBor.textContent = `Borradores guardados: ${Object.keys(estadoDir.borradores || {}).length}`;
+
+      const selRend = document.getElementById('filtroFamiliaRendimiento');
+      const familiasUnicas = [...new Set(items.map(it => it.familia || 'General'))];
+      if (selRend) {
+        const prevVal = selRend.value || 'TODAS';
+        selRend.innerHTML = `<option value="TODAS">Todas las familias</option>` +
+          familiasUnicas.map(f => `<option value="${f}">${f}</option>`).join('');
+        selRend.value = familiasUnicas.includes(prevVal) ? prevVal : 'TODAS';
+      }
+
+      const lineaIpostel = obtenerLineaIpostelObservatorio();
+
+      const mapFamRend = {};
+      items.forEach(it => {
+        const fam = it.familia || 'General';
+        const est = estadoDir.estados[it.codigo] || {};
+        const meta = Number(est.meta || 0);
+        const val = Number(est.ultimoValor || 0);
+        const pct = meta !== 0 ? (val / meta) * 100 : 0;
+        const upuVal = parseFloat(est.upu);
+        const upaeVal = parseFloat(est.upae);
+        if (!mapFamRend[fam]) {
+          mapFamRend[fam] = { suma: 0, n: 0, upuSuma: 0, upuN: 0, upaeSuma: 0, upaeN: 0 };
+        }
+        mapFamRend[fam].suma += pct;
+        mapFamRend[fam].n += 1;
+        if (!isNaN(upuVal)) { mapFamRend[fam].upuSuma += upuVal; mapFamRend[fam].upuN += 1; }
+        if (!isNaN(upaeVal)) { mapFamRend[fam].upaeSuma += upaeVal; mapFamRend[fam].upaeN += 1; }
+      });
+
+      const famLabels = Object.keys(mapFamRend);
+      const famBarras = famLabels.map(f => +(mapFamRend[f].suma / Math.max(1, mapFamRend[f].n)).toFixed(1));
+      const famUpu = famLabels.map(f => mapFamRend[f].upuN > 0 ? +(mapFamRend[f].upuSuma / mapFamRend[f].upuN).toFixed(1) : 90);
+      const famUpae = famLabels.map(f => mapFamRend[f].upaeN > 0 ? +(mapFamRend[f].upaeSuma / mapFamRend[f].upaeN).toFixed(1) : 80);
+      const famIpostel = famLabels.map(() => lineaIpostel);
+
+      const canvasRF = document.getElementById('chartRendimientoFamiliaLineas');
+      if (canvasRF) {
+        if (chartRendFamObj) chartRendFamObj.destroy();
+        chartRendFamObj = new Chart(canvasRF.getContext('2d'), {
+          data: {
+            labels: famLabels,
+            datasets: [
+              { type: 'bar', label: 'Dirección (%)', data: famBarras, backgroundColor: '#0d1b5e' },
+              { type: 'line', label: 'UPU', data: famUpu, borderColor: '#198754', backgroundColor: '#198754', tension: 0.2, fill: false },
+              { type: 'line', label: 'UPAE', data: famUpae, borderColor: '#fd7e14', backgroundColor: '#fd7e14', tension: 0.2, fill: false },
+              { type: 'line', label: 'IPOSTEL (Observatorio)', data: famIpostel, borderColor: '#dc2626', backgroundColor: '#dc2626', borderDash: [6, 4], tension: 0, fill: false }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      const famSel = selRend ? selRend.value : 'TODAS';
+      const itemsInd = items.filter(it => famSel === 'TODAS' || (it.familia || 'General') === famSel);
+      const indLabels = itemsInd.map(it => it.codigo);
+      const indBarras = itemsInd.map(it => {
+        const est = estadoDir.estados[it.codigo] || {};
+        const meta = Number(est.meta || 0);
+        const val = Number(est.ultimoValor || 0);
+        return meta !== 0 ? +((val / meta) * 100).toFixed(1) : 0;
+      });
+      const indUpu = itemsInd.map(it => {
+        const v = parseFloat(estadoDir.estados[it.codigo]?.upu);
+        return isNaN(v) ? 90 : v;
+      });
+      const indUpae = itemsInd.map(it => {
+        const v = parseFloat(estadoDir.estados[it.codigo]?.upae);
+        return isNaN(v) ? 80 : v;
+      });
+      const indIpostel = itemsInd.map(() => lineaIpostel);
+
+      const canvasRI = document.getElementById('chartRendimientoIndividualLineas');
+      if (canvasRI) {
+        if (chartRendIndObj) chartRendIndObj.destroy();
+        chartRendIndObj = new Chart(canvasRI.getContext('2d'), {
+          data: {
+            labels: indLabels,
+            datasets: [
+              { type: 'bar', label: 'Dirección (%)', data: indBarras, backgroundColor: '#0284c7' },
+              { type: 'line', label: 'UPU', data: indUpu, borderColor: '#198754', backgroundColor: '#198754', tension: 0.2, fill: false },
+              { type: 'line', label: 'UPAE', data: indUpae, borderColor: '#fd7e14', backgroundColor: '#fd7e14', tension: 0.2, fill: false },
+              { type: 'line', label: 'IPOSTEL (Observatorio)', data: indIpostel, borderColor: '#dc2626', backgroundColor: '#dc2626', borderDash: [6, 4], tension: 0, fill: false }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
     function persistirEstado() {
       localStorage.setItem(storageKey, JSON.stringify(estadoDir));
     }
@@ -907,6 +1111,7 @@ let chartFamiliaObj = null;
         .map(cod => catalogoBase.find(c => c.codigo === cod))
         .filter(Boolean);
     }
+
     function calcularMediaHistorica(est) {
       const arr = (est && Array.isArray(est.historico) && est.historico.length > 0)
         ? est.historico
@@ -925,6 +1130,7 @@ let chartFamiliaObj = null;
       renderizarMensajeria();
       cargarSemaforosDirector();
       renderizarGraficosFamiliaIndividual();
+      renderizarRendimientoOperativo();
       if (window.MathJax && MathJax.typesetPromise) {
         MathJax.typesetPromise().catch(() => {});
       }
@@ -939,7 +1145,6 @@ let chartFamiliaObj = null;
       document.getElementById('kpiRatioAsumidos').textContent = `${totalDir} / ${totalCat}`;
       document.getElementById('kpiSubtextoAsumidos').textContent = `${pctCobertura}% del catálogo bajo responsabilidad de esta dirección`;
 
-      // Cumplimiento integrado
       let sumaCump = 0;
       let contCump = 0;
       let rojos = 0;
@@ -961,13 +1166,11 @@ let chartFamiliaObj = null;
       document.getElementById('kpiEstadoSemaforoResumen').textContent = `Retardos: ${rojos} críticos, ${amarillos} leves`;
       document.getElementById('kpiBorradoresCount').textContent = `Borradores guardados: ${Object.keys(estadoDir.borradores || {}).length}`;
 
-      // Resumen conclusivo del récord frente al último reporte
       const ultimoRep = estadoDir.ultimoReporteTexto || 'Sin envíos nuevos en esta sesión (último registro base de noviembre)';
       document.getElementById('badgeUltimoReporte').textContent = `Último reporte: ${ultimoRep}`;
       document.getElementById('textoResumenConclusivo').textContent =
         `La ${usuarioActual} administra ${totalDir} de ${totalCat} indicadores del catálogo (${pctCobertura}%), con un cumplimiento consolidado de ${cumpProm === '—' ? 'pendiente de cálculo' : cumpProm + '%'}. Actualmente registra ${rojos} indicador(es) en retardo crítico y ${amarillos} en observación. ${estadoDir.reportadosSesion > 0 ? `En esta sesión ya se confirmaron ${estadoDir.reportadosSesion} actualización(es).` : 'Aún no se han registrado envíos en la sesión actual.'}`;
 
-      // Gráfico de torta de cobertura
       const ctxTorta = document.getElementById('chartCoberturaTorta');
       if (chartTortaObj) chartTortaObj.destroy();
       chartTortaObj = new Chart(ctxTorta, {
@@ -987,8 +1190,8 @@ let chartFamiliaObj = null;
         }
       });
 
-      // Tabla estadística con Media Histórica + UPU y UPAE
       const tbody = document.getElementById('tablaEstadisticasDireccion');
+      if (!tbody) return;
       if (items.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">No hay indicadores asumidos actualmente. Use la pestaña "4. Indicadores y Commits" para incluir los que correspondan.</td></tr>`;
         return;
@@ -1146,7 +1349,6 @@ let chartFamiliaObj = null;
       const pct = (val / meta) * 100;
       out.value = `${pct.toFixed(1)}%`;
 
-      // Aviso suave ante desvíos fuertes (< 60% o > 140%)
       if (pct < 60 || pct > 140) {
         document.getElementById('textoDesvioFuerte').textContent =
           `Aviso de desvío: el cumplimiento calculado es ${pct.toFixed(1)}% frente a la meta programada. Confirme que el valor y la unidad sean correctos.`;
@@ -1170,7 +1372,7 @@ let chartFamiliaObj = null;
       Swal.fire('Borrador guardado', `Quedó guardado localmente para ${kpiEnEdicion.codigo}.`, 'info');
     }
 
-   function guardarModalKpi(event) {
+    function guardarModalKpi(event) {
       event.preventDefault();
       if (!kpiEnEdicion) return;
 
@@ -1366,7 +1568,6 @@ let chartFamiliaObj = null;
       Swal.fire('Commit registrado', `Se actualizó ${codigo} en su dirección.`, 'success');
     }
 
-    // Mensajería interna (chat abierto + privado)
     const chatGlobalKey = 'ipostel_chat_global_v1';
     const chatPrivKey = 'ipostel_chat_privado_v1';
 
@@ -1452,6 +1653,9 @@ let chartFamiliaObj = null;
       }
       if (typeof renderizarGraficosFamiliaIndividual === 'function') {
         renderizarGraficosFamiliaIndividual();
+      }
+      if (typeof renderizarRendimientoOperativo === 'function') {
+        renderizarRendimientoOperativo();
       }
     });
   </script>
