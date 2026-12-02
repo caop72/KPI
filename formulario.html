@@ -305,11 +305,17 @@
       <div class="tab-pane fade" id="pane-actualizar" role="tabpanel">
         <div class="card-panel p-4 mb-4">
           <div class="row g-3 align-items-end">
-            <div class="col-md-5">
+            <div class="col-md-4">
               <label class="form-label fw-semibold">Buscar KPI de la dirección</label>
               <input type="text" class="form-control" id="filtroTextoKpi" placeholder="Código, nombre o familia..." oninput="renderizarTableroAeropuerto()">
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Filtrar por familia</label>
+              <select class="form-select" id="filtroFamiliaKpi" onchange="renderizarTableroAeropuerto()">
+                <option value="todas">Todas las familias</option>
+              </select>
+            </div>
+            <div class="col-md-3">
               <label class="form-label fw-semibold">Filtrar por semáforo de retardo</label>
               <select class="form-select" id="filtroSemaforoKpi" onchange="renderizarTableroAeropuerto()">
                 <option value="todos">Todos los estados</option>
@@ -318,8 +324,20 @@
                 <option value="rojo">Atrasado / Retardo crítico (Rojo)</option>
               </select>
             </div>
-            <div class="col-md-3 text-md-end">
+            <div class="col-md-2 text-md-end">
               <span class="badge bg-primary px-3 py-2" id="contadorTableroKpi">0 KPI activos</span>
+            </div>
+          </div>
+          <div class="row g-3 mt-1 align-items-center">
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small mb-1">Periodicidad</label>
+              <select class="form-select form-select-sm" id="filtroPeriodicidadKpi" onchange="renderizarTableroAeropuerto()">
+                <option value="todas">Todas las periodicidades</option>
+                <option value="Mensual">Mensual</option>
+                <option value="Trimestral">Trimestral</option>
+                <option value="Semestral">Semestral</option>
+                <option value="Anual">Anual</option>
+              </select>
             </div>
           </div>
         </div>
@@ -613,10 +631,11 @@
       </div>
     </div>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbzEJe1WvOt5BCJMSXNgCQfxDiu02fA3U83FALeCk4irp4EOjweoNumqDY8voa8FBVS5vA/exec";
-    
+
     const usuarioActual = (sessionStorage.getItem('usuario') || 'Dirección de Gestión Operativa').trim();
     const correoActual = (sessionStorage.getItem('correo') || 'IPOSTEL.MONITOR@gmail.com').trim();
     const TOTAL_CATALOGO = 226;
@@ -694,155 +713,7 @@
     let chartRendFamObj = null;
     let chartRendIndObj = null;
     const chartsSemaforoDirector = {};
-
-    function renderizarSemaforosDirector(data) {
-      const cont = document.getElementById('contenedor-semaforos-director');
-      if (!cont || !data || !(data.exito || data.ok)) return;
-
-      const tarjetas = [];
-      if (data.kpis && data.kpis.visible) {
-        tarjetas.push({
-          id: 'chartSemaforoKpi',
-          titulo: 'Estatus de cumplimiento de carga actualizada — KPIs Estratégicos',
-          subtitulo: `Universo ${data.kpis.universo} · Asignados: ${data.kpis.asignados}`,
-          info: data.kpis
-        });
-      }
-      if (data.indicadores && data.indicadores.visible) {
-        tarjetas.push({
-          id: 'chartSemaforoInd',
-          titulo: 'Estatus de cumplimiento de carga actualizada — Indicadores (21 Familias)',
-          subtitulo: `Universo ${data.indicadores.universo} · Asignados: ${data.indicadores.asignados}`,
-          info: data.indicadores
-        });
-      }
-
-      const colClass = tarjetas.length === 1 ? 'col-12 col-md-6 mx-auto' : 'col-12 col-md-6';
-
-      cont.innerHTML = tarjetas.map(t => {
-        const esRojo = t.info.semaforo === 'ROJO';
-        const colorBorde = esRojo ? '#dc3545' : '#198754';
-        const badgeTexto = esRojo ? `${t.info.pendiente} pendiente(s)` : 'Al día';
-        const badgeClase = esRojo ? 'bg-danger' : 'bg-success';
-
-        return `
-          <div class="${colClass}">
-            <div class="card shadow-sm h-100" style="border: 2px solid ${colorBorde}; border-radius: 14px;">
-              <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                  <div>
-                    <h6 class="fw-bold mb-0">${t.titulo}</h6>
-                    <small class="text-muted">${t.subtitulo}</small>
-                  </div>
-                  <span class="badge ${badgeClase}">${badgeTexto}</span>
-                </div>
-                <div style="height: 220px; position: relative;">
-                  <canvas id="${t.id}"></canvas>
-                </div>
-                <div class="d-flex justify-content-around text-center small mt-3 pt-2 border-top">
-                  <div><span class="fw-bold text-primary">${t.info.noCompete}/${t.info.universo}</span><br><span class="text-muted">No compete</span></div>
-                  <div><span class="fw-bold text-success">${t.info.alDia}/${t.info.universo}</span><br><span class="text-muted">Al día</span></div>
-                  <div><span class="fw-bold text-danger">${t.info.pendiente}/${t.info.universo}</span><br><span class="text-muted">Pendiente</span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      tarjetas.forEach(t => {
-        const canvas = document.getElementById(t.id);
-        if (!canvas) return;
-        if (chartsSemaforoDirector[t.id]) {
-          chartsSemaforoDirector[t.id].destroy();
-        }
-
-        chartsSemaforoDirector[t.id] = new Chart(canvas.getContext('2d'), {
-          type: 'pie',
-          data: {
-            labels: [
-              `No compete (${t.info.noCompete}/${t.info.universo})`,
-              `Al día (${t.info.alDia}/${t.info.universo})`,
-              `Pendiente (${t.info.pendiente}/${t.info.universo})`
-            ],
-            datasets: [{
-              data: [t.info.noCompete, t.info.alDia, t.info.pendiente],
-              backgroundColor: ['#0d6efd', '#198754', '#dc3545'],
-              borderWidth: 2,
-              borderColor: '#ffffff'
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { position: 'bottom' }
-            }
-          }
-        });
-      });
-    }
-
-    function calcularSemaforosLocalDirector() {
-      const items = getItemsDireccion();
-      const kpisAsig = items.filter(it => /^OPV-EST-\d+$/i.test(String(it.codigo || '').trim()));
-      const indAsig = items.filter(it => !/^OPV-EST-\d+$/i.test(String(it.codigo || '').trim()));
-
-      const totalKpis = 15;
-      const kpisAsignados = Math.min(totalKpis, kpisAsig.length);
-      const kpisAlDia = kpisAsig.filter(it => {
-        const est = estadoDir.estados[it.codigo];
-        return est && est.ultimoValor !== undefined && est.ultimoValor !== null && est.ultimoValor !== '—';
-      }).length;
-      const kpisPendiente = Math.max(0, kpisAsignados - kpisAlDia);
-      const kpisNoCompete = Math.max(0, totalKpis - kpisAsignados);
-
-      const totalInd = 210;
-      const indAsignados = Math.min(totalInd, indAsig.length);
-      const indAlDia = indAsig.filter(it => {
-        const est = estadoDir.estados[it.codigo];
-        return est && est.ultimoValor !== undefined && est.ultimoValor !== null && est.ultimoValor !== '—';
-      }).length;
-      const indPendiente = Math.max(0, indAsignados - indAlDia);
-      const indNoCompete = Math.max(0, totalInd - indAsignados);
-
-      return {
-        exito: true,
-        ok: true,
-        kpis: {
-          visible: kpisAsignados > 0,
-          universo: totalKpis,
-          asignados: kpisAsignados,
-          noCompete: kpisNoCompete,
-          alDia: kpisAlDia,
-          pendiente: kpisPendiente,
-          semaforo: kpisPendiente > 0 ? 'ROJO' : 'VERDE'
-        },
-        indicadores: {
-          visible: true,
-          universo: totalInd,
-          asignados: indAsignados,
-          noCompete: indNoCompete,
-          alDia: indAlDia,
-          pendiente: indPendiente,
-          semaforo: indPendiente > 0 ? 'ROJO' : 'VERDE'
-        }
-      };
-    }
-
-    function cargarSemaforosDirector(periodo = '') {
-      renderizarSemaforosDirector(calcularSemaforosLocalDirector());
-
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(resp => {
-            if (resp && (resp.exito || resp.ok)) renderizarSemaforosDirector(resp);
-          })
-          .pdObtenerSemaforosDirector(usuarioActual, periodo);
-        return;
-      }
-
-      fetch(URL_APPS_SCRIPT, {
+    fetch(URL_APPS_SCRIPT, {
         method: 'POST',
         redirect: 'follow',
         body: JSON.stringify({
@@ -859,11 +730,25 @@
         })
         .catch(() => {});
     }
-function obtenerLineaIpostelObservatorio(recordPctFallback = 0) {
+
+    function obtenerLineaIpostelObservatorio(recordPctFallback = 0) {
       const baseRecord = Number(recordPctFallback || 0);
       if (baseRecord <= 0) return 5;
       return +(baseRecord * 1.05).toFixed(1);
     }
+
+    function actualizarSelectorFamiliasTablero() {
+      const sel = document.getElementById('filtroFamiliaKpi');
+      if (!sel) return;
+      const items = getItemsDireccion();
+      const familias = [...new Set(items.map(it => (it.familia || 'General').toString().trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'es'));
+      const valorActual = sel.value || 'todas';
+      sel.innerHTML = `<option value="todas">Todas las familias</option>` +
+        familias.map(f => `<option value="${f}">${f}</option>`).join('');
+      sel.value = familias.includes(valorActual) ? valorActual : 'todas';
+    }
+
     function renderizarGraficosFamiliaIndividual() {
       const items = getItemsDireccion();
       const selGrp = document.getElementById('filtroFamiliaGrupo');
@@ -952,6 +837,7 @@ function obtenerLineaIpostelObservatorio(recordPctFallback = 0) {
         }
       });
     }
+
     function normalizarReferenciaPct(refValor, metaValor, fallbackPct = 90) {
       const refNum = parseFloat(refValor);
       if (isNaN(refNum)) return fallbackPct;
@@ -970,7 +856,8 @@ function obtenerLineaIpostelObservatorio(recordPctFallback = 0) {
       }
       return +(Number(recordPctFallback || 0) * 1.05).toFixed(1);
     }
-function renderizarRendimientoOperativo() {
+
+    function renderizarRendimientoOperativo() {
       const items = getItemsDireccion();
       const totalDir = items.length;
       const totalCat = catalogoBase.length || TOTAL_CATALOGO;
@@ -1115,6 +1002,7 @@ function renderizarRendimientoOperativo() {
         });
       }
     }
+
     function persistirEstado() {
       localStorage.setItem(storageKey, JSON.stringify(estadoDir));
     }
@@ -1143,6 +1031,7 @@ function renderizarRendimientoOperativo() {
       document.getElementById('badgeCorreo').innerHTML = `<i class="bi bi-envelope me-1"></i> ${correoActual}`;
 
       renderizarEscenarioActual();
+      actualizarSelectorFamiliasTablero();
       renderizarTableroAeropuerto();
       renderizarGestionCommits();
       renderizarMensajeria();
@@ -1214,7 +1103,6 @@ function renderizarRendimientoOperativo() {
         tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">No hay indicadores asumidos actualmente. Use la pestaña "4. Indicadores y Commits" para incluir los que correspondan.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = items.map(it => {
         const est = estadoDir.estados[it.codigo] || { ultimoValor: 0, historico: [0], upu: '—', upae: '—', semaforo: 'amarillo' };
         const mediaHist = calcularMediaHistorica(est);
@@ -1244,17 +1132,26 @@ function renderizarRendimientoOperativo() {
 
     function renderizarTableroAeropuerto() {
       const items = getItemsDireccion();
-      const q = (document.getElementById('filtroTextoKpi').value || '').toLowerCase().trim();
-      const semFiltro = document.getElementById('filtroSemaforoKpi').value;
+      const q = (document.getElementById('filtroTextoKpi')?.value || '').toLowerCase().trim();
+      const famFiltro = (document.getElementById('filtroFamiliaKpi')?.value || 'todas').trim();
+      const semFiltro = (document.getElementById('filtroSemaforoKpi')?.value || 'todos').trim().toLowerCase();
+      const perFiltro = (document.getElementById('filtroPeriodicidadKpi')?.value || 'todas').trim().toLowerCase();
 
       const filtrados = items.filter(it => {
         const est = estadoDir.estados[it.codigo] || { semaforo: 'amarillo' };
+        const famKpi = (it.familia || 'General').toString().trim();
+        const perKpi = (it.periodicidadTexto || it.perBase || 'Mensual').toString().trim().toLowerCase();
+        const semKpi = (est.semaforo || 'amarillo').toString().trim().toLowerCase();
+
         const coincideTexto = !q ||
           (it.codigo || '').toLowerCase().includes(q) ||
           (it.nombre || '').toLowerCase().includes(q) ||
-          (it.familia || '').toLowerCase().includes(q);
-        const coincideSem = semFiltro === 'todos' || est.semaforo === semFiltro;
-        return coincideTexto && coincideSem;
+          famKpi.toLowerCase().includes(q);
+        const coincideFamilia = famFiltro === 'todas' || famKpi === famFiltro;
+        const coincideSem = semFiltro === 'todos' || semKpi === semFiltro;
+        const coincidePer = perFiltro === 'todas' || perKpi === perFiltro;
+
+        return coincideTexto && coincideFamilia && coincideSem && coincidePer;
       });
 
       document.getElementById('contadorTableroKpi').textContent = `${filtrados.length} KPI visibles`;
