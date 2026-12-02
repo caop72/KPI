@@ -863,9 +863,14 @@
         .catch(() => {});
     }
 
-    function obtenerLineaIpostelObservatorio() {
-      const val = Number(localStorage.getItem('ipostel_linea_observatorio_v1') || 85);
-      return isNaN(val) ? 85 : val;
+    function obtenerLineaIpostelObservatorio(recordPctFallback = 85) {
+      const guardado = localStorage.getItem('ipostel_linea_observatorio_v1');
+      if (guardado !== null && guardado !== '') {
+        const num = Number(guardado);
+        if (!isNaN(num)) return num;
+      }
+      const baseRecord = Number(recordPctFallback || 0);
+      return +(baseRecord * 1.05).toFixed(1);
     }
 
     function configurarLineaIpostel() {
@@ -976,6 +981,24 @@
         }
       });
     }
+    function normalizarReferenciaPct(refValor, metaValor, fallbackPct = 90) {
+      const refNum = parseFloat(refValor);
+      if (isNaN(refNum)) return fallbackPct;
+      const metaNum = parseFloat(metaValor);
+      if (!isNaN(metaNum) && metaNum > 0 && refNum > 150) {
+        return +Math.min(150, (refNum / metaNum) * 100).toFixed(1);
+      }
+      return +Math.min(150, refNum).toFixed(1);
+    }
+
+    function obtenerLineaIpostelObservatorio(recordPctFallback = 85) {
+      const guardado = localStorage.getItem('ipostel_linea_observatorio_v1');
+      if (guardado !== null && guardado !== '') {
+        const num = Number(guardado);
+        if (!isNaN(num)) return num;
+      }
+      return +(Number(recordPctFallback || 0) * 1.05).toFixed(1);
+    }
 
     function renderizarRendimientoOperativo() {
       const items = getItemsDireccion();
@@ -1017,8 +1040,6 @@
         selRend.value = familiasUnicas.includes(prevVal) ? prevVal : 'TODAS';
       }
 
-      const lineaIpostel = obtenerLineaIpostelObservatorio();
-
       const mapFamRend = {};
       items.forEach(it => {
         const fam = it.familia || 'General';
@@ -1026,21 +1047,36 @@
         const meta = Number(est.meta || 0);
         const val = Number(est.ultimoValor || 0);
         const pct = meta !== 0 ? (val / meta) * 100 : 0;
-        const upuVal = parseFloat(est.upu);
-        const upaeVal = parseFloat(est.upae);
+        const upuPct = normalizarReferenciaPct(est.upu, meta, 95);
+        const upaePct = normalizarReferenciaPct(est.upae, meta, 88);
         if (!mapFamRend[fam]) {
           mapFamRend[fam] = { suma: 0, n: 0, upuSuma: 0, upuN: 0, upaeSuma: 0, upaeN: 0 };
         }
         mapFamRend[fam].suma += pct;
         mapFamRend[fam].n += 1;
-        if (!isNaN(upuVal)) { mapFamRend[fam].upuSuma += upuVal; mapFamRend[fam].upuN += 1; }
-        if (!isNaN(upaeVal)) { mapFamRend[fam].upaeSuma += upaeVal; mapFamRend[fam].upaeN += 1; }
+        mapFamRend[fam].upuSuma += upuPct;
+        mapFamRend[fam].upuN += 1;
+        mapFamRend[fam].upaeSuma += upaePct;
+        mapFamRend[fam].upaeN += 1;
       });
 
       const famLabels = Object.keys(mapFamRend);
       const famBarras = famLabels.map(f => +(mapFamRend[f].suma / Math.max(1, mapFamRend[f].n)).toFixed(1));
-      const famUpu = famLabels.map(f => mapFamRend[f].upuN > 0 ? +(mapFamRend[f].upuSuma / mapFamRend[f].upuN).toFixed(1) : 90);
-      const famUpae = famLabels.map(f => mapFamRend[f].upaeN > 0 ? +(mapFamRend[f].upaeSuma / mapFamRend[f].upaeN).toFixed(1) : 80);
+      const famUpu = famLabels.map(f => +(mapFamRend[f].upuSuma / Math.max(1, mapFamRend[f].upuN)).toFixed(1));
+      const famUpae = famLabels.map(f => +(mapFamRend[f].upaeSuma / Math.max(1, mapFamRend[f].upaeN)).toFixed(1));
+
+      const maxRecordPct = items.reduce((maxAcc, it) => {
+        const est = estadoDir.estados[it.codigo] || {};
+        const meta = Number(est.meta || 0);
+        const val = Number(est.ultimoValor || 0);
+        const pctActual = meta !== 0 ? (val / meta) * 100 : 0;
+        const histMax = Array.isArray(est.historico) && est.historico.length > 0 && meta !== 0
+          ? Math.max(...est.historico.map(h => (Number(h || 0) / meta) * 100))
+          : 0;
+        return Math.max(maxAcc, pctActual, histMax);
+      }, 0);
+
+      const lineaIpostel = obtenerLineaIpostelObservatorio(maxRecordPct);
       const famIpostel = famLabels.map(() => lineaIpostel);
 
       const canvasRF = document.getElementById('chartRendimientoFamiliaLineas');
@@ -1051,12 +1087,16 @@
             labels: famLabels,
             datasets: [
               { type: 'bar', label: 'Dirección (%)', data: famBarras, backgroundColor: '#0d1b5e' },
-              { type: 'line', label: 'UPU', data: famUpu, borderColor: '#198754', backgroundColor: '#198754', tension: 0.2, fill: false },
-              { type: 'line', label: 'UPAE', data: famUpae, borderColor: '#fd7e14', backgroundColor: '#fd7e14', tension: 0.2, fill: false },
+              { type: 'line', label: 'UPU (%)', data: famUpu, borderColor: '#198754', backgroundColor: '#198754', tension: 0.2, fill: false },
+              { type: 'line', label: 'UPAE (%)', data: famUpae, borderColor: '#fd7e14', backgroundColor: '#fd7e14', tension: 0.2, fill: false },
               { type: 'line', label: 'IPOSTEL (Observatorio)', data: famIpostel, borderColor: '#dc2626', backgroundColor: '#dc2626', borderDash: [6, 4], tension: 0, fill: false }
             ]
           },
-          options: { responsive: true, maintainAspectRatio: false }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } }
+          }
         });
       }
 
@@ -1070,12 +1110,12 @@
         return meta !== 0 ? +((val / meta) * 100).toFixed(1) : 0;
       });
       const indUpu = itemsInd.map(it => {
-        const v = parseFloat(estadoDir.estados[it.codigo]?.upu);
-        return isNaN(v) ? 90 : v;
+        const est = estadoDir.estados[it.codigo] || {};
+        return normalizarReferenciaPct(est.upu, est.meta, 95);
       });
       const indUpae = itemsInd.map(it => {
-        const v = parseFloat(estadoDir.estados[it.codigo]?.upae);
-        return isNaN(v) ? 80 : v;
+        const est = estadoDir.estados[it.codigo] || {};
+        return normalizarReferenciaPct(est.upae, est.meta, 88);
       });
       const indIpostel = itemsInd.map(() => lineaIpostel);
 
@@ -1087,16 +1127,19 @@
             labels: indLabels,
             datasets: [
               { type: 'bar', label: 'Dirección (%)', data: indBarras, backgroundColor: '#0284c7' },
-              { type: 'line', label: 'UPU', data: indUpu, borderColor: '#198754', backgroundColor: '#198754', tension: 0.2, fill: false },
-              { type: 'line', label: 'UPAE', data: indUpae, borderColor: '#fd7e14', backgroundColor: '#fd7e14', tension: 0.2, fill: false },
+              { type: 'line', label: 'UPU (%)', data: indUpu, borderColor: '#198754', backgroundColor: '#198754', tension: 0.2, fill: false },
+              { type: 'line', label: 'UPAE (%)', data: indUpae, borderColor: '#fd7e14', backgroundColor: '#fd7e14', tension: 0.2, fill: false },
               { type: 'line', label: 'IPOSTEL (Observatorio)', data: indIpostel, borderColor: '#dc2626', backgroundColor: '#dc2626', borderDash: [6, 4], tension: 0, fill: false }
             ]
           },
-          options: { responsive: true, maintainAspectRatio: false }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } }
+          }
         });
       }
     }
-
     function persistirEstado() {
       localStorage.setItem(storageKey, JSON.stringify(estadoDir));
     }
