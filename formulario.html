@@ -843,14 +843,18 @@
       }
 
       fetch(URL_APPS_SCRIPT, {
-        method: 'POST',
-        redirect: 'follow',
-        body: JSON.stringify({
-          accion: 'obtenerSemaforosDirector',
-          action: 'obtenerSemaforosDirector',
-          usuario: usuarioActual,
-          periodo
-        }),
+  method: 'POST',
+  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+  body: JSON.stringify({
+    ...payload,
+    action: 'registrarValor',
+    accion: 'registrarValor'
+  })
+})
+  .then(res => res.json())
+  .then(data => {
+
+  });
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }
       })
         .then(r => r.json())
