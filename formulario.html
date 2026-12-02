@@ -252,7 +252,33 @@
         </div>
 
         <div id="contenedor-semaforos-director" class="row g-3 my-2"></div>
-
+<div class="row g-3 my-2" id="bloque-graficos-familia-individual">
+          <div class="col-12 col-lg-6">
+            <div class="card-panel p-3 h-100">
+              <h6 class="fw-bold mb-1" style="color: var(--ipostel-azul);">Cumplimiento por Familia (Meta vs. Entrega)</h6>
+              <small class="text-muted d-block mb-2">Promedio de cumplimiento de meta por familia asignada</small>
+              <div style="height: 240px; position: relative;">
+                <canvas id="chartCumplimientoFamilia"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="card-panel p-3 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <h6 class="fw-bold mb-0" style="color: var(--ipostel-azul);">Desempeño Individual por Indicador / KPI</h6>
+                  <small class="text-muted">Cumplimiento de meta (%) de cada ítem asumido</small>
+                </div>
+                <select id="filtroFamiliaIndividual" class="form-select form-select-sm w-auto" onchange="renderizarGraficosFamiliaIndividual()">
+                  <option value="TODAS">Todas las familias</option>
+                </select>
+              </div>
+              <div style="height: 240px; position: relative;">
+                <canvas id="chartDesempenoIndividual"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
         <!-- 2 Tarjetas superiores: Torta de cobertura (X/226) + Cumplimiento y actividad integrados -->
         <div class="row g-4 mb-4">
           <div class="col-lg-6">
@@ -833,7 +859,85 @@ let estadoDir = cargarEstadoDireccion();
         })
         .catch(() => {});
     }
+let chartFamiliaObj = null;
+    let chartIndividualObj = null;
 
+    function renderizarGraficosFamiliaIndividual() {
+      const items = getItemsDireccion();
+      const selFam = document.getElementById('filtroFamiliaIndividual');
+      const canvasFam = document.getElementById('chartCumplimientoFamilia');
+      const canvasInd = document.getElementById('chartDesempenoIndividual');
+      if (!canvasFam || !canvasInd) return;
+
+      const familiasUnicas = [...new Set(items.map(it => it.familia || 'General'))];
+      if (selFam) {
+        const valorActual = selFam.value || 'TODAS';
+        selFam.innerHTML = `<option value="TODAS">Todas las familias</option>` +
+          familiasUnicas.map(f => `<option value="${f}">${f}</option>`).join('');
+        selFam.value = familiasUnicas.includes(valorActual) ? valorActual : 'TODAS';
+      }
+
+      const mapFam = {};
+      items.forEach(it => {
+        const fam = it.familia || 'General';
+        const est = estadoDir.estados[it.codigo] || {};
+        const meta = Number(est.meta || 0);
+        const val = Number(est.ultimoValor || 0);
+        const pct = meta !== 0 ? (val / meta) * 100 : 0;
+        if (!mapFam[fam]) mapFam[fam] = { suma: 0, n: 0 };
+        mapFam[fam].suma += pct;
+        mapFam[fam].n += 1;
+      });
+
+      const famLabels = Object.keys(mapFam);
+      const famValores = famLabels.map(f => +(mapFam[f].suma / Math.max(1, mapFam[f].n)).toFixed(1));
+
+      if (chartFamiliaObj) chartFamiliaObj.destroy();
+      chartFamiliaObj = new Chart(canvasFam.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: famLabels,
+          datasets: [{
+            label: '% Cumplimiento Meta',
+            data: famValores,
+            backgroundColor: '#0d1b5e'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const famFiltro = selFam ? selFam.value : 'TODAS';
+      const itemsFiltrados = items.filter(it => famFiltro === 'TODAS' || (it.familia || 'General') === famFiltro);
+      const indLabels = itemsFiltrados.map(it => it.codigo);
+      const indValores = itemsFiltrados.map(it => {
+        const est = estadoDir.estados[it.codigo] || {};
+        const meta = Number(est.meta || 0);
+        const val = Number(est.ultimoValor || 0);
+        return meta !== 0 ? +((val / meta) * 100).toFixed(1) : 0;
+      });
+
+      if (chartIndividualObj) chartIndividualObj.destroy();
+      chartIndividualObj = new Chart(canvasInd.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: indLabels,
+          datasets: [{
+            label: '% Cumplimiento Meta',
+            data: indValores,
+            backgroundColor: '#0284c7'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
     function persistirEstado() {
       localStorage.setItem(storageKey, JSON.stringify(estadoDir));
     }
@@ -865,6 +969,7 @@ let estadoDir = cargarEstadoDireccion();
       renderizarGestionCommits();
       renderizarMensajeria();
       cargarSemaforosDirector();
+      renderizarGraficosFamiliaIndividual();
       if (window.MathJax && MathJax.typesetPromise) {
         MathJax.typesetPromise().catch(() => {});
       }
