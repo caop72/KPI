@@ -279,41 +279,24 @@
             </div>
           </div>
         </div>
-        <!-- 2 Tarjetas superiores: Torta de cobertura (X/226) + Cumplimiento y actividad integrados -->
-        <div class="row g-4 mb-4">
-          <div class="col-lg-6">
-            <div class="card-panel p-4 h-100">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <div>
-                  <div class="small text-muted fw-semibold">Indicadores Asumidos por la Dirección</div>
-                  <div class="fs-2 fw-bold text-primary" id="kpiRatioAsumidos">0 / 226</div>
-                  <div class="small text-secondary" id="kpiSubtextoAsumidos">Cobertura frente al catálogo total</div>
-                </div>
-                <div style="width: 115px; height: 115px;">
-                  <canvas id="chartCoberturaTorta"></canvas>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-lg-6">
-            <div class="card-panel p-4 h-100 d-flex flex-column justify-content-between">
+        <!-- Tarjeta superiore: Torta de cobertura (X/226) + Cumplimiento y actividad integrados -->
+<div class="row g-3 my-2">
+          <div class="col-12">
+            <div class="card-panel p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
               <div>
-                <div class="small text-muted fw-semibold">Cumplimiento Integrado y Actividad de Sesión</div>
-                <div class="d-flex align-items-baseline gap-3 mt-1">
-                  <div class="fs-2 fw-bold text-success" id="kpiCumplimientoIntegrado">—</div>
-                  <span class="badge bg-success-subtle text-success border border-success-subtle" id="kpiReportadosSesionBadge">
-                    0 confirmados en sesión
-                  </span>
-                </div>
-                <div class="small text-secondary mt-1" id="kpiDetalleCumplimiento">
-                  Promedio consolidado de indicadores activos y reportes enviados en la sesión actual.
+                <span class="small text-muted fw-semibold d-block">Cumplimiento Consolidado de Metas</span>
+                <div class="d-flex align-items-baseline gap-2">
+                  <span class="fs-3 fw-bold text-success" id="kpiCumplimientoIntegrado">—</span>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle" id="kpiReportadosSesionBadge">0 confirmados en sesión</span>
                 </div>
               </div>
-              <div class="mt-3 pt-2 border-top d-flex justify-content-between small text-muted">
-                <span id="kpiEstadoSemaforoResumen">Semáforo de retardo: evaluando...</span>
+              <div class="d-flex gap-4 small text-muted">
+                <span id="kpiEstadoSemaforoResumen">Retardos: 0 críticos, 0 leves</span>
                 <span id="kpiBorradoresCount">Borradores guardados: 0</span>
               </div>
+              <span class="d-none" id="kpiRatioAsumidos"></span>
+              <span class="d-none" id="kpiSubtextoAsumidos"></span>
+              <canvas id="chartCoberturaTorta" class="d-none"></canvas>
             </div>
           </div>
         </div>
@@ -1494,6 +1477,9 @@ let chartFamiliaObj = null;
       renderizarTodo();
       if (typeof cargarSemaforosDirector === 'function') {
         cargarSemaforosDirector();
+      }
+      if (typeof renderizarGraficosFamiliaIndividual === 'function') {
+        renderizarGraficosFamiliaIndividual();
       }
     });
   </script>
