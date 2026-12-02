@@ -59,6 +59,20 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
+    .nav-pills .nav-link {
+      color: #334155;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 0.55rem 1rem;
+      border: 1px solid transparent;
+    }
+
+    .nav-pills .nav-link.active {
+      background: var(--ipostel-azul);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(13, 27, 94, 0.2);
+    }
+
     .tabla-indicadores th {
       background-color: #0d1b5e;
       color: #ffffff;
@@ -151,156 +165,291 @@
 
   <main class="container-fluid px-4 pb-5">
 
-    <!-- RESUMEN SUPERIOR -->
-    <div class="row g-3 mb-4 no-print">
-      <div class="col-6 col-md-3">
-        <div class="kpi-mini border-start border-4 border-primary">
-          <div class="text-muted small fw-semibold">Catálogo Total</div>
-          <div class="fs-3 fw-bold text-primary" id="statTotalCatalogo">0</div>
-          <div class="small text-secondary">Indicadores registrados en matriz</div>
+    <!-- NAVEGACIÓN DE PESTAÑAS DEL OBSERVATORIO -->
+    <ul class="nav nav-pills bg-white p-2 rounded-3 border mb-4 gap-2 flex-wrap no-print" id="tabsObservatorio" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-matriz-btn" data-bs-toggle="pill" data-bs-target="#pane-matriz-observatorio" type="button" role="tab">
+          <i class="bi bi-table me-1"></i> 1. Explorador y Matriz de Indicadores
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-dependencias-btn" data-bs-toggle="pill" data-bs-target="#pane-dependencias-observatorio" type="button" role="tab" onclick="renderizarDependenciasObservatorio()">
+          <i class="bi bi-diagram-3 me-1"></i> 2. Dependencias, Indicadores y Commits
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- PESTAÑA 1: EXPLORADOR Y MATRIZ -->
+      <div class="tab-pane fade show active" id="pane-matriz-observatorio" role="tabpanel">
+
+        <!-- RESUMEN SUPERIOR -->
+        <div class="row g-3 mb-4 no-print">
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-primary">
+              <div class="text-muted small fw-semibold">Catálogo Total</div>
+              <div class="fs-3 fw-bold text-primary" id="statTotalCatalogo">0</div>
+              <div class="small text-secondary">Indicadores registrados en matriz</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-info">
+              <div class="text-muted small fw-semibold">Coinciden con Filtros</div>
+              <div class="fs-3 fw-bold text-info" id="statFiltrados">0</div>
+              <div class="small text-secondary">Resultados activos en tabla</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-success">
+              <div class="text-muted small fw-semibold">Seleccionados para Análisis</div>
+              <div class="fs-3 fw-bold text-success" id="statSeleccionados">0</div>
+              <div class="small text-secondary">Marcados para gráfico e informe</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-warning">
+              <div class="text-muted small fw-semibold">Cumplimiento Promedio</div>
+              <div class="fs-3 fw-bold text-warning" id="statPromedioCump">0%</div>
+              <div class="small text-secondary">Sobre selección / vista activa</div>
+            </div>
+          </div>
         </div>
+
+        <!-- FILTROS MÚLTIPLES -->
+        <section class="panel-card p-3 mb-4 no-print">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold text-primary mb-0"><i class="bi bi-funnel-fill me-1"></i> Filtros Múltiples de Exploración</h6>
+            <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" onclick="limpiarFiltros()">Limpiar filtros</button>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label for="filtroDireccion" class="form-label small fw-semibold">Dirección / Unidad Responsable</label>
+              <select id="filtroDireccion" class="form-select form-select-sm" onchange="aplicarFiltros()">
+                <option value="TODAS">Todas las Direcciones / Áreas</option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label for="filtroFamilia" class="form-label small fw-semibold">Familia / Dimensión</label>
+              <select id="filtroFamilia" class="form-select form-select-sm" onchange="aplicarFiltros()">
+                <option value="TODAS">Todas las Familias (00 a 21)</option>
+              </select>
+            </div>
+
+            <div class="col-md-2">
+              <label for="filtroPeriodicidad" class="form-label small fw-semibold">Periodicidad</label>
+              <select id="filtroPeriodicidad" class="form-select form-select-sm" onchange="aplicarFiltros()">
+                <option value="TODAS">Todas</option>
+                <option value="Mensual">Mensual</option>
+                <option value="Trimestral">Trimestral</option>
+                <option value="Semestral">Semestral</option>
+                <option value="Anual">Anual</option>
+              </select>
+            </div>
+
+            <div class="col-md-2">
+              <label for="filtroEstado" class="form-label small fw-semibold">Estado Semáforo</label>
+              <select id="filtroEstado" class="form-select form-select-sm" onchange="aplicarFiltros()">
+                <option value="TODOS">Todos</option>
+                <option value="OPTIMO">Óptimo (≥ 90%)</option>
+                <option value="ALERTA">Seguimiento (75%–89%)</option>
+                <option value="CRITICO">Crítico (&lt; 75%)</option>
+              </select>
+            </div>
+
+            <div class="col-md-2">
+              <label for="filtroTexto" class="form-label small fw-semibold">Buscar Código / Nombre</label>
+              <input type="text" id="filtroTexto" class="form-control form-control-sm" placeholder="Ej. OPV-TRA o IVDP" oninput="aplicarFiltros()">
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL ANALÍTICO MULTI-INDICADOR -->
+        <section class="panel-card p-3 mb-4 no-print">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h6 class="fw-bold text-primary mb-0">
+                <i class="bi bi-bar-chart-steps me-1"></i> Análisis Comparativo de Indicadores Seleccionados
+              </h6>
+              <div class="small text-muted">Marca uno o varios indicadores en la tabla inferior para compararlos o incluirlos en el informe Slides.</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="seleccionarVisibles()">Seleccionar visibles</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="limpiarSeleccion()">Limpiar selección</button>
+              <select id="tipoGrafico" class="form-select form-select-sm" style="width: auto;" onchange="renderizarGraficoSeleccion()">
+                <option value="bar">Barras (% Cumplimiento)</option>
+                <option value="line">Línea de Tendencia</option>
+                <option value="radar">Radar Multivariable</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 align-items-center">
+            <div class="col-lg-8">
+              <div style="height: 290px;">
+                <canvas id="graficoComparativo"></canvas>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="border rounded-3 p-3 bg-light" style="max-height: 290px; overflow-y: auto;">
+                <div class="small fw-bold text-uppercase text-muted mb-2">Indicadores Activos en Análisis</div>
+                <div id="listaChipsSeleccion" class="d-flex flex-column gap-2"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TABLA DE CATÁLOGO Y SEGUIMIENTO -->
+        <section class="panel-card p-3 no-print">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold text-primary mb-0"><i class="bi bi-table me-1"></i> Matriz Detallada de Indicadores</h6>
+            <span class="small text-muted" id="infoPaginacion">Mostrando registros</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover tabla-indicadores align-middle mb-0">
+              <thead>
+                <tr>
+                  <th style="width: 40px;" class="text-center">
+                    <input type="checkbox" id="checkTodos" class="form-check-input" onchange="toggleTodosVisibles(this.checked)">
+                  </th>
+                  <th>Código</th>
+                  <th>Indicador</th>
+                  <th>Familia</th>
+                  <th>Dirección Responsable</th>
+                  <th>Periodicidad</th>
+                  <th>Unidad</th>
+                  <th>Valor / Meta</th>
+                  <th>Cumplimiento</th>
+                  <th>Fórmula</th>
+                </tr>
+              </thead>
+              <tbody id="cuerpoTablaIndicadores"></tbody>
+            </table>
+          </div>
+        </section>
+
       </div>
-      <div class="col-6 col-md-3">
-        <div class="kpi-mini border-start border-4 border-info">
-          <div class="text-muted small fw-semibold">Coinciden con Filtros</div>
-          <div class="fs-3 fw-bold text-info" id="statFiltrados">0</div>
-          <div class="small text-secondary">Resultados activos en tabla</div>
+
+      <!-- PESTAÑA 2: DEPENDENCIAS, INDICADORES Y COMMITS -->
+      <div class="tab-pane fade" id="pane-dependencias-observatorio" role="tabpanel">
+
+        <div class="row g-3 mb-4 no-print">
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-primary">
+              <div class="text-muted small fw-semibold">Dependencias / Direcciones</div>
+              <div class="fs-3 fw-bold text-primary" id="obsDepTotalDirecciones">0</div>
+              <div class="small text-secondary">Áreas con relación de indicadores</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-info">
+              <div class="text-muted small fw-semibold">Indicadores Relacionados</div>
+              <div class="fs-3 fw-bold text-info" id="obsDepTotalRelaciones">0</div>
+              <div class="small text-secondary">Asignaciones activas en vista</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-success">
+              <div class="text-muted small fw-semibold">Commits Registrados</div>
+              <div class="fs-3 fw-bold text-success" id="obsDepTotalCommits">0</div>
+              <div class="small text-secondary">Altas, bajas y ajustes de alcance</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-warning">
+              <div class="text-muted small fw-semibold">Actualizaciones de Datos</div>
+              <div class="fs-3 fw-bold text-warning" id="obsDepTotalActualizaciones">0</div>
+              <div class="small text-secondary">Reportes y cargas registradas</div>
+            </div>
+          </div>
         </div>
+
+        <section class="panel-card p-3 mb-4 no-print">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold text-primary mb-0">
+              <i class="bi bi-funnel-fill me-1"></i> Filtros de Dependencias, Indicadores y Commits
+            </h6>
+            <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" onclick="limpiarFiltrosDependenciasObs()">
+              Limpiar filtros
+            </button>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label for="obsFiltroDependencia" class="form-label small fw-semibold">Dirección / Dependencia</label>
+              <select id="obsFiltroDependencia" class="form-select form-select-sm" onchange="renderizarDependenciasObservatorio()">
+                <option value="TODAS">Todas las Direcciones / Áreas</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="obsFiltroTipoEvento" class="form-label small fw-semibold">Tipo de Registro</label>
+              <select id="obsFiltroTipoEvento" class="form-select form-select-sm" onchange="renderizarDependenciasObservatorio()">
+                <option value="TODOS">Todos (Actualizaciones y Commits)</option>
+                <option value="COMMIT">Solo Commits (Asumir / Excluir)</option>
+                <option value="ACTUALIZACION">Solo Actualizaciones de Valor</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label for="obsFiltroEstadoDep" class="form-label small fw-semibold">Estado / Semáforo</label>
+              <select id="obsFiltroEstadoDep" class="form-select form-select-sm" onchange="renderizarDependenciasObservatorio()">
+                <option value="TODOS">Todos</option>
+                <option value="OPTIMO">Óptimo / Al día</option>
+                <option value="ALERTA">Seguimiento / Leve</option>
+                <option value="CRITICO">Crítico</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="obsFiltroTextoDep" class="form-label small fw-semibold">Buscar Código, KPI o Motivo</label>
+              <input type="text" id="obsFiltroTextoDep" class="form-control form-select-sm" placeholder="Ej. OPV-EST-01, inclusión, CNC..." oninput="renderizarDependenciasObservatorio()">
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card p-3 mb-4 no-print">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold text-primary mb-0">
+              <i class="bi bi-diagram-3 me-1"></i> Relación de Indicadores por Dependencia
+            </h6>
+            <span class="badge bg-light text-dark border" id="obsDepContadorDirecciones">0 direcciones</span>
+          </div>
+          <div id="obsContenedorTarjetasDependencias" class="row g-3"></div>
+        </section>
+
+        <section class="panel-card p-3 no-print">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold text-primary mb-0">
+              <i class="bi bi-clock-history me-1"></i> Detalle de Actualizaciones y Commits por Dirección
+            </h6>
+            <span class="badge bg-primary" id="obsDepContadorEventos">0 registros</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover tabla-indicadores align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Fecha / Hora</th>
+                  <th>Dirección / Dependencia</th>
+                  <th>Tipo</th>
+                  <th>Código / KPI</th>
+                  <th>Detalle / Valor o Acción</th>
+                  <th>Motivo / Observación</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="obsTablaTrazabilidadDependencias"></tbody>
+            </table>
+          </div>
+        </section>
+
       </div>
-      <div class="col-6 col-md-3">
-        <div class="kpi-mini border-start border-4 border-success">
-          <div class="text-muted small fw-semibold">Seleccionados para Análisis</div>
-          <div class="fs-3 fw-bold text-success" id="statSeleccionados">0</div>
-          <div class="small text-secondary">Marcados para gráfico e informe</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="kpi-mini border-start border-4 border-warning">
-          <div class="text-muted small fw-semibold">Cumplimiento Promedio</div>
-          <div class="fs-3 fw-bold text-warning" id="statPromedioCump">0%</div>
-          <div class="small text-secondary">Sobre selección / vista activa</div>
-        </div>
-      </div>
+
     </div>
-
-    <!-- FILTROS MÚLTIPLES -->
-    <section class="panel-card p-3 mb-4 no-print">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-funnel-fill me-1"></i> Filtros Múltiples de Exploración</h6>
-        <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" onclick="limpiarFiltros()">Limpiar filtros</button>
-      </div>
-
-      <div class="row g-3">
-        <div class="col-md-3">
-          <label for="filtroDireccion" class="form-label small fw-semibold">Dirección / Unidad Responsable</label>
-          <select id="filtroDireccion" class="form-select form-select-sm" onchange="aplicarFiltros()">
-            <option value="TODAS">Todas las Direcciones / Áreas</option>
-          </select>
-        </div>
-
-        <div class="col-md-3">
-          <label for="filtroFamilia" class="form-label small fw-semibold">Familia / Dimensión</label>
-          <select id="filtroFamilia" class="form-select form-select-sm" onchange="aplicarFiltros()">
-            <option value="TODAS">Todas las Familias (00 a 21)</option>
-          </select>
-        </div>
-
-        <div class="col-md-2">
-          <label for="filtroPeriodicidad" class="form-label small fw-semibold">Periodicidad</label>
-          <select id="filtroPeriodicidad" class="form-select form-select-sm" onchange="aplicarFiltros()">
-            <option value="TODAS">Todas</option>
-            <option value="Mensual">Mensual</option>
-            <option value="Trimestral">Trimestral</option>
-            <option value="Semestral">Semestral</option>
-            <option value="Anual">Anual</option>
-          </select>
-        </div>
-
-        <div class="col-md-2">
-          <label for="filtroEstado" class="form-label small fw-semibold">Estado Semáforo</label>
-          <select id="filtroEstado" class="form-select form-select-sm" onchange="aplicarFiltros()">
-            <option value="TODOS">Todos</option>
-            <option value="OPTIMO">Óptimo (≥ 90%)</option>
-            <option value="ALERTA">Seguimiento (75%–89%)</option>
-            <option value="CRITICO">Crítico (&lt; 75%)</option>
-          </select>
-        </div>
-
-        <div class="col-md-2">
-          <label for="filtroTexto" class="form-label small fw-semibold">Buscar Código / Nombre</label>
-          <input type="text" id="filtroTexto" class="form-control form-control-sm" placeholder="Ej. OPV-TRA o IVDP" oninput="aplicarFiltros()">
-        </div>
-      </div>
-    </section>
-
-    <!-- PANEL ANALÍTICO MULTI-INDICADOR -->
-    <section class="panel-card p-3 mb-4 no-print">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-          <h6 class="fw-bold text-primary mb-0">
-            <i class="bi bi-bar-chart-steps me-1"></i> Análisis Comparativo de Indicadores Seleccionados
-          </h6>
-          <div class="small text-muted">Marca uno o varios indicadores en la tabla inferior para compararlos o incluirlos en el informe Slides.</div>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-          <button type="button" class="btn btn-outline-primary btn-sm" onclick="seleccionarVisibles()">Seleccionar visibles</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="limpiarSeleccion()">Limpiar selección</button>
-          <select id="tipoGrafico" class="form-select form-select-sm" style="width: auto;" onchange="renderizarGraficoSeleccion()">
-            <option value="bar">Barras (% Cumplimiento)</option>
-            <option value="line">Línea de Tendencia</option>
-            <option value="radar">Radar Multivariable</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row g-3 align-items-center">
-        <div class="col-lg-8">
-          <div style="height: 290px;">
-            <canvas id="graficoComparativo"></canvas>
-          </div>
-        </div>
-        <div class="col-lg-4">
-          <div class="border rounded-3 p-3 bg-light" style="max-height: 290px; overflow-y: auto;">
-            <div class="small fw-bold text-uppercase text-muted mb-2">Indicadores Activos en Análisis</div>
-            <div id="listaChipsSeleccion" class="d-flex flex-column gap-2"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TABLA DE CATÁLOGO Y SEGUIMIENTO -->
-    <section class="panel-card p-3 no-print">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-table me-1"></i> Matriz Detallada de Indicadores</h6>
-        <span class="small text-muted" id="infoPaginacion">Mostrando registros</span>
-      </div>
-
-      <div class="table-responsive">
-        <table class="table table-hover tabla-indicadores align-middle mb-0">
-          <thead>
-            <tr>
-              <th style="width: 40px;" class="text-center">
-                <input type="checkbox" id="checkTodos" class="form-check-input" onchange="toggleTodosVisibles(this.checked)">
-              </th>
-              <th>Código</th>
-              <th>Indicador</th>
-              <th>Familia</th>
-              <th>Dirección Responsable</th>
-              <th>Periodicidad</th>
-              <th>Unidad</th>
-              <th>Valor / Meta</th>
-              <th>Cumplimiento</th>
-              <th>Fórmula</th>
-            </tr>
-          </thead>
-          <tbody id="cuerpoTablaIndicadores"></tbody>
-        </table>
-      </div>
-    </section>
-
   </main>
 
-  <!-- MODAL INFORME EJECUTIVO TIPO SLIDES + ENVÍO POR CORREO -->
+  <!-- MODAL INFORME EJECUTIVO TIPO SLIDES + ENVÍO POR CORREO Y FRECUENCIA -->
   <div class="modal fade" id="modalInformeSlides" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content">
@@ -313,7 +462,7 @@
 
         <div class="modal-body bg-light">
           <!-- BARRA DE REMISIÓN POR CORREO Y ACCIONES -->
-          <div class="card border-0 shadow-sm mb-4 p-3">
+          <div class="card border-0 shadow-sm mb-3 p-3">
             <div class="row g-3 align-items-end">
               <div class="col-md-5">
                 <label for="correosDestino" class="form-label small fw-bold">Destinatarios (Correos separados por coma)</label>
@@ -334,6 +483,56 @@
             </div>
           </div>
 
+          <!-- PROGRAMACIÓN DE FRECUENCIA Y ALCANCE POR CORREO -->
+          <div class="card border-0 shadow-sm mb-4 p-3" id="panelProgramacionCorreoObs">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div class="fw-bold small text-primary">
+                <i class="bi bi-calendar2-check-fill me-1"></i> Programación de Remisión por Correo (Frecuencia y Alcance)
+              </div>
+              <span class="badge bg-secondary" id="obsEstadoProgramacionBadge">Sin programación activa</span>
+            </div>
+
+            <div class="row g-2 align-items-end">
+              <div class="col-md-3">
+                <label for="obsFrecuenciaCorreo" class="form-label small fw-semibold mb-1">Frecuencia</label>
+                <select id="obsFrecuenciaCorreo" class="form-select form-select-sm">
+                  <option value="INMEDIATO">Envío inmediato (bajo demanda)</option>
+                  <option value="DIARIA">Diaria</option>
+                  <option value="SEMANAL">Semanal</option>
+                  <option value="MENSUAL">Mensual</option>
+                  <option value="TRIMESTRAL">Trimestral</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label for="obsAlcanceCorreo" class="form-label small fw-semibold mb-1">Contenido del Reporte</label>
+                <select id="obsAlcanceCorreo" class="form-select form-select-sm">
+                  <option value="INDICADORES">Indicadores seleccionados / filtrados</option>
+                  <option value="DEPENDENCIAS_COMMITS">Dependencias, indicadores y commits</option>
+                  <option value="COMPLETO">Consolidado (Indicadores + Dependencias/Commits)</option>
+                </select>
+              </div>
+
+              <div class="col-md-2">
+                <label for="obsHoraCorreo" class="form-label small fw-semibold mb-1">Hora sugerida</label>
+                <input type="time" id="obsHoraCorreo" class="form-control form-control-sm" value="08:30">
+              </div>
+
+              <div class="col-md-2">
+                <div class="form-check mb-1">
+                  <input type="checkbox" class="form-check-input" id="obsProgramacionActiva" checked>
+                  <label class="form-check-label small fw-semibold" for="obsProgramacionActiva">Activa</label>
+                </div>
+              </div>
+
+              <div class="col-md-2">
+                <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="guardarProgramacionCorreoObs()">
+                  <i class="bi bi-floppy me-1"></i> Guardar regla
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- CONTENEDOR DE DIAPOSITIVAS -->
           <div id="contenedorSlides"></div>
         </div>
@@ -344,6 +543,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
+    const OBS_PROG_CORREO_KEY = "ipostel_obs_programacion_correo_v1";
 
     function cerrarSesion() {
       sessionStorage.clear();
@@ -401,6 +601,13 @@
       if (pct >= 90) return { clave: "OPTIMO", texto: "Óptimo", badge: "success", color: "#16a34a" };
       if (pct >= 75) return { clave: "ALERTA", texto: "Seguimiento", badge: "warning", color: "#d97706" };
       return { clave: "CRITICO", texto: "Crítico", badge: "danger", color: "#dc2626" };
+    }
+
+    function mapearEstadoClave(estadoRaw) {
+      const s = (estadoRaw || "").toString().toLowerCase();
+      if (s === "optimo" || s === "óptimo" || s === "verde" || s === "al día") return "OPTIMO";
+      if (s === "critico" || s === "crítico" || s === "rojo") return "CRITICO";
+      return "ALERTA";
     }
 
     function aplicarFiltros() {
@@ -578,6 +785,279 @@
       });
     }
 
+    function recolectarDatosDependenciasObservatorio() {
+      const mapaCatalogo = {};
+      registrosEnriquecidos.forEach(item => {
+        mapaCatalogo[item.codigo] = item;
+      });
+
+      const dependenciasMap = {};
+      const eventos = [];
+
+      registrosEnriquecidos.forEach(item => {
+        const dir = (item.direccionBase || "Sin Dirección Asignada").trim();
+        if (!dependenciasMap[dir]) {
+          dependenciasMap[dir] = {
+            nombre: dir,
+            codigos: new Set(),
+            commits: 0,
+            actualizaciones: 0,
+            ultimoEstado: obtenerEstadoCumplimiento(item.cumplimiento).clave
+          };
+        }
+        if (item.codigo) {
+          dependenciasMap[dir].codigos.add(item.codigo);
+        }
+      });
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || !key.startsWith("ipostel_dir_")) continue;
+
+        let data = null;
+        try { data = JSON.parse(localStorage.getItem(key)); } catch (_) { continue; }
+        if (!data) continue;
+
+        const dirNombre = (data.commits && data.commits[0]?.autor) || key;
+        if (!dependenciasMap[dirNombre]) {
+          dependenciasMap[dirNombre] = {
+            nombre: dirNombre,
+            codigos: new Set(),
+            commits: 0,
+            actualizaciones: 0,
+            ultimoEstado: "ALERTA"
+          };
+        }
+
+        (data.asumidos || []).forEach(cod => dependenciasMap[dirNombre].codigos.add(cod));
+
+        (data.commits || []).forEach(cm => {
+          dependenciasMap[dirNombre].commits++;
+          const infoKpi = mapaCatalogo[cm.codigo] || {};
+          const estClave = mapearEstadoClave(data.estados?.[cm.codigo]?.semaforo);
+          eventos.push({
+            fecha: cm.fecha || "—",
+            direccion: dirNombre,
+            tipo: "COMMIT",
+            codigo: cm.codigo || "—",
+            nombreKpi: infoKpi.nombre || cm.codigo || "Indicador",
+            detalle: `${cm.accion || "CAMBIO"} · Autor: ${cm.autor || dirNombre}`,
+            motivo: cm.motivo || "Sin motivo registrado",
+            estadoClave: estClave
+          });
+        });
+
+        Object.entries(data.estados || {}).forEach(([cod, est]) => {
+          if (est.fechaActualizacion) {
+            dependenciasMap[dirNombre].actualizaciones++;
+            const infoKpi = mapaCatalogo[cod] || {};
+            const pctNum = est.meta ? +((Number(est.ultimoValor || 0) / Number(est.meta)) * 100).toFixed(1) : null;
+            const pctTxt = pctNum !== null ? `${pctNum}%` : "—";
+            const estClave = pctNum !== null
+              ? obtenerEstadoCumplimiento(pctNum).clave
+              : mapearEstadoClave(est.semaforo);
+            dependenciasMap[dirNombre].ultimoEstado = estClave;
+
+            eventos.push({
+              fecha: est.fechaActualizacion,
+              direccion: dirNombre,
+              tipo: "ACTUALIZACION",
+              codigo: cod,
+              nombreKpi: infoKpi.nombre || cod,
+              detalle: `Valor: ${est.ultimoValor ?? "—"} / Meta: ${est.meta ?? "—"} (${pctTxt}) · ${est.periodoDato || ""}`,
+              motivo: est.observaciones || est.fuente || "Carga de seguimiento",
+              estadoClave: estClave
+            });
+          }
+        });
+      }
+
+      return { dependenciasMap, eventos, mapaCatalogo };
+    }
+
+    function poblarFiltroDependenciasObs(dependenciasMap) {
+      const sel = document.getElementById("obsFiltroDependencia");
+      if (!sel) return;
+      const actual = sel.value || "TODAS";
+      const nombres = Object.keys(dependenciasMap).sort();
+      sel.innerHTML = `<option value="TODAS">Todas las Direcciones / Áreas</option>` +
+        nombres.map(n => `<option value="${n}">${n}</option>`).join("");
+      sel.value = nombres.includes(actual) ? actual : "TODAS";
+    }
+
+    function limpiarFiltrosDependenciasObs() {
+      document.getElementById("obsFiltroDependencia").value = "TODAS";
+      document.getElementById("obsFiltroTipoEvento").value = "TODOS";
+      document.getElementById("obsFiltroEstadoDep").value = "TODOS";
+      document.getElementById("obsFiltroTextoDep").value = "";
+      renderizarDependenciasObservatorio();
+    }
+
+    function renderizarDependenciasObservatorio() {
+      const { dependenciasMap, eventos, mapaCatalogo } = recolectarDatosDependenciasObservatorio();
+      poblarFiltroDependenciasObs(dependenciasMap);
+
+      const fDir = document.getElementById("obsFiltroDependencia")?.value || "TODAS";
+      const fTipo = document.getElementById("obsFiltroTipoEvento")?.value || "TODOS";
+      const fEst = document.getElementById("obsFiltroEstadoDep")?.value || "TODOS";
+      const fTxt = (document.getElementById("obsFiltroTextoDep")?.value || "").toLowerCase().trim();
+
+      const depsFiltradas = Object.values(dependenciasMap).filter(d => {
+        if (fDir !== "TODAS" && d.nombre !== fDir) return false;
+        if (fEst !== "TODOS" && d.ultimoEstado !== fEst) return false;
+        if (fTxt) {
+          const matchDir = d.nombre.toLowerCase().includes(fTxt);
+          const matchCod = [...d.codigos].some(c =>
+            c.toLowerCase().includes(fTxt) || (mapaCatalogo[c]?.nombre || "").toLowerCase().includes(fTxt)
+          );
+          if (!matchDir && !matchCod) return false;
+        }
+        return true;
+      });
+
+      const eventosFiltrados = eventos.filter(ev => {
+        const matchDir = fDir === "TODAS" || ev.direccion === fDir;
+        const matchTipo = fTipo === "TODOS" || ev.tipo === fTipo;
+        const matchEst = fEst === "TODOS" || ev.estadoClave === fEst;
+        const matchTxt = !fTxt ||
+          (ev.codigo || "").toLowerCase().includes(fTxt) ||
+          (ev.nombreKpi || "").toLowerCase().includes(fTxt) ||
+          (ev.motivo || "").toLowerCase().includes(fTxt) ||
+          (ev.direccion || "").toLowerCase().includes(fTxt);
+        return matchDir && matchTipo && matchEst && matchTxt;
+      });
+
+      const totalRelaciones = depsFiltradas.reduce((acc, d) => acc + d.codigos.size, 0);
+      const totalCommits = eventosFiltrados.filter(e => e.tipo === "COMMIT").length;
+      const totalAct = eventosFiltrados.filter(e => e.tipo === "ACTUALIZACION").length;
+
+      document.getElementById("obsDepTotalDirecciones").innerText = depsFiltradas.length;
+      document.getElementById("obsDepTotalRelaciones").innerText = totalRelaciones;
+      document.getElementById("obsDepTotalCommits").innerText = totalCommits;
+      document.getElementById("obsDepTotalActualizaciones").innerText = totalAct;
+      document.getElementById("obsDepContadorDirecciones").innerText = `${depsFiltradas.length} direcciones`;
+      document.getElementById("obsDepContadorEventos").innerText = `${eventosFiltrados.length} registros`;
+
+      const contDeps = document.getElementById("obsContenedorTarjetasDependencias");
+      contDeps.innerHTML = depsFiltradas.length === 0
+        ? `<div class="col-12 text-muted small text-center py-3">No hay dependencias que coincidan con los filtros.</div>`
+        : depsFiltradas.map(d => {
+            const listaCod = [...d.codigos];
+            const badges = listaCod.length === 0
+              ? `<span class="text-muted small">Sin indicadores relacionados</span>`
+              : listaCod.map(c => `<span class="codigo-pill me-1 mb-1" title="${mapaCatalogo[c]?.nombre || c}">${c}</span>`).join("");
+            return `
+              <div class="col-md-6 col-lg-4">
+                <div class="border rounded-3 p-3 h-100 bg-white">
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div class="fw-bold small" style="color: var(--ipostel-azul);">${d.nombre}</div>
+                    <span class="badge bg-primary">${listaCod.length} KPI</span>
+                  </div>
+                  <div class="mb-2">${badges}</div>
+                  <div class="small text-muted border-top pt-2 d-flex justify-content-between">
+                    <span>Commits: <strong>${d.commits}</strong></span>
+                    <span>Actualizaciones: <strong>${d.actualizaciones}</strong></span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+      const tbody = document.getElementById("obsTablaTrazabilidadDependencias");
+      tbody.innerHTML = eventosFiltrados.length === 0
+        ? `<tr><td colspan="7" class="text-center text-muted py-4">No hay actualizaciones ni commits registrados con los filtros actuales.</td></tr>`
+        : eventosFiltrados.map(ev => {
+            const tipoBadge = ev.tipo === "COMMIT"
+              ? '<span class="badge bg-info text-dark">COMMIT</span>'
+              : '<span class="badge bg-primary">ACTUALIZACIÓN</span>';
+            const estInfo = ev.estadoClave === "OPTIMO"
+              ? { badge: "success", texto: "Óptimo / Al día" }
+              : (ev.estadoClave === "CRITICO"
+                  ? { badge: "danger", texto: "Crítico" }
+                  : { badge: "warning text-dark", texto: "Seguimiento" });
+            return `
+              <tr>
+                <td class="small text-nowrap">${ev.fecha}</td>
+                <td class="small fw-semibold">${ev.direccion}</td>
+                <td>${tipoBadge}</td>
+                <td>
+                  <span class="codigo-pill">${ev.codigo}</span>
+                  <div class="small text-muted">${ev.nombreKpi}</div>
+                </td>
+                <td class="small">${ev.detalle}</td>
+                <td class="small">${ev.motivo}</td>
+                <td><span class="badge bg-${estInfo.badge}">${estInfo.texto}</span></td>
+              </tr>
+            `;
+          }).join("");
+    }
+
+    function actualizarBadgeProgramacionObs(cfg) {
+      const badge = document.getElementById("obsEstadoProgramacionBadge");
+      if (!badge) return;
+      if (!cfg || !cfg.activa) {
+        badge.className = "badge bg-secondary";
+        badge.textContent = "Programación inactiva";
+        return;
+      }
+      badge.className = "badge bg-success";
+      badge.textContent = `${cfg.frecuencia} · ${cfg.hora || "08:30"} · ${cfg.alcance}`;
+    }
+
+    function cargarProgramacionCorreoObs() {
+      let cfg = null;
+      try { cfg = JSON.parse(localStorage.getItem(OBS_PROG_CORREO_KEY) || "null"); } catch (_) {}
+      if (!cfg) {
+        actualizarBadgeProgramacionObs(null);
+        return;
+      }
+      if (cfg.correos) document.getElementById("correosDestino").value = cfg.correos;
+      if (cfg.asunto) document.getElementById("asuntoInforme").value = cfg.asunto;
+      if (cfg.frecuencia) document.getElementById("obsFrecuenciaCorreo").value = cfg.frecuencia;
+      if (cfg.alcance) document.getElementById("obsAlcanceCorreo").value = cfg.alcance;
+      if (cfg.hora) document.getElementById("obsHoraCorreo").value = cfg.hora;
+      document.getElementById("obsProgramacionActiva").checked = Boolean(cfg.activa);
+      actualizarBadgeProgramacionObs(cfg);
+    }
+
+    function guardarProgramacionCorreoObs() {
+      const correos = document.getElementById("correosDestino").value.trim();
+      const asunto = document.getElementById("asuntoInforme").value.trim();
+      const frecuencia = document.getElementById("obsFrecuenciaCorreo").value;
+      const alcance = document.getElementById("obsAlcanceCorreo").value;
+      const hora = document.getElementById("obsHoraCorreo").value;
+      const activa = document.getElementById("obsProgramacionActiva").checked;
+
+      if (!correos) {
+        Swal.fire("Atención", "Indica al menos un correo destinatario antes de guardar la regla.", "warning");
+        return;
+      }
+
+      const cfg = {
+        correos,
+        asunto,
+        frecuencia,
+        alcance,
+        hora,
+        activa,
+        actualizadoEn: new Date().toISOString()
+      };
+
+      localStorage.setItem(OBS_PROG_CORREO_KEY, JSON.stringify(cfg));
+      actualizarBadgeProgramacionObs(cfg);
+
+      fetch(URL_APPS_SCRIPT, {
+        method: "POST",
+        body: JSON.stringify({
+          accion: "guardarProgramacionInforme",
+          programacion: cfg
+        }),
+        headers: { "Content-Type": "text/plain;charset=utf-8" }
+      }).catch(() => {});
+
+      Swal.fire("Regla guardada", `Frecuencia: ${frecuencia} (${alcance}) para ${correos}.`, "success");
+    }
+
     function construirInformeSlides() {
       const items = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
       const lista = items.length > 0 ? items : filtradosActuales.slice(0, 6);
@@ -678,19 +1158,38 @@
     function enviarInformeCorreo() {
       const correos = document.getElementById("correosDestino").value.trim();
       const asunto = document.getElementById("asuntoInforme").value.trim();
-      const items = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
-      const lista = items.length > 0 ? items : filtradosActuales.slice(0, 6);
+      const frecuencia = document.getElementById("obsFrecuenciaCorreo")?.value || "INMEDIATO";
+      const alcance = document.getElementById("obsAlcanceCorreo")?.value || "INDICADORES";
 
       if (!correos) {
         Swal.fire("Atención", "Ingresa al menos un correo electrónico destinatario.", "warning");
         return;
       }
 
-      const resumenTexto = lista
-        .map(x => `- ${x.codigo} (${x.nombre}): ${x.valor} / ${x.meta} [${x.cumplimiento}%]`)
-        .join("\n");
+      const items = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
+      const lista = items.length > 0 ? items : filtradosActuales.slice(0, 6);
+      const { dependenciasMap, eventos } = recolectarDatosDependenciasObservatorio();
 
-      const cuerpo = `Estimados,\n\nSe remite el informe ejecutivo generado desde el Observatorio Estadístico — Control de Indicadores Postales (IPOSTEL):\n\n${resumenTexto}\n\nAtentamente,\nObservatorio Estadístico IPOSTEL`;
+      const secciones = [];
+
+      if (alcance === "INDICADORES" || alcance === "COMPLETO") {
+        const txtInd = lista
+          .map(x => `- ${x.codigo} (${x.nombre}): ${x.valor} / ${x.meta} [${x.cumplimiento}%]`)
+          .join("\n");
+        secciones.push(`INDICADORES:\n${txtInd || "Sin indicadores en vista."}`);
+      }
+
+      if (alcance === "DEPENDENCIAS_COMMITS" || alcance === "COMPLETO") {
+        const txtDeps = Object.values(dependenciasMap)
+          .map(d => `- ${d.nombre}: ${d.codigos.size} KPI | Commits: ${d.commits} | Actualizaciones: ${d.actualizaciones}`)
+          .join("\n");
+        const txtEv = eventos.slice(0, 20)
+          .map(e => `- [${e.fecha}] ${e.direccion} | ${e.tipo} | ${e.codigo}: ${e.detalle} | Motivo: ${e.motivo}`)
+          .join("\n");
+        secciones.push(`DEPENDENCIAS:\n${txtDeps || "Sin dependencias."}\n\nTRAZABILIDAD (COMMITS Y ACTUALIZACIONES):\n${txtEv || "Sin eventos."}`);
+      }
+
+      const cuerpo = `Estimados,\n\nSe remite el informe (${frecuencia} · Alcance: ${alcance}) generado desde el Observatorio Estadístico — Control de Indicadores Postales (IPOSTEL):\n\n${secciones.join("\n\n")}\n\nAtentamente,\nObservatorio Estadístico IPOSTEL`;
 
       fetch(URL_APPS_SCRIPT, {
         method: "POST",
@@ -698,6 +1197,8 @@
           accion: "enviarInformeSlides",
           destinatarios: correos,
           asunto,
+          frecuencia,
+          alcance,
           cuerpo
         }),
         headers: { "Content-Type": "text/plain;charset=utf-8" }
@@ -742,6 +1243,8 @@
     document.addEventListener("DOMContentLoaded", () => {
       inicializarFiltros();
       aplicarFiltros();
+      renderizarDependenciasObservatorio();
+      cargarProgramacionCorreoObs();
     });
   </script>
 </body>
