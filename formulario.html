@@ -1447,8 +1447,7 @@ function renderizarRendimientoOperativo() {
     persistirEstado();
     renderizarTodo();
   };
-
-  fetch(URL_APPS_SCRIPT, {
+fetch(URL_APPS_SCRIPT, {
     method: 'POST',
     redirect: 'follow',
     body: JSON.stringify(payload),
