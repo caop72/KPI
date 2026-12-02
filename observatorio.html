@@ -204,7 +204,7 @@
             <div class="kpi-mini border-start border-4 border-success">
               <div class="text-muted small fw-semibold">Seleccionados para Análisis</div>
               <div class="fs-3 fw-bold text-success" id="statSeleccionados">0</div>
-              <div class="small text-secondary">Marcados para gráfico e informe</div>
+              <div class="small text-secondary">Marcados dentro de vista activa</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
@@ -271,9 +271,11 @@
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
               <h6 class="fw-bold text-primary mb-0">
-                <i class="bi bi-bar-chart-steps me-1"></i> Análisis Comparativo de Indicadores Seleccionados
+                <i class="bi bi-bar-chart-steps me-1"></i> Análisis Comparativo de Indicadores
               </h6>
-              <div class="small text-muted">Marca uno o varios indicadores en la tabla inferior para compararlos o incluirlos en el informe Slides.</div>
+              <div class="small text-muted" id="subtituloAnalisisGrafico">
+                Refleja los indicadores filtrados o los marcados dentro de la vista activa.
+              </div>
             </div>
             <div class="d-flex flex-wrap gap-2">
               <button type="button" class="btn btn-outline-primary btn-sm" onclick="seleccionarVisibles()">Seleccionar visibles</button>
@@ -461,7 +463,6 @@
         </div>
 
         <div class="modal-body bg-light">
-          <!-- BARRA DE REMISIÓN POR CORREO Y ACCIONES -->
           <div class="card border-0 shadow-sm mb-3 p-3">
             <div class="row g-3 align-items-end">
               <div class="col-md-5">
@@ -483,7 +484,6 @@
             </div>
           </div>
 
-          <!-- PROGRAMACIÓN DE FRECUENCIA Y ALCANCE POR CORREO -->
           <div class="card border-0 shadow-sm mb-4 p-3" id="panelProgramacionCorreoObs">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
               <div class="fw-bold small text-primary">
@@ -533,7 +533,6 @@
             </div>
           </div>
 
-          <!-- CONTENEDOR DE DIAPOSITIVAS -->
           <div id="contenedorSlides"></div>
         </div>
       </div>
@@ -548,6 +547,10 @@
     function cerrarSesion() {
       sessionStorage.clear();
       window.location.href = "index.html";
+    }
+
+    function norm(v) {
+      return (v || "").toString().trim().toLowerCase();
     }
 
     const baseCatalogo = (typeof CATALOGO_INDICADORES !== "undefined" && Array.isArray(CATALOGO_INDICADORES))
@@ -578,7 +581,7 @@
       const selDir = document.getElementById("filtroDireccion");
       const selFam = document.getElementById("filtroFamilia");
 
-      const direcciones = [...new Set(registrosEnriquecidos.map(x => x.direccionBase).filter(Boolean))].sort();
+      const direcciones = [...new Set(registrosEnriquecidos.map(x => (x.direccionBase || "").trim()).filter(Boolean))].sort();
       direcciones.forEach(d => {
         const opt = document.createElement("option");
         opt.value = d;
@@ -586,7 +589,7 @@
         selDir.appendChild(opt);
       });
 
-      const familias = [...new Set(registrosEnriquecidos.map(x => x.familia).filter(Boolean))];
+      const familias = [...new Set(registrosEnriquecidos.map(x => (x.familia || "").trim()).filter(Boolean))];
       familias.forEach(f => {
         const opt = document.createElement("option");
         opt.value = f;
@@ -604,10 +607,17 @@
     }
 
     function mapearEstadoClave(estadoRaw) {
-      const s = (estadoRaw || "").toString().toLowerCase();
+      const s = norm(estadoRaw);
       if (s === "optimo" || s === "óptimo" || s === "verde" || s === "al día") return "OPTIMO";
       if (s === "critico" || s === "crítico" || s === "rojo") return "CRITICO";
       return "ALERTA";
+    }
+
+    function getIndicadoresActivosParaAnalisis() {
+      const codigosFiltrados = new Set(filtradosActuales.map(x => x.codigo));
+      const seleccionadosEnFiltro = filtradosActuales.filter(x => codigosSeleccionados.has(x.codigo));
+      if (seleccionadosEnFiltro.length > 0) return seleccionadosEnFiltro;
+      return filtradosActuales.slice(0, 12);
     }
 
     function aplicarFiltros() {
@@ -615,20 +625,26 @@
       const fam = document.getElementById("filtroFamilia").value;
       const per = document.getElementById("filtroPeriodicidad").value;
       const est = document.getElementById("filtroEstado").value;
-      const txt = document.getElementById("filtroTexto").value.trim().toLowerCase();
+      const txt = norm(document.getElementById("filtroTexto").value);
 
       filtradosActuales = registrosEnriquecidos.filter(item => {
-        if (dir !== "TODAS" && item.direccionBase !== dir) return false;
-        if (fam !== "TODAS" && item.familia !== fam) return false;
-        if (per !== "TODAS" && item.perBase !== per) return false;
+        if (dir !== "TODAS" && norm(item.direccionBase) !== norm(dir)) return false;
+        if (fam !== "TODAS" && norm(item.familia) !== norm(fam)) return false;
+        if (per !== "TODAS" && norm(item.perBase || item.periodicidadTexto) !== norm(per)) return false;
         if (est !== "TODOS" && obtenerEstadoCumplimiento(item.cumplimiento).clave !== est) return false;
         if (txt) {
-          const matchCod = (item.codigo || "").toLowerCase().includes(txt);
-          const matchNom = (item.nombre || "").toLowerCase().includes(txt);
-          if (!matchCod && !matchNom) return false;
+          const matchCod = norm(item.codigo).includes(txt);
+          const matchNom = norm(item.nombre).includes(txt);
+          const matchFam = norm(item.familia).includes(txt);
+          const matchDir = norm(item.direccionBase).includes(txt);
+          if (!matchCod && !matchNom && !matchFam && !matchDir) return false;
         }
         return true;
       });
+
+      // Mantener solo selecciones que pertenezcan al conjunto filtrado actual
+      const codigosVigentes = new Set(filtradosActuales.map(x => x.codigo));
+      codigosSeleccionados = new Set([...codigosSeleccionados].filter(c => codigosVigentes.has(c)));
 
       renderizarTabla();
       actualizarEstadisticas();
@@ -650,6 +666,21 @@
       document.getElementById("infoPaginacion").innerText = `${filtradosActuales.length} indicadores en vista`;
 
       const visiblesParaTabla = filtradosActuales.slice(0, 80);
+      const checkTodos = document.getElementById("checkTodos");
+      if (checkTodos) {
+        checkTodos.checked = visiblesParaTabla.length > 0 && visiblesParaTabla.every(x => codigosSeleccionados.has(x.codigo));
+      }
+
+      if (visiblesParaTabla.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="text-center text-muted py-4">
+              No se encontraron indicadores para la combinación de filtros seleccionada.
+            </td>
+          </tr>
+        `;
+        return;
+      }
 
       tbody.innerHTML = visiblesParaTabla.map(item => {
         const est = obtenerEstadoCumplimiento(item.cumplimiento);
@@ -713,13 +744,13 @@
     }
 
     function actualizarEstadisticas() {
-      document.getElementById("statSeleccionados").innerText = codigosSeleccionados.size;
-      const baseCalculo = codigosSeleccionados.size > 0
-        ? registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo))
-        : filtradosActuales;
+      const seleccionadosEnVista = filtradosActuales.filter(x => codigosSeleccionados.has(x.codigo));
+      document.getElementById("statSeleccionados").innerText = seleccionadosEnVista.length;
+
+      const baseCalculo = seleccionadosEnVista.length > 0 ? seleccionadosEnVista : filtradosActuales;
 
       if (baseCalculo.length === 0) {
-        document.getElementById("statPromedioCump").innerText = "0%";
+        document.getElementById("statPromedioCump").innerText = "0.0%";
         return;
       }
       const prom = baseCalculo.reduce((acc, x) => acc + x.cumplimiento, 0) / baseCalculo.length;
@@ -727,13 +758,31 @@
     }
 
     function renderizarGraficoSeleccion() {
-      const seleccionados = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
+      const seleccionadosEnVista = filtradosActuales.filter(x => codigosSeleccionados.has(x.codigo));
+      const activos = seleccionadosEnVista.length > 0 ? seleccionadosEnVista : filtradosActuales.slice(0, 12);
       const chipsDiv = document.getElementById("listaChipsSeleccion");
+      const subtitulo = document.getElementById("subtituloAnalisisGrafico");
 
-      if (seleccionados.length === 0) {
-        chipsDiv.innerHTML = `<div class="text-muted small">No hay indicadores marcados. Selecciona uno o más en la tabla.</div>`;
+      if (filtradosActuales.length === 0) {
+        subtitulo.textContent = "Sin indicadores en la vista actual para los filtros seleccionados.";
+        chipsDiv.innerHTML = `<div class="text-muted small">No hay indicadores que coincidan con el filtro activo.</div>`;
+      } else if (seleccionadosEnVista.length > 0) {
+        subtitulo.textContent = `Mostrando ${activos.length} indicador(es) marcado(s) dentro de los ${filtradosActuales.length} filtrados.`;
+        chipsDiv.innerHTML = activos.map(s => {
+          const est = obtenerEstadoCumplimiento(s.cumplimiento);
+          return `
+            <div class="d-flex justify-content-between align-items-center bg-white border rounded-2 p-2 small">
+              <div class="me-2">
+                <div class="fw-bold text-primary">${s.codigo}</div>
+                <div class="text-truncate" style="max-width: 190px;" title="${s.nombre}">${s.nombre}</div>
+              </div>
+              <span class="badge bg-${est.badge}">${s.cumplimiento}%</span>
+            </div>
+          `;
+        }).join("");
       } else {
-        chipsDiv.innerHTML = seleccionados.map(s => {
+        subtitulo.textContent = `Mostrando los primeros ${activos.length} de ${filtradosActuales.length} indicadores filtrados (marca filas para acotar).`;
+        chipsDiv.innerHTML = activos.map(s => {
           const est = obtenerEstadoCumplimiento(s.cumplimiento);
           return `
             <div class="d-flex justify-content-between align-items-center bg-white border rounded-2 p-2 small">
@@ -751,9 +800,9 @@
       if (graficoComp) graficoComp.destroy();
 
       const tipo = document.getElementById("tipoGrafico").value;
-      const labels = seleccionados.map(x => x.codigo);
-      const dataCumpl = seleccionados.map(x => x.cumplimiento);
-      const colores = seleccionados.map(x => obtenerEstadoCumplimiento(x.cumplimiento).color);
+      const labels = activos.map(x => x.codigo);
+      const dataCumpl = activos.map(x => x.cumplimiento);
+      const colores = activos.map(x => obtenerEstadoCumplimiento(x.cumplimiento).color);
 
       graficoComp = new Chart(ctx, {
         type: tipo,
@@ -900,15 +949,15 @@
       const fDir = document.getElementById("obsFiltroDependencia")?.value || "TODAS";
       const fTipo = document.getElementById("obsFiltroTipoEvento")?.value || "TODOS";
       const fEst = document.getElementById("obsFiltroEstadoDep")?.value || "TODOS";
-      const fTxt = (document.getElementById("obsFiltroTextoDep")?.value || "").toLowerCase().trim();
+      const fTxt = norm(document.getElementById("obsFiltroTextoDep")?.value);
 
       const depsFiltradas = Object.values(dependenciasMap).filter(d => {
-        if (fDir !== "TODAS" && d.nombre !== fDir) return false;
+        if (fDir !== "TODAS" && norm(d.nombre) !== norm(fDir)) return false;
         if (fEst !== "TODOS" && d.ultimoEstado !== fEst) return false;
         if (fTxt) {
-          const matchDir = d.nombre.toLowerCase().includes(fTxt);
+          const matchDir = norm(d.nombre).includes(fTxt);
           const matchCod = [...d.codigos].some(c =>
-            c.toLowerCase().includes(fTxt) || (mapaCatalogo[c]?.nombre || "").toLowerCase().includes(fTxt)
+            norm(c).includes(fTxt) || norm(mapaCatalogo[c]?.nombre).includes(fTxt)
           );
           if (!matchDir && !matchCod) return false;
         }
@@ -916,14 +965,14 @@
       });
 
       const eventosFiltrados = eventos.filter(ev => {
-        const matchDir = fDir === "TODAS" || ev.direccion === fDir;
+        const matchDir = fDir === "TODAS" || norm(ev.direccion) === norm(fDir);
         const matchTipo = fTipo === "TODOS" || ev.tipo === fTipo;
         const matchEst = fEst === "TODOS" || ev.estadoClave === fEst;
         const matchTxt = !fTxt ||
-          (ev.codigo || "").toLowerCase().includes(fTxt) ||
-          (ev.nombreKpi || "").toLowerCase().includes(fTxt) ||
-          (ev.motivo || "").toLowerCase().includes(fTxt) ||
-          (ev.direccion || "").toLowerCase().includes(fTxt);
+          norm(ev.codigo).includes(fTxt) ||
+          norm(ev.nombreKpi).includes(fTxt) ||
+          norm(ev.motivo).includes(fTxt) ||
+          norm(ev.direccion).includes(fTxt);
         return matchDir && matchTipo && matchEst && matchTxt;
       });
 
@@ -1059,8 +1108,7 @@
     }
 
     function construirInformeSlides() {
-      const items = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
-      const lista = items.length > 0 ? items : filtradosActuales.slice(0, 6);
+      const lista = getIndicadoresActivosParaAnalisis();
       const fechaHoy = new Date().toLocaleDateString("es-VE", { year: "numeric", month: "long", day: "numeric" });
       const promedio = lista.length
         ? (lista.reduce((a, b) => a + b.cumplimiento, 0) / lista.length).toFixed(1)
@@ -1074,7 +1122,7 @@
           </div>
           <div class="text-uppercase small fw-bold text-primary mb-1">Observatorio Estadístico — IPOSTEL</div>
           <h3 class="fw-bold mb-2" style="color: #0d1b5e;">Control de Indicadores Postales</h3>
-          <p class="text-muted mb-4">Reporte analítico generado desde el Observatorio Estratégico sobre <strong>${lista.length}</strong> indicadores seleccionados, con un cumplimiento promedio consolidado de <strong>${promedio}%</strong>.</p>
+          <p class="text-muted mb-4">Reporte analítico generado desde el Observatorio Estratégico sobre <strong>${lista.length}</strong> indicadores de la vista actual, con un cumplimiento promedio consolidado de <strong>${promedio}%</strong>.</p>
           <div class="row g-3">
             <div class="col-md-4">
               <div class="p-3 rounded bg-light border">
@@ -1166,8 +1214,7 @@
         return;
       }
 
-      const items = registrosEnriquecidos.filter(x => codigosSeleccionados.has(x.codigo));
-      const lista = items.length > 0 ? items : filtradosActuales.slice(0, 6);
+      const lista = getIndicadoresActivosParaAnalisis();
       const { dependenciasMap, eventos } = recolectarDatosDependenciasObservatorio();
 
       const secciones = [];
