@@ -1097,8 +1097,8 @@
     }
 
     function obtenerCatalogoCombinado() {
-      const base = (typeof CATALOGO_INDICADORES !== "undefined" && Array.isArray(CATALOGO_INDICADORES))
-        ? CATALOGO_INDICADORES
+      const base = (typeof CATALOGO !== "undefined" && Array.isArray(CATALOGO))
+        ? CATALOGO
         : [];
       const customKpis = leerJsonStorage(OBS_CUSTOM_KPIS_KEY, []);
       return [...base, ...customKpis];
