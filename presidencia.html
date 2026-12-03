@@ -318,8 +318,8 @@
     }
 
     function cargarIndicadoresPresidenta() {
-      const base = (typeof CATALOGO_INDICADORES !== "undefined" && Array.isArray(CATALOGO_INDICADORES))
-        ? CATALOGO_INDICADORES
+      const base = (typeof CATALOGO !== "undefined" && Array.isArray(CATALOGO))
+        ? CATALOGO
         : [];
 
       let custom = [];
