@@ -211,7 +211,7 @@
 
       <div class="d-flex flex-wrap align-items-center gap-2">
         <span class="badge bg-info text-dark px-3 py-2 fw-semibold" id="badgeCorteActual">
-          <i class="bi bi-broadcast me-1"></i> Catálogo: <span id="badgeTotalCatalogo">226</span> KPIs · Ventana Verde: Días 1–5
+          <i class="bi bi-broadcast me-1"></i> Catálogo: <span id="badgeTotalCatalogo">225</span> KPIs · Ventana Verde: Días 1–5
         </span>
         <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalInformeSlides" onclick="prepararFormularioEmision()">
           <i class="bi bi-file-earmark-slides-fill me-1"></i> PDF, Slides y Envío Gmail
@@ -252,7 +252,7 @@
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="tab-pizarra-btn" data-bs-toggle="pill" data-bs-target="#pane-pizarra" type="button" role="tab" onclick="renderizarPizarraYTimelines()">
-          <i class="bi bi-airplane-engines-fill me-1"></i> 5. Pizarra Aeropuerto (226 KPIs) y Líneas de Tiempo
+          <i class="bi bi-airplane-engines-fill me-1"></i> 5. Pizarra Aeropuerto (225 KPIs) y Líneas de Tiempo
         </button>
       </li>
     </ul>
@@ -267,7 +267,7 @@
             <div class="kpi-mini border-start border-4 border-primary">
               <div class="text-muted small fw-semibold">KPIs Estratégicos en Plano</div>
               <div class="fs-3 fw-bold text-primary" id="statKpisEnPlano">15</div>
-              <div class="small text-secondary" id="subStatCatalogoTotal">Corte actual del catálogo (226 total)</div>
+              <div class="small text-secondary" id="subStatCatalogoTotal">Corte actual del catálogo (225 total)</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
@@ -418,7 +418,7 @@
           <div class="col-6 col-md-3">
             <div class="kpi-mini border-start border-4 border-success">
               <div class="text-muted small fw-semibold">KPIs Cubiertos en Catálogo</div>
-              <div class="fs-3 fw-bold text-success" id="diagKpisCubiertos">0 / 226</div>
+              <div class="fs-3 fw-bold text-success" id="diagKpisCubiertos">0 / 225</div>
               <div class="small text-secondary" id="diagPctCoberturaTotal">0% asignado a direcciones</div>
             </div>
           </div>
@@ -497,7 +497,7 @@
                 Cantidad de indicadores del catálogo asignados a cada dirección (incluye barra de KPIs sin asignar si existen).
               </div>
               <div style="height: 300px; position: relative;">
-                <canvas id="graficoAsignacion226"></canvas>
+                <canvas id="graficoAsignacion225"></canvas>
               </div>
             </div>
           </div>
@@ -863,7 +863,7 @@
 
       </div>
 
-      <!-- PESTAÑA 5: PIZARRA TIPO AEROPUERTO (226 KPIs) Y LÍNEAS DE TIEMPO -->
+      <!-- PESTAÑA 5: PIZARRA TIPO AEROPUERTO (225 KPIs) Y LÍNEAS DE TIEMPO -->
       <div class="tab-pane fade" id="pane-pizarra" role="tabpanel">
 
         <!-- COMPARATIVO HISTÓRICO: LÍNEA DE TIEMPO COLECTIVA E INDIVIDUAL -->
@@ -908,7 +908,7 @@
         <section class="panel-card p-3 mb-3 no-print">
           <div class="row g-2 align-items-end">
             <div class="col-md-4">
-              <label for="fPizarraTxt" class="form-label small fw-semibold mb-1">Buscar en los 226 Indicadores</label>
+              <label for="fPizarraTxt" class="form-label small fw-semibold mb-1">Buscar en los 225 Indicadores</label>
               <input type="text" id="fPizarraTxt" class="form-control form-control-sm" placeholder="Código, nombre, dirección o familia..." oninput="renderizarPizarraAeropuerto()">
             </div>
             <div class="col-md-3">
@@ -928,7 +928,7 @@
               </select>
             </div>
             <div class="col-md-2 text-end">
-              <span class="badge bg-dark px-3 py-2 w-100" id="badgePizarraConteo">0 / 226 KPIs</span>
+              <span class="badge bg-dark px-3 py-2 w-100" id="badgePizarraConteo">0 / 225 KPIs</span>
             </div>
           </div>
         </section>
@@ -1917,7 +1917,7 @@
       const dataAsig = [...filasDiag.map(r => r.totalAsignadosAll), ...(kpisSinAsignar.length > 0 ? [kpisSinAsignar.length] : [])];
       const coloresAsig = [...filasDiag.map(() => "#0d1b5e"), ...(kpisSinAsignar.length > 0 ? ["#dc2626"] : [])];
 
-      const ctxAsig = document.getElementById("graficoAsignacion226").getContext("2d");
+      const ctxAsig = document.getElementById("graficoAsignacion225").getContext("2d");
       if (graficoAsigObj) graficoAsigObj.destroy();
       graficoAsigObj = new Chart(ctxAsig, {
         type: "bar",
