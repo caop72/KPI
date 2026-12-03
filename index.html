@@ -379,8 +379,11 @@ function verificarPerfil() {
 
 function resolverDestinoPorUsuario(usuario) {
   const u = (usuario || '').trim();
-  if (u === 'Presidencia' || u === 'Despacho') {
-    return 'ejecutivo.html';
+  if (u === 'Presidencia') {
+    return 'presidencia.html';
+  }
+  if (u === 'Despacho') {
+    return 'despacho.html';
   }
   if (u === 'Observatorio') {
     return 'observatorio.html';
