@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Presidencia y Despacho — IPOSTEL</title>
+  <title>Presidencia — IPOSTEL</title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
@@ -143,9 +143,9 @@
     <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
       <div>
         <div class="text-uppercase small fw-semibold" style="color: var(--ipostel-cyan); letter-spacing: 2px;">
-          IPOSTEL · Alta Gerencia
+          IPOSTEL · Presidencia
         </div>
-        <h4 class="fw-bold mb-0" id="tituloPanelRol">Panel Ejecutivo de Presidencia y Despacho</h4>
+        <h4 class="fw-bold mb-0">Panel Ejecutivo de Presidencia</h4>
       </div>
 
       <div class="d-flex flex-wrap align-items-center gap-2">
@@ -161,72 +161,23 @@
 
   <main class="container-fluid px-4 pb-5" style="max-width: 1460px;">
 
-    <!-- PESTAÑAS DEL PANEL DE PRESIDENCIA / DESPACHO -->
     <ul class="nav nav-pills bg-white p-2 rounded-3 border mb-4 gap-2 flex-wrap" id="tabsPresidencia" role="tablist">
       <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="tab-pres-kpis-btn" data-bs-toggle="pill" data-bs-target="#pane-pres-kpis" type="button" role="tab" onclick="renderizarKpisPrincipalesRol()">
-          <i class="bi bi-speedometer2 me-1"></i> KPIs Principales
+        <button class="nav-link active" id="tab-pres-pizarra-btn" data-bs-toggle="pill" data-bs-target="#pane-pres-pizarra" type="button" role="tab" onclick="renderizarPizarraPresidenta()">
+          <i class="bi bi-airplane-engines-fill me-1"></i> Pizarra e Histórico de Indicadores
         </button>
       </li>
       <li class="nav-item" role="presentation">
-        <button class="nav-link" id="tab-pres-pizarra-btn" data-bs-toggle="pill" data-bs-target="#pane-pres-pizarra" type="button" role="tab" onclick="renderizarPizarraPresidenta()">
-          <i class="bi bi-airplane-engines-fill me-1"></i> Pizarra e Histórico de Indicadores
+        <button class="nav-link" id="tab-pres-kpis-btn" data-bs-toggle="pill" data-bs-target="#pane-pres-kpis" type="button" role="tab" onclick="renderizarKpisPrincipalesRol()">
+          <i class="bi bi-speedometer2 me-1"></i> KPIs Principales
         </button>
       </li>
     </ul>
 
     <div class="tab-content">
 
-      <!-- PESTAÑA 1: KPIs PRINCIPALES -->
-      <div class="tab-pane fade show active" id="pane-pres-kpis" role="tabpanel">
-        <div class="row g-3 mb-4">
-          <div class="col-6 col-md-3">
-            <div class="kpi-mini border-start border-4 border-primary">
-              <div class="text-muted small fw-semibold">Cumplimiento Promedio</div>
-              <div class="fs-3 fw-bold text-primary" id="presStatPromedio">0.0%</div>
-              <div class="small text-secondary">Corte vigente del catálogo</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="kpi-mini border-start border-4 border-success">
-              <div class="text-muted small fw-semibold">Meta Alcanzada (≥100%)</div>
-              <div class="fs-3 fw-bold text-success" id="presStatVerde">0</div>
-              <div class="small text-secondary">KPIs en semáforo verde</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="kpi-mini border-start border-4 border-warning">
-              <div class="text-muted small fw-semibold">Seguimiento (80–99%)</div>
-              <div class="fs-3 fw-bold text-warning" id="presStatAmarillo">0</div>
-              <div class="small text-secondary">KPIs en semáforo amarillo</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="kpi-mini border-start border-4 border-danger">
-              <div class="text-muted small fw-semibold">Brecha Crítica (&lt;80%)</div>
-              <div class="fs-3 fw-bold text-danger" id="presStatRojo">0</div>
-              <div class="small text-secondary">KPIs en semáforo rojo</div>
-            </div>
-          </div>
-        </div>
-
-        <section class="panel-card p-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-              <h5 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
-                Principales Indicadores de IPOSTEL
-              </h5>
-              <div class="small text-muted">Resumen de los indicadores estratégicos en primer plano.</div>
-            </div>
-            <span class="badge bg-primary" id="badgeTop15Rol">Top 15 KPIs</span>
-          </div>
-
-          <div class="row g-3" id="gridKpisPrincipalesRol"></div>
-        </section>
-      </div>
-
-      <!-- PESTAÑA 2: PIZARRA TIPO AEROPUERTO Y LÍNEAS DE TIEMPO -->
-      <div class="tab-pane fade" id="pane-pres-pizarra" role="tabpanel">
+      <!-- VISTA PRINCIPAL DE PRESIDENCIA -->
+      <div class="tab-pane fade show active" id="pane-pres-pizarra" role="tabpanel">
 
         <div class="row g-4 mb-4">
           <div class="col-lg-6">
@@ -302,6 +253,54 @@
           </div>
         </section>
 
+      </div>
+
+      <!-- PESTAÑA SECUNDARIA: KPIs PRINCIPALES -->
+      <div class="tab-pane fade" id="pane-pres-kpis" role="tabpanel">
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-primary">
+              <div class="text-muted small fw-semibold">Cumplimiento Promedio</div>
+              <div class="fs-3 fw-bold text-primary" id="presStatPromedio">0.0%</div>
+              <div class="small text-secondary">Corte vigente del catálogo</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-success">
+              <div class="text-muted small fw-semibold">Meta Alcanzada (≥100%)</div>
+              <div class="fs-3 fw-bold text-success" id="presStatVerde">0</div>
+              <div class="small text-secondary">KPIs en semáforo verde</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-warning">
+              <div class="text-muted small fw-semibold">Seguimiento (80–99%)</div>
+              <div class="fs-3 fw-bold text-warning" id="presStatAmarillo">0</div>
+              <div class="small text-secondary">KPIs en semáforo amarillo</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-mini border-start border-4 border-danger">
+              <div class="text-muted small fw-semibold">Brecha Crítica (&lt;80%)</div>
+              <div class="fs-3 fw-bold text-danger" id="presStatRojo">0</div>
+              <div class="small text-secondary">KPIs en semáforo rojo</div>
+            </div>
+          </div>
+        </div>
+
+        <section class="panel-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h5 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
+                Principales Indicadores de IPOSTEL
+              </h5>
+              <div class="small text-muted">Resumen de los indicadores estratégicos en primer plano.</div>
+            </div>
+            <span class="badge bg-primary">Top 15 KPIs</span>
+          </div>
+
+          <div class="row g-3" id="gridKpisPrincipalesRol"></div>
+        </section>
       </div>
 
     </div>
@@ -430,6 +429,9 @@
 
     function renderizarPizarraPresidenta() {
       presIndicadores = cargarIndicadoresPresidenta();
+      document.getElementById("badgeTotalKpisRol").innerHTML =
+        `<i class="bi bi-bar-chart-fill me-1"></i> ${presIndicadores.length} Indicadores`;
+
       const dirs = [...new Set(presIndicadores.map(x => x.direccion).filter(Boolean))].sort();
       const selDir = document.getElementById("fPresDireccion");
       if (selDir) {
@@ -560,6 +562,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      renderizarPizarraPresidenta();
       renderizarKpisPrincipalesRol();
     });
   </script>
