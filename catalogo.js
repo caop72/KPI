@@ -4399,6 +4399,28 @@ const CATALOGO = [
   {
     "paso": 21,
     "familia": "IVD — Desarrollo, innovación y prospectiva",
+    "codigo": "OPV-IVD-009",
+    "nombre": "Índice de preparación e-commerce",
+    "unidad": "Capacidad para atender comercio electrónico",
+    "direccionBase": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+    "perBase": "Anual",
+    "periodicidadTexto": "Anual",
+    "esMultidireccion": true,
+    "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+    "corresponsables": [
+      "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+    ],
+    "direccionesReportantes": [
+      "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+    ],
+    "reglaConsolidacion": "Capacidad comercial y tecnológica e-commerce"
+  },
+  {
+    "paso": 21,
+    "familia": "IVD — Desarrollo, innovación y prospectiva",
     "codigo": "OPV-IVD-010",
     "nombre": "Brecha de desarrollo postal territorial",
     "unidad": "Diferencia entre máximo y mínimo IVDP territorial",
