@@ -278,7 +278,7 @@ const CATALOGO = [
       "OFICINA DE ATENCIÓN AL CIUDADANO",
       "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
     ],
-    "reglaConsolidacion": "Cruce de reclamaciones/PQR auditadas frente al volumen total de envíos"
+    "reglaConsolidacion": "Tasa: Reclamos formales por cada 10.000 envíos admitidos"
   },
   {
     "paso": 0,
