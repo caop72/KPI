@@ -67,7 +67,7 @@
       background: #0b132b;
       color: #f8fafc;
       border-radius: 12px;
-      padding: 18px;
+      padding: 16px;
       border: 1px solid #1e293b;
     }
   </style>
@@ -101,13 +101,13 @@
 
   <main class="container-fluid px-4 pb-5" style="max-width: 1420px;">
 
-    <!-- MÓDULO INICIAL: VIDEO EXPLICATIVO E INDUCCIÓN -->
+    <!-- MÓDULO OPCIONAL: VIDEO EXPLICATIVO E INDUCCIÓN -->
     <section class="panel-card p-4 mb-4" id="moduloVideoInduccion">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-          <span class="badge bg-primary mb-1">Paso 1 · Inducción Inicial</span>
+          <span class="badge bg-secondary mb-1">Guía Opcional · Inducción</span>
           <h5 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
-            <i class="bi bi-play-circle-fill me-1"></i> Video Guía para Direcciones: KPI, Familias, Lapsos y Commits
+            <i class="bi bi-play-circle-fill me-1"></i> Cómo los Datos Reales Transforman IPOSTEL
           </h5>
         </div>
         <div class="d-flex gap-2">
@@ -115,42 +115,41 @@
             <i class="bi bi-eye-slash me-1"></i> Ocultar guía
           </button>
           <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="irABloquesFamilia()">
-            <i class="bi bi-arrow-down-circle me-1"></i> Ir a revisión familia por bloque
+            <i class="bi bi-arrow-down-circle me-1"></i> Ir directo a revisión por bloque
           </button>
         </div>
       </div>
 
       <div id="cuerpoVideoInduccion" class="row g-4 align-items-center">
-        <div class="col-lg-6">
-          <div class="video-box">
-            <!-- Reemplaza el src cuando el video esté listo (ej. videos/induccion_directores.mp4) -->
-            <video id="videoInduccionDirector" class="w-100 rounded-2" controls preload="metadata" style="max-height: 290px; background: #020617;" poster="">
-              <source src="" type="video/mp4">
+        <div class="col-lg-5">
+          <div class="video-box text-center">
+            <video id="videoInduccionDirector" class="w-100 rounded-2" controls preload="metadata" style="max-height: 360px; background: #020617;">
+              <source src="Cómo_los_datos_reales_transforman_IPOSTEL.mp4" type="video/mp4">
               Tu navegador no soporta la reproducción de video HTML5.
             </video>
             <div class="d-flex justify-content-between align-items-center mt-2 small text-info">
-              <span><i class="bi bi-film me-1"></i> Video en elaboración — espacio listo para vincular</span>
-              <span class="font-monospace">~3–4 min</span>
+              <span><i class="bi bi-film me-1"></i> Video introductorio (opcional)</span>
+              <span class="font-monospace">01:12</span>
             </div>
           </div>
         </div>
 
-        <div class="col-lg-6">
+        <div class="col-lg-7">
           <div class="small text-secondary mb-3">
-            Antes de revisar cada bloque de familia, ten presentes estos puntos clave:
+            Este recurso es opcional: puedes verlo al entrar o pasar directo a evaluar tus familias por bloque. Ten en cuenta:
           </div>
           <ul class="list-group list-group-flush small">
             <li class="list-group-item px-0">
-              <strong>15 KPI (Key Performance Indicators):</strong> Indicadores clave de mayor peso estratégico para la gestión institucional; junto a ellos conviven indicadores de seguimiento y operación diaria.
+              <strong>15 KPI (Key Performance Indicators):</strong> Indicadores clave de desempeño que muestran el pulso estratégico global de la red postal; junto a ellos conviven indicadores operativos de seguimiento.
             </li>
             <li class="list-group-item px-0">
-              <strong>Familias de indicadores:</strong> Agrupaciones temáticas (hasta 21 familias de 10 indicadores) para revisar la gestión de forma ordenada y no en una lista dispersa.
+              <strong>21 familias de 10 indicadores:</strong> Estructura organizada en bloques temáticos para evaluar y depurar indicadores con orden.
             </li>
             <li class="list-group-item px-0">
-              <strong>Alcance y commit de respaldo:</strong> Puedes incorporar o retirar indicadores de tu Dirección según criterio operativo, dejando un <strong>commit</strong> que justifique el cambio.
+              <strong>Alcance y commit de respaldo:</strong> Puedes incorporar o retirar indicadores de tu Dirección según criterio operativo, registrando un <strong>commit</strong> que respalde el ajuste.
             </li>
             <li class="list-group-item px-0">
-              <strong>Lapsos de entrega:</strong> El criterio inicial para reportes mensuales es dentro de los <strong>primeros 5 días de cada mes</strong>, ajustable a <em>Diaria, Semanal, Mensual, Trimestral, Semestral o Anual</em> con su respectivo commit.
+              <strong>Ventana de carga y lapsos de entrega:</strong> El criterio inicial para reportes mensuales es dentro de los <strong>primeros 5 días de cada mes</strong>, con posibilidad de ajustar cada indicador a frecuencia <em>Diaria, Semanal, Mensual, Trimestral, Semestral o Anual</em> mediante commit.
             </li>
           </ul>
         </div>
@@ -214,16 +213,16 @@
       </div>
     </div>
 
-    <!-- PASO 2: REVISIÓN FAMILIA POR BLOQUE (ALCANCE + LAPSO + COMMIT) -->
+    <!-- REVISIÓN FAMILIA POR BLOQUE (ALCANCE + LAPSO + COMMIT) -->
     <section class="panel-card p-4 mb-4" id="seccionBloquesFamilia">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-          <span class="badge bg-info text-dark mb-1">Paso 2 · Evaluación Familia por Bloque</span>
+          <span class="badge bg-info text-dark mb-1">Revisión Familia por Bloque</span>
           <h5 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
-            <i class="bi bi-collection me-1"></i> Revisión por Familia: Alcance, Lapso de Entrega y Commit
+            <i class="bi bi-collection me-1"></i> Evaluación por Familia: Alcance, Lapso de Entrega y Commit
           </h5>
           <div class="small text-muted">
-            Criterio base: reportes mensuales en los primeros 5 días del mes. Ajusta alcance o lapso dejando el commit que respalda el cambio.
+            Criterio inicial: carga en los primeros 5 días del mes. Ajusta alcance o lapso dejando el commit de respaldo.
           </div>
         </div>
         <span class="badge bg-dark px-3 py-2" id="badgeIndiceBloque">Bloque 0 de 0</span>
@@ -250,10 +249,10 @@
           <label for="inCommitAjuste" class="form-label small fw-bold mb-1">
             <i class="bi bi-git me-1"></i> Commit / Motivo de Respaldo para Ajustes de Alcance o Lapso *
           </label>
-          <input type="text" id="inCommitAjuste" class="form-control form-control-sm" placeholder="Ej. Se incorpora por control operativo directo / Se cambia lapso a semanal por seguimiento de despacho...">
+          <input type="text" id="inCommitAjuste" class="form-control form-control-sm" placeholder="Ej. Se incorpora por competencia directa / Se cambia lapso a semanal por control operativo...">
         </div>
         <div class="col-md-4 small text-secondary">
-          Requerido al <strong>incorporar</strong>, <strong>retirar</strong> o <strong>cambiar el lapso</strong> de un indicador en el bloque.
+          Obligatorio al <strong>incorporar</strong>, <strong>retirar</strong> o <strong>cambiar el lapso</strong> de un indicador.
         </div>
       </div>
 
@@ -462,13 +461,21 @@
     function alternarVisibilidadVideo() {
       const cuerpo = document.getElementById("cuerpoVideoInduccion");
       const btn = document.getElementById("btnToggleVideo");
+      const video = document.getElementById("videoInduccionDirector");
       const oculto = cuerpo.classList.toggle("d-none");
+      if (oculto && video && !video.paused) {
+        video.pause();
+      }
       btn.innerHTML = oculto
         ? `<i class="bi bi-eye me-1"></i> Mostrar guía`
         : `<i class="bi bi-eye-slash me-1"></i> Ocultar guía`;
     }
 
     function irABloquesFamilia() {
+      const video = document.getElementById("videoInduccionDirector");
+      if (video && !video.paused) {
+        video.pause();
+      }
       const sec = document.getElementById("seccionBloquesFamilia");
       if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
     }
