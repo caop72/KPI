@@ -240,23 +240,23 @@ window.CATALOGO_IPOSTEL = {
       "reglaConsolidacion": "Medición punta a punta (admisión a entrega) sobre tiempos de tránsito operativos"
     },
     {
-      "codigo": "OPV-EST-12",
-      "indicador": "Entregas dentro del plazo",
-      "unidad": "%",
-      "frecuencia": "Mensual",
-      "objetivo": "Mide confiabilidad",
-      "esMultidireccion": true,
-      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
-      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
-      "corresponsables": [
-        "DIRECCIÓN DE GESTIÓN OPERATIVA"
-      ],
-      "direccionesReportantes": [
-        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
-        "DIRECCIÓN DE GESTIÓN OPERATIVA"
-      ],
-      "reglaConsolidacion": "Auditoría de cumplimiento de plazos/SLA sobre entregas ejecutadas"
-    },
+  "codigo": "OPV-EST-12",
+  "indicador": "Entregas dentro del plazo",
+  "unidad": "%",
+  "frecuencia": "Mensual",
+  "objetivo": "Medir la confiabilidad de las entregas realizadas dentro del plazo establecido.",
+  "esMultidireccion": true,
+  "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+  "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+  "corresponsables": [
+    "DIRECCIÓN DE GESTIÓN OPERATIVA"
+  ],
+  "direccionesReportantes": [
+    "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+    "DIRECCIÓN DE GESTIÓN OPERATIVA"
+  ],
+  "reglaConsolidacion": "Auditoría del cumplimiento de plazos/SLA de las entregas ejecutadas."
+}
     {
       "codigo": "OPV-EST-13",
       "indicador": "Reclamos por 10.000 envíos",
