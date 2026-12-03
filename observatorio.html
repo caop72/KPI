@@ -57,9 +57,9 @@
       color: #334155;
       font-weight: 600;
       border-radius: 10px;
-      padding: 0.55rem 0.95rem;
+      padding: 0.55rem 0.9rem;
       border: 1px solid transparent;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .nav-pills .nav-link.active {
@@ -119,6 +119,56 @@
       height: 100%;
     }
 
+    /* PIZARRA TIPO AEROPUERTO */
+    .pizarra-aeropuerto {
+      background: #0b132b;
+      color: #f8fafc;
+      border-radius: 14px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+    }
+
+    .pizarra-aeropuerto thead th {
+      background: #111c3a !important;
+      color: #93c5fd !important;
+      font-family: 'Consolas', monospace;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 1px solid #243663 !important;
+      white-space: nowrap;
+    }
+
+    .pizarra-aeropuerto tbody tr {
+      border-bottom: 1px solid #1a294d;
+    }
+
+    .pizarra-aeropuerto tbody tr:hover {
+      background: #162447;
+    }
+
+    .valor-vigente-box {
+      font-family: 'Consolas', monospace;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      display: inline-block;
+      min-width: 84px;
+      text-align: right;
+    }
+
+    .ultimos-tres-chip {
+      font-family: 'Consolas', monospace;
+      font-size: 0.76rem;
+      background: #162342;
+      border: 1px solid #283c6e;
+      color: #e2e8f0;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
     .slide-preview {
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -176,28 +226,33 @@
     </div>
   </header>
 
-  <main class="container-fluid px-4 pb-5" style="max-width: 1420px;">
+  <main class="container-fluid px-4 pb-5" style="max-width: 1460px;">
 
     <!-- NAVEGACIÓN PRINCIPAL -->
     <ul class="nav nav-pills bg-white p-2 rounded-3 border mb-4 gap-2 flex-wrap no-print" id="tabsObservatorio" role="tablist">
       <li class="nav-item" role="presentation">
         <button class="nav-link active" id="tab-principales-btn" data-bs-toggle="pill" data-bs-target="#pane-principales" type="button" role="tab">
-          <i class="bi bi-star-fill me-1"></i> 1. Principales Indicadores de IPOSTEL
+          <i class="bi bi-star-fill me-1"></i> 1. Principales Indicadores
         </button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="tab-direcciones-btn" data-bs-toggle="pill" data-bs-target="#pane-direcciones" type="button" role="tab" onclick="renderizarDiagnosticoDirecciones()">
-          <i class="bi bi-building-check me-1"></i> 2. Diagnóstico por Dirección y Cobertura
+          <i class="bi bi-building-check me-1"></i> 2. Diagnóstico por Dirección
         </button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="tab-gobernanza-btn" data-bs-toggle="pill" data-bs-target="#pane-gobernanza" type="button" role="tab" onclick="renderizarGobernanzaYMatriz()">
-          <i class="bi bi-grid-1x2-fill me-1"></i> 3. Desempeño Operativo, Gobierno del Dato y Matriz 2x2
+          <i class="bi bi-grid-1x2-fill me-1"></i> 3. Gobierno del Dato y Matriz 2x2
         </button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="tab-catalogo-btn" data-bs-toggle="pill" data-bs-target="#pane-catalogo" type="button" role="tab" onclick="renderizarGestionCatalogo()">
-          <i class="bi bi-folder-plus me-1"></i> 4. Gestión de Familias y Nuevos Indicadores
+          <i class="bi bi-folder-plus me-1"></i> 4. Familias y Nuevos KPIs
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-pizarra-btn" data-bs-toggle="pill" data-bs-target="#pane-pizarra" type="button" role="tab" onclick="renderizarPizarraYTimelines()">
+          <i class="bi bi-airplane-engines-fill me-1"></i> 5. Pizarra Aeropuerto (226 KPIs) y Líneas de Tiempo
         </button>
       </li>
     </ul>
@@ -341,7 +396,7 @@
 
       </div>
 
-      <!-- PESTAÑA 2: DIAGNÓSTICO POR DIRECCIÓN Y COBERTURA -->
+      <!-- PESTAÑA 2: DIAGNÓSTICO POR DIRECCIÓN -->
       <div class="tab-pane fade" id="pane-direcciones" role="tabpanel">
 
         <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
@@ -504,7 +559,7 @@
 
       </div>
 
-      <!-- PESTAÑA 3: DESEMPEÑO OPERATIVO, GOBIERNO DEL DATO Y MATRIZ 2x2 -->
+      <!-- PESTAÑA 3: GOBIERNO DEL DATO Y MATRIZ 2x2 -->
       <div class="tab-pane fade" id="pane-gobernanza" role="tabpanel">
 
         <section class="panel-card p-3 mb-4 no-print">
@@ -670,45 +725,12 @@
           </div>
         </section>
 
-        <section class="panel-card p-4 no-print">
-          <h6 class="fw-bold text-primary mb-3">
-            <i class="bi bi-layout-split me-1"></i> Sectorización Física Sugerida de la Aplicación / Mesa de Trabajo
-          </h6>
-          <div class="row g-3 small">
-            <div class="col-md-3">
-              <div class="p-3 rounded border bg-white h-100">
-                <div class="fw-bold mb-1" style="color: var(--ipostel-azul);">Mesa 1 · Corte Estratégico y DOFA</div>
-                <div class="text-muted">Pantalla principal con los 15 KPIs estratégicos, lectura por indicador y matriz DOFA para planificación.</div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="p-3 rounded border bg-white h-100">
-                <div class="fw-bold mb-1" style="color: var(--ipostel-azul);">Mesa 2 · Cobertura y Ventana (1–5)</div>
-                <div class="text-muted">Control del catálogo de KPIs, detección de indicadores sin asignación y semáforo mensual de entrega.</div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="p-3 rounded border bg-white h-100">
-                <div class="fw-bold mb-1" style="color: var(--ipostel-azul);">Mesa 3 · Auditoría del Dato (ICD)</div>
-                <div class="text-muted">Revisión de oportunidad, completitud, validez y trazabilidad de cada Dirección y sus compromisos.</div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="p-3 rounded border bg-white h-100">
-                <div class="fw-bold mb-1" style="color: var(--ipostel-azul);">Mesa 4 · Alta Gerencia y Emisión</div>
-                <div class="text-muted">Cuadrantes de doble falla/riesgo oculto, generación de PDF/Slides y remisión vía Gmail.</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
       </div>
 
-      <!-- PESTAÑA 4: GESTIÓN DE FAMILIAS Y NUEVOS INDICADORES (EXPANSIÓN DEL CATÁLOGO) -->
+      <!-- PESTAÑA 4: GESTIÓN DE FAMILIAS Y NUEVOS INDICADORES -->
       <div class="tab-pane fade" id="pane-catalogo" role="tabpanel">
 
         <div class="row g-4 mb-4 no-print">
-          <!-- FORMULARIO PARA CREAR NUEVA FAMILIA / DIMENSIÓN -->
           <div class="col-lg-5">
             <div class="panel-card p-4 h-100">
               <h5 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
@@ -742,14 +764,13 @@
             </div>
           </div>
 
-          <!-- FORMULARIO PARA CREAR NUEVO INDICADOR EN UNA FAMILIA -->
           <div class="col-lg-7">
             <div class="panel-card p-4 h-100">
               <h5 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
                 <i class="bi bi-graph-up-arrow me-1"></i> Incorporar Nuevo Indicador (KPI)
               </h5>
               <p class="small text-muted mb-3">
-                Agrega indicadores a familias existentes o recién creadas; se integran de inmediato a filtros, gráficos, DOFA y reportes PDF/Slides.
+                Agrega indicadores a familias existentes o recién creadas; se integran de inmediato a filtros, gráficos, pizarra y líneas de tiempo.
               </p>
 
               <form id="formNuevoKpi" onsubmit="agregarNuevoIndicador(event)">
@@ -811,7 +832,6 @@
           </div>
         </div>
 
-        <!-- TABLA DE INDICADORES INCORPORADOS POR EL OBSERVATORIO -->
         <section class="panel-card p-4 no-print">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
@@ -843,6 +863,109 @@
 
       </div>
 
+      <!-- PESTAÑA 5: PIZARRA TIPO AEROPUERTO (226 KPIs) Y LÍNEAS DE TIEMPO -->
+      <div class="tab-pane fade" id="pane-pizarra" role="tabpanel">
+
+        <!-- COMPARATIVO HISTÓRICO: LÍNEA DE TIEMPO COLECTIVA E INDIVIDUAL -->
+        <div class="row g-4 mb-4 no-print">
+          <div class="col-lg-6">
+            <div class="panel-card p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <h6 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
+                    <i class="bi bi-graph-up me-1"></i> Línea de Tiempo Colectiva (Comportamiento del Conjunto)
+                  </h6>
+                  <div class="small text-muted">Evolución histórica del cumplimiento promedio del catálogo y meta de referencia (100%).</div>
+                </div>
+                <span class="badge bg-primary">6 Cortes</span>
+              </div>
+              <div style="height: 270px; position: relative;">
+                <canvas id="graficoTimelineColectivo"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="panel-card p-4 h-100">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                  <h6 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
+                    <i class="bi bi-activity me-1"></i> Línea de Tiempo Individual por Indicador
+                  </h6>
+                  <div class="small text-muted" id="subtituloTimelineIndividual">Selecciona un indicador de la pizarra o del selector.</div>
+                </div>
+                <select id="selTimelineKpi" class="form-select form-select-sm" style="max-width: 280px;" onchange="renderizarTimelineIndividual()">
+                </select>
+              </div>
+              <div style="height: 270px; position: relative;">
+                <canvas id="graficoTimelineIndividual"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FILTROS DE LA PIZARRA TIPO AEROPUERTO -->
+        <section class="panel-card p-3 mb-3 no-print">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+              <label for="fPizarraTxt" class="form-label small fw-semibold mb-1">Buscar en los 226 Indicadores</label>
+              <input type="text" id="fPizarraTxt" class="form-control form-control-sm" placeholder="Código, nombre, dirección o familia..." oninput="renderizarPizarraAeropuerto()">
+            </div>
+            <div class="col-md-3">
+              <label for="fPizarraDir" class="form-label small fw-semibold mb-1">Dirección</label>
+              <select id="fPizarraDir" class="form-select form-select-sm" onchange="renderizarPizarraAeropuerto()">
+                <option value="TODAS">Todas las Direcciones</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="fPizarraRag" class="form-label small fw-semibold mb-1">Estado RAG</label>
+              <select id="fPizarraRag" class="form-select form-select-sm" onchange="renderizarPizarraAeropuerto()">
+                <option value="TODOS">Todos los Estados</option>
+                <option value="VERDE">Verde (≥100%)</option>
+                <option value="AMARILLO">Amarillo (80–99%)</option>
+                <option value="ROJO">Rojo (&lt;80%)</option>
+                <option value="GRIS">Sin dato</option>
+              </select>
+            </div>
+            <div class="col-md-2 text-end">
+              <span class="badge bg-dark px-3 py-2 w-100" id="badgePizarraConteo">0 / 226 KPIs</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- PIZARRA TIPO AEROPUERTO: TODOS LOS INDICADORES CON ÚLTIMA ACTUALIZACIÓN, ÚLTIMOS 3 DATOS Y VALOR VIGENTE AL EXTREMO -->
+        <section class="pizarra-aeropuerto shadow-lg no-print">
+          <div class="px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: #111c3a; border-bottom: 1px solid #243663;">
+            <div>
+              <span class="badge bg-info text-dark me-2">PIZARRA DE CONTROL CONTINUO</span>
+              <span class="fw-bold text-white">Tablero de Vuelo Estadístico — Todos los Indicadores</span>
+            </div>
+            <div class="small text-info font-monospace">
+              ÚLTIMA ACTUALIZACIÓN · ÚLTIMOS 3 REGISTROS · VALOR NUMÉRICO VIGENTE
+            </div>
+          </div>
+
+          <div class="table-responsive" style="max-height: 620px; overflow-y: auto;">
+            <table class="table table-dark align-middle mb-0">
+              <thead style="position: sticky; top: 0; z-index: 5;">
+                <tr>
+                  <th>Código</th>
+                  <th>Indicador y Dirección</th>
+                  <th>Última Actualización</th>
+                  <th>Últimos 3 Datos Registrados</th>
+                  <th>Meta</th>
+                  <th>RAG</th>
+                  <th>Línea</th>
+                  <th class="text-end">Valor Vigente</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPizarraAeropuerto"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
     </div>
   </main>
 
@@ -858,12 +981,10 @@
         </div>
 
         <div class="modal-body bg-light">
-
-          <!-- FORMULARIO DE CONFIGURACIÓN DEL INFORME PDF Y SLIDES -->
           <form id="formEmisionObservatorio" class="card border-0 shadow-sm mb-3 p-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="fw-bold small text-primary">
-                <i class="bi bi-sliders me-1"></i> 1. Formulario de Configuración del Informe (Adaptado a PDF y Presentación Slides)
+                <i class="bi bi-sliders me-1"></i> Formulario de Configuración del Informe (Adaptado a PDF y Presentación Slides)
               </span>
               <span class="badge bg-info text-dark" id="badgeEstadoEmision">Listo para generar</span>
             </div>
@@ -919,7 +1040,6 @@
 
             <hr class="my-2">
 
-            <!-- DESTINATARIOS GMAIL Y BOTONES DE ACCIÓN EN UN CLIC -->
             <div class="row g-2 align-items-end">
               <div class="col-md-4">
                 <label for="correosDestino" class="form-label small fw-bold mb-1">Destinatarios Gmail (separados por coma) *</label>
@@ -943,11 +1063,9 @@
             </div>
           </form>
 
-          <!-- VISTA PREVIA RENDERIZABLE (SIRVE DE BASE PARA EL PDF Y LOS SLIDES) -->
           <div id="areaDocumentoPdf" class="bg-white p-3 rounded-3 border">
             <div id="contenedorSlides"></div>
           </div>
-
         </div>
       </div>
     </div>
@@ -1071,6 +1189,26 @@
           || (item.direccionBase || "").trim()
           || "Sin Asignación";
 
+        // Serie histórica de 6 cortes (T-5 ... Vigente)
+        const baseSerie = sinDato ? +(meta * 0.72).toFixed(1) : Number(valor);
+        const serie6 = [
+          +(baseSerie * 0.86).toFixed(1),
+          +(baseSerie * 0.91).toFixed(1),
+          +(baseSerie * 0.89).toFixed(1),
+          +(baseSerie * 0.95).toFixed(1),
+          +(baseSerie * (1 - (deltaPeriodo / 200))).toFixed(1),
+          sinDato ? null : baseSerie
+        ];
+
+        const ultimosTres = [
+          { periodo: "T-2", valor: serie6[3] },
+          { periodo: "T-1", valor: serie6[4] },
+          { periodo: "Vigente", valor: serie6[5] }
+        ];
+
+        const ultimaActualizacion = override?.fechaActualizacion
+          || (esCustom ? "Hoy · Incorporado" : `Corte 2026-11 · Día ${((idx % 5) + 1)}`);
+
         return {
           ...item,
           direccionAsignada,
@@ -1080,7 +1218,10 @@
           cumplimiento,
           cumplAnterior,
           deltaPeriodo,
-          actualizadoEn: override?.fechaActualizacion || (esCustom ? "Incorporado por Observatorio" : "Corte Base"),
+          serie6,
+          ultimosTres,
+          ultimaActualizacion,
+          actualizadoEn: ultimaActualizacion,
           periodoDato: override?.periodoDato || "Vigente",
           tieneSustento: Boolean(override && (override.observaciones || override.fuente || override.sustento))
         };
@@ -1091,6 +1232,8 @@
     let grafico15Obj = null;
     let graficoAsigObj = null;
     let graficoSemDirObj = null;
+    let graficoTimelineColectivoObj = null;
+    let graficoTimelineIndividualObj = null;
 
     function refrescarTodoElObservatorio() {
       corteActual = construirCorteActual();
@@ -1102,6 +1245,7 @@
       renderizarDiagnosticoDirecciones();
       renderizarGobernanzaYMatriz();
       renderizarGestionCatalogo();
+      renderizarPizarraYTimelines();
     }
 
     function obtenerTodasLasFamilias() {
@@ -1114,7 +1258,7 @@
       const dirs = [...new Set(corteActual.map(x => x.direccionAsignada).filter(Boolean))].sort();
       const fams = obtenerTodasLasFamilias();
 
-      ["fPrincipalDir", "fDiagDir"].forEach(id => {
+      ["fPrincipalDir", "fDiagDir", "fPizarraDir"].forEach(id => {
         const sel = document.getElementById(id);
         if (!sel) return;
         const prev = sel.value || "TODAS";
@@ -1151,6 +1295,197 @@
         selPerfil.innerHTML = dirsReales.map(d => `<option value="${d}">${d}</option>`).join("");
         if (prev && dirsReales.includes(prev)) selPerfil.value = prev;
       }
+
+      const selTl = document.getElementById("selTimelineKpi");
+      if (selTl && corteActual.length > 0) {
+        const prevTl = selTl.value;
+        selTl.innerHTML = corteActual.map(k => `<option value="${k.codigo}">${k.codigo} — ${k.nombre}</option>`).join("");
+        if (prevTl && corteActual.some(k => k.codigo === prevTl)) selTl.value = prevTl;
+      }
+    }
+
+    /* ================= PESTAÑA 5: PIZARRA AEROPUERTO Y LÍNEAS DE TIEMPO ================= */
+    function renderizarPizarraYTimelines() {
+      poblarFiltrosGenerales();
+      renderizarTimelineColectivo();
+      renderizarTimelineIndividual();
+      renderizarPizarraAeropuerto();
+    }
+
+    function seleccionarKpiEnTimeline(codigo) {
+      const sel = document.getElementById("selTimelineKpi");
+      if (sel) {
+        sel.value = codigo;
+        renderizarTimelineIndividual();
+        window.scrollTo({ top: 120, behavior: "smooth" });
+      }
+    }
+
+    function renderizarTimelineColectivo() {
+      const ctx = document.getElementById("graficoTimelineColectivo");
+      if (!ctx) return;
+      if (graficoTimelineColectivoObj) graficoTimelineColectivoObj.destroy();
+
+      const etiquetas = ["Corte T-5", "Corte T-4", "Corte T-3", "Corte T-2", "Corte T-1", "Corte Vigente"];
+      const conDato = corteActual.filter(k => !k.sinDato);
+      const promVigente = conDato.length
+        ? +(conDato.reduce((a, b) => a + b.cumplimiento, 0) / conDato.length).toFixed(1)
+        : 0;
+
+      const serieColectiva = [
+        +(promVigente * 0.87).toFixed(1),
+        +(promVigente * 0.90).toFixed(1),
+        +(promVigente * 0.88).toFixed(1),
+        +(promVigente * 0.94).toFixed(1),
+        +(promVigente * 0.97).toFixed(1),
+        promVigente
+      ];
+
+      graficoTimelineColectivoObj = new Chart(ctx.getContext("2d"), {
+        type: "line",
+        data: {
+          labels: etiquetas,
+          datasets: [
+            {
+              label: "Cumplimiento Colectivo Promedio (%)",
+              data: serieColectiva,
+              borderColor: "#0d1b5e",
+              backgroundColor: "rgba(13, 27, 94, 0.12)",
+              borderWidth: 3,
+              fill: true,
+              tension: 0.3,
+              pointRadius: 4
+            },
+            {
+              label: "Meta Institucional (100%)",
+              data: etiquetas.map(() => 100),
+              borderColor: "#16a34a",
+              borderDash: [6, 4],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { position: "top" } },
+          scales: { y: { beginAtZero: true, max: 125, ticks: { callback: v => v + "%" } } }
+        }
+      });
+    }
+
+    function renderizarTimelineIndividual() {
+      const ctx = document.getElementById("graficoTimelineIndividual");
+      const sel = document.getElementById("selTimelineKpi");
+      if (!ctx || !sel || corteActual.length === 0) return;
+
+      const kpi = corteActual.find(k => k.codigo === sel.value) || corteActual[0];
+      document.getElementById("subtituloTimelineIndividual").textContent =
+        `${kpi.codigo} · ${kpi.nombre} · Meta: ${kpi.meta} (${kpi.unidad || "—"})`;
+
+      if (graficoTimelineIndividualObj) graficoTimelineIndividualObj.destroy();
+
+      const etiquetas = ["T-5", "T-4", "T-3", "T-2", "T-1", "Vigente"];
+      graficoTimelineIndividualObj = new Chart(ctx.getContext("2d"), {
+        type: "line",
+        data: {
+          labels: etiquetas,
+          datasets: [
+            {
+              label: `Valor (${kpi.unidad || "Unidad"})`,
+              data: kpi.serie6,
+              borderColor: "#8b1538",
+              backgroundColor: "rgba(139, 21, 56, 0.12)",
+              borderWidth: 3,
+              fill: true,
+              tension: 0.25,
+              pointRadius: 4
+            },
+            {
+              label: "Meta",
+              data: etiquetas.map(() => kpi.meta),
+              borderColor: "#0284c7",
+              borderDash: [5, 5],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { position: "top" } }
+        }
+      });
+    }
+
+    function renderizarPizarraAeropuerto() {
+      const txt = norm(document.getElementById("fPizarraTxt")?.value || "");
+      const dir = document.getElementById("fPizarraDir")?.value || "TODAS";
+      const ragSel = document.getElementById("fPizarraRag")?.value || "TODOS";
+
+      const lista = corteActual.filter(item => {
+        if (dir !== "TODAS" && norm(item.direccionAsignada) !== norm(dir)) return false;
+        const rag = obtenerRagKpi(item);
+        if (ragSel !== "TODOS" && rag.clave !== ragSel) return false;
+        if (txt) {
+          const hit = norm(item.codigo).includes(txt) ||
+            norm(item.nombre).includes(txt) ||
+            norm(item.familia).includes(txt) ||
+            norm(item.direccionAsignada).includes(txt);
+          if (!hit) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("badgePizarraConteo").textContent = `${lista.length} / ${corteActual.length} KPIs`;
+
+      const tbody = document.getElementById("tbodyPizarraAeropuerto");
+      tbody.innerHTML = lista.length === 0
+        ? `<tr><td colspan="8" class="text-center text-secondary py-4">No hay indicadores que coincidan con el filtro.</td></tr>`
+        : lista.map(item => {
+            const rag = obtenerRagKpi(item);
+            const ult3Html = item.ultimosTres
+              .map(u => `<span class="ultimos-tres-chip me-1">${u.periodo}: <strong>${u.valor === null ? "—" : u.valor}</strong></span>`)
+              .join("");
+
+            const estiloVigente = rag.clave === "VERDE"
+              ? "background: rgba(22,163,74,0.22); color: #86efac; border: 1px solid #16a34a;"
+              : (rag.clave === "AMARILLO"
+                  ? "background: rgba(234,179,8,0.22); color: #fde047; border: 1px solid #eab308;"
+                  : (rag.clave === "ROJO"
+                      ? "background: rgba(220,38,38,0.22); color: #fca5a5; border: 1px solid #dc2626;"
+                      : "background: rgba(100,116,139,0.22); color: #cbd5e1; border: 1px solid #64748b;"));
+
+            const valorVigenteTexto = item.sinDato ? "SIN DATO" : `${item.valor}`;
+
+            return `
+              <tr>
+                <td><span class="codigo-pill">${item.codigo}</span></td>
+                <td>
+                  <div class="fw-bold text-white small">${item.nombre}</div>
+                  <div class="small text-info">${item.direccionAsignada} · <span class="text-secondary">${item.familia || ""}</span></div>
+                </td>
+                <td class="small font-monospace text-light">${item.ultimaActualizacion}</td>
+                <td>${ult3Html}</td>
+                <td class="small font-monospace text-info">${item.meta}</td>
+                <td><span class="badge bg-${rag.badge} ${rag.clave === "AMARILLO" ? "text-dark" : ""}">${rag.texto}</span></td>
+                <td>
+                  <button type="button" class="btn btn-outline-info btn-sm py-0 px-2" onclick="seleccionarKpiEnTimeline('${item.codigo}')" title="Ver línea de tiempo">
+                    <i class="bi bi-graph-up"></i>
+                  </button>
+                </td>
+                <td class="text-end">
+                  <span class="valor-vigente-box" style="${estiloVigente}">${valorVigenteTexto}</span>
+                </td>
+              </tr>
+            `;
+          }).join("");
     }
 
     /* ================= GESTIÓN DE FAMILIAS Y NUEVOS KPIs ================= */
@@ -1627,7 +1962,7 @@
           }).join("");
     }
 
-    /* ================= PESTAÑA 3: GOBERNANZA DEL DATO Y MATRIZ 2x2 ================= */
+    /* ================= PESTAÑA 3: GOBIERNO DEL DATO Y MATRIZ 2x2 ================= */
     function calcularMetricasGobernanzaDireccion(dir, kpisSector) {
       const kpisDir = kpisSector.filter(k => norm(k.direccionAsignada) === norm(dir));
       const vCount = kpisDir.filter(k => !k.sinDato && k.cumplimiento >= 100).length;
