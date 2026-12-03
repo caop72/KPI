@@ -76,7 +76,7 @@
       display: inline-block;
     }
 
-    .kpi-card-ejecutivo {
+    .kpi-card-director {
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-left: 4px solid var(--ipostel-azul);
@@ -145,7 +145,7 @@
         <div class="text-uppercase small fw-semibold" style="color: var(--ipostel-cyan); letter-spacing: 2px;">
           IPOSTEL · Presidencia
         </div>
-        <h4 class="fw-bold mb-0">Panel Ejecutivo de Presidencia</h4>
+        <h4 class="fw-bold mb-0">Panel de Presidencia</h4>
       </div>
 
       <div class="d-flex flex-wrap align-items-center gap-2">
@@ -428,7 +428,7 @@
         const rag = obtenerEstiloRag(item);
         return `
           <div class="col-md-6 col-xl-4">
-            <div class="kpi-card-ejecutivo">
+            <div class="kpi-card-director">
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="codigo-pill">${item.codigo}</span>
                 <span class="badge bg-${rag.cls}">${item.sinDato ? "Sin dato" : item.pct + "%"}</span>
