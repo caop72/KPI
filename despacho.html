@@ -318,6 +318,16 @@
       window.location.href = "index.html";
     }
 
+    function normalizarSerie6Desp(rawSerie, valorVigente) {
+      const base = Array.isArray(rawSerie) ? rawSerie.slice(0, 6) : [null, null, null, null, null, null];
+      while (base.length < 6) base.unshift(null);
+      const limpiada = base.map(v => (v === "" || v === undefined || v === null || Number.isNaN(Number(v))) ? null : Number(v));
+      if (valorVigente !== null && valorVigente !== undefined && limpiada[5] === null) {
+        limpiada[5] = valorVigente;
+      }
+      return limpiada;
+    }
+
     function cargarIndicadoresDespacho() {
       const base = (typeof CATALOGO !== "undefined" && Array.isArray(CATALOGO))
         ? CATALOGO
@@ -340,26 +350,37 @@
         } catch (_) {}
       }
 
-      return [...base, ...custom].map((item, idx) => {
+      return [...base, ...custom].map(item => {
         const ov = overrides[item.codigo];
-        const sinDato = Boolean(ov && ov.sinDato === true);
-        const meta = (ov && Number(ov.meta) > 0) ? Number(ov.meta) : (Number(item.metaInicial) || 100);
-        const cumpl = sinDato ? 0 : Math.min(115, Math.max(58, 64 + ((idx * 17 + 29) % 42)));
-        const valor = sinDato
-          ? null
-          : ((ov && ov.ultimoValor !== "" && ov.ultimoValor !== undefined)
-              ? Number(ov.ultimoValor)
-              : +(meta * (cumpl / 100)).toFixed(1));
+        const tieneValorReal = Boolean(
+          ov &&
+          ov.sinDato !== true &&
+          ov.ultimoValor !== "" &&
+          ov.ultimoValor !== undefined &&
+          ov.ultimoValor !== null &&
+          !Number.isNaN(Number(ov.ultimoValor))
+        );
+
+        const sinDato = !tieneValorReal;
+        const metaRaw = (ov && ov.meta !== "" && ov.meta !== undefined && ov.meta !== null)
+          ? Number(ov.meta)
+          : (item.metaInicial !== undefined && item.metaInicial !== null && item.metaInicial !== "" ? Number(item.metaInicial) : null);
+        const meta = (metaRaw !== null && !Number.isNaN(metaRaw) && metaRaw > 0) ? metaRaw : 100;
+
+        const valor = sinDato ? null : Number(ov.ultimoValor);
         const pct = sinDato ? 0 : +((valor / meta) * 100).toFixed(1);
-        const baseSerie = sinDato ? +(meta * 0.72).toFixed(1) : Number(valor);
-        const serie6 = [
-          +(baseSerie * 0.86).toFixed(1),
-          +(baseSerie * 0.91).toFixed(1),
-          +(baseSerie * 0.89).toFixed(1),
-          +(baseSerie * 0.95).toFixed(1),
-          +(baseSerie * 0.98).toFixed(1),
-          sinDato ? null : baseSerie
+
+        const serie6 = sinDato
+          ? [null, null, null, null, null, null]
+          : normalizarSerie6Desp(ov.serie6, valor);
+
+        const ultimosTres = [
+          { periodo: "T-2", valor: serie6[3] },
+          { periodo: "T-1", valor: serie6[4] },
+          { periodo: "Vigente", valor: serie6[5] }
         ];
+
+        const ultimaAct = (ov && ov.fechaActualizacion) ? ov.fechaActualizacion : "Sin registro";
 
         return {
           ...item,
@@ -369,12 +390,8 @@
           meta,
           pct,
           serie6,
-          ultimosTres: [
-            { periodo: "T-2", valor: serie6[3] },
-            { periodo: "T-1", valor: serie6[4] },
-            { periodo: "Vigente", valor: serie6[5] }
-          ],
-          ultimaAct: (ov && ov.fechaActualizacion) || `Corte 2026-11 · Día ${((idx % 5) + 1)}`
+          ultimosTres,
+          ultimaAct
         };
       });
     }
@@ -459,21 +476,14 @@
       const conDato = despIndicadores.filter(k => !k.sinDato);
       const actual = conDato.length ? +(conDato.reduce((a, b) => a + b.pct, 0) / conDato.length).toFixed(1) : 0;
       const etiquetas = ["T-5", "T-4", "T-3", "T-2", "T-1", "Vigente"];
-      const serie = [
-        +(actual * 0.87).toFixed(1),
-        +(actual * 0.90).toFixed(1),
-        +(actual * 0.88).toFixed(1),
-        +(actual * 0.94).toFixed(1),
-        +(actual * 0.97).toFixed(1),
-        actual
-      ];
+      const serie = [null, null, null, null, null, conDato.length ? actual : 0];
 
       despChartCol = new Chart(ctx.getContext("2d"), {
         type: "line",
         data: {
           labels: etiquetas,
           datasets: [
-            { label: "Cumplimiento Colectivo (%)", data: serie, borderColor: "#0d1b5e", backgroundColor: "rgba(13,27,94,0.12)", borderWidth: 3, fill: true, tension: 0.3 },
+            { label: "Cumplimiento Colectivo (%)", data: serie, borderColor: "#0d1b5e", backgroundColor: "rgba(13,27,94,0.12)", borderWidth: 3, fill: true, tension: 0.3, spanGaps: false },
             { label: "Meta (100%)", data: etiquetas.map(() => 100), borderColor: "#16a34a", borderDash: [6, 4], borderWidth: 2, pointRadius: 0 }
           ]
         },
@@ -495,7 +505,7 @@
         data: {
           labels: etiquetas,
           datasets: [
-            { label: kpi.codigo, data: kpi.serie6, borderColor: "#8b1538", backgroundColor: "rgba(139,21,56,0.12)", borderWidth: 3, fill: true, tension: 0.25 },
+            { label: kpi.codigo, data: kpi.serie6, borderColor: "#8b1538", backgroundColor: "rgba(139,21,56,0.12)", borderWidth: 3, fill: true, tension: 0.25, spanGaps: false },
             { label: "Meta", data: etiquetas.map(() => kpi.meta), borderColor: "#0284c7", borderDash: [5, 5], borderWidth: 2, pointRadius: 0 }
           ]
         },
