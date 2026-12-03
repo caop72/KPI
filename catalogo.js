@@ -1,9 +1,9 @@
 /**
- * CATALOGO.JS — Observatorio Estratégico Postal (IPOSTEL)
- * Estructura consolidada: 15 KPIs Prioritarios + 210 Indicadores (21 familias x 10) = 225 Indicadores.
- * Incluye responsables principales, corresponsables, reglas de consolidación y modo multidirección.
+- CATALOGO.JS — Observatorio Estratégico Postal (IPOSTEL)
+- Estructura consolidada: 15 KPIs Prioritarios + 210 Indicadores (21 familias x 10) = 225 Indicadores.
+- Incluye responsables principales, corresponsables, reglas de consolidación y modo multidirección.
  */
-export const CATALOGO_IPOSTEL = {
+window.CATALOGO_IPOSTEL = {
   "meta": {
     "institucion": "IPOSTEL",
     "unidad": "Observatorio Estratégico Postal",
@@ -240,7 +240,7 @@ export const CATALOGO_IPOSTEL = {
       "reglaConsolidacion": "Medición punta a punta (admisión a entrega) sobre tiempos de tránsito operativos"
     },
     {
-      "codigo": "OPV-EST-12",
+      "codigo": "OPV-EST-12"
       "indicador": "Entregas dentro del plazo",
       "unidad": "%",
       "frecuencia": "Mensual",
@@ -4224,20 +4224,25 @@ export const CATALOGO_IPOSTEL = {
       "direccionesReportantes": [
         "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
         "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
-      ],
+   ],
       "reglaConsolidacion": "Brecha territorial entre máximo y mínimo IVDP"
     }
   ]
 };
 
-export function obtenerIndicadoresMultidireccion(catalogo = CATALOGO_IPOSTEL) {
+var CATALOGO_IPOSTEL = window.CATALOGO_IPOSTEL;
+
+function obtenerIndicadoresMultidireccion(catalogo = CATALOGO_IPOSTEL) {
   const kpis = (catalogo.kpisPrioritarios || []).filter(i => i.esMultidireccion);
   const fam = (catalogo.catalogoPorFamilia || []).filter(i => i.esMultidireccion);
   return [...kpis, ...fam];
 }
 
-export function obtenerIndicadoresPorDireccion(direccion, catalogo = CATALOGO_IPOSTEL) {
+function obtenerIndicadoresPorDireccion(direccion, catalogo = CATALOGO_IPOSTEL) {
   const target = String(direccion || '').trim().toUpperCase();
   const todos = [...(catalogo.kpisPrioritarios || []), ...(catalogo.catalogoPorFamilia || [])];
   return todos.filter(i => (i.direccionesReportantes || []).some(d => String(d).toUpperCase() === target));
 }
+
+window.obtenerIndicadoresMultidireccion = obtenerIndicadoresMultidireccion;
+window.obtenerIndicadoresPorDireccion = obtenerIndicadoresPorDireccion;
