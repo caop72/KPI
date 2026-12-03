@@ -9,13 +9,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
-      svg: { fontCache: 'global' }
-    };
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="catalogo.js"></script>
 
   <style>
@@ -63,8 +57,9 @@
       color: #334155;
       font-weight: 600;
       border-radius: 10px;
-      padding: 0.58rem 1rem;
+      padding: 0.55rem 0.95rem;
       border: 1px solid transparent;
+      font-size: 0.9rem;
     }
 
     .nav-pills .nav-link.active {
@@ -116,7 +111,6 @@
     .semaforo-verde { background: #16a34a; box-shadow: 0 0 8px rgba(22, 163, 74, 0.6); }
     .semaforo-amarillo { background: #eab308; box-shadow: 0 0 8px rgba(234, 179, 8, 0.6); }
     .semaforo-rojo { background: #dc2626; box-shadow: 0 0 8px rgba(220, 38, 38, 0.6); }
-    .semaforo-gris { background: #64748b; }
 
     .cuadrante-card {
       border-radius: 12px;
@@ -129,16 +123,17 @@
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 18px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
       border-top: 6px solid var(--ipostel-azul);
+      page-break-inside: avoid;
     }
 
     .slide-header-line {
       border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 10px;
-      margin-bottom: 16px;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -166,10 +161,10 @@
 
       <div class="d-flex flex-wrap align-items-center gap-2">
         <span class="badge bg-info text-dark px-3 py-2 fw-semibold" id="badgeCorteActual">
-          <i class="bi bi-broadcast me-1"></i> Corte Permanente · Ventana Verde: Días 1–5
+          <i class="bi bi-broadcast me-1"></i> Catálogo: <span id="badgeTotalCatalogo">226</span> KPIs · Ventana Verde: Días 1–5
         </span>
-        <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalInformeSlides" onclick="construirInformeSlides()">
-          <i class="bi bi-easel2-fill me-1"></i> Generar Informe (Tipo Slides)
+        <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalInformeSlides" onclick="prepararFormularioEmision()">
+          <i class="bi bi-file-earmark-slides-fill me-1"></i> PDF, Slides y Envío Gmail
         </button>
         <button type="button" class="btn btn-outline-light btn-sm" onclick="exportarCsvActual()">
           <i class="bi bi-filetype-csv me-1"></i> Exportar CSV
@@ -192,12 +187,17 @@
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="tab-direcciones-btn" data-bs-toggle="pill" data-bs-target="#pane-direcciones" type="button" role="tab" onclick="renderizarDiagnosticoDirecciones()">
-          <i class="bi bi-building-check me-1"></i> 2. Diagnóstico por Dirección y Cobertura (226 KPIs)
+          <i class="bi bi-building-check me-1"></i> 2. Diagnóstico por Dirección y Cobertura
         </button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="tab-gobernanza-btn" data-bs-toggle="pill" data-bs-target="#pane-gobernanza" type="button" role="tab" onclick="renderizarGobernanzaYMatriz()">
           <i class="bi bi-grid-1x2-fill me-1"></i> 3. Desempeño Operativo, Gobierno del Dato y Matriz 2x2
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-catalogo-btn" data-bs-toggle="pill" data-bs-target="#pane-catalogo" type="button" role="tab" onclick="renderizarGestionCatalogo()">
+          <i class="bi bi-folder-plus me-1"></i> 4. Gestión de Familias y Nuevos Indicadores
         </button>
       </li>
     </ul>
@@ -212,7 +212,7 @@
             <div class="kpi-mini border-start border-4 border-primary">
               <div class="text-muted small fw-semibold">KPIs Estratégicos en Plano</div>
               <div class="fs-3 fw-bold text-primary" id="statKpisEnPlano">15</div>
-              <div class="small text-secondary">Corte actual del catálogo (226 total)</div>
+              <div class="small text-secondary" id="subStatCatalogoTotal">Corte actual del catálogo (226 total)</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
@@ -341,7 +341,7 @@
 
       </div>
 
-      <!-- PESTAÑA 2: DIAGNÓSTICO POR DIRECCIÓN Y COBERTURA (226 KPIs) -->
+      <!-- PESTAÑA 2: DIAGNÓSTICO POR DIRECCIÓN Y COBERTURA -->
       <div class="tab-pane fade" id="pane-direcciones" role="tabpanel">
 
         <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
@@ -436,7 +436,7 @@
           <div class="col-lg-7">
             <div class="panel-card p-4 h-100">
               <h6 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
-                Diagrama de Asignación de los 226 KPIs por Dirección
+                Diagrama de Asignación del Catálogo de KPIs por Dirección
               </h6>
               <div class="small text-muted mb-3">
                 Cantidad de indicadores del catálogo asignados a cada dirección (incluye barra de KPIs sin asignar si existen).
@@ -469,7 +469,7 @@
             </h6>
             <span class="badge bg-danger" id="badgeSinAsignar">0 sin asignar</span>
           </div>
-          <div id="listaKpisSinAsignar" class="small text-muted">Verificando cobertura de los 226 KPIs...</div>
+          <div id="listaKpisSinAsignar" class="small text-muted">Verificando cobertura del catálogo...</div>
         </section>
 
         <section class="panel-card p-4 no-print">
@@ -489,7 +489,7 @@
                 <tr>
                   <th>Dirección</th>
                   <th>KPIs Asignados</th>
-                  <th>% del Catálogo (226)</th>
+                  <th>% del Catálogo</th>
                   <th>Avance de Carga</th>
                   <th>Cumplimiento Prom.</th>
                   <th>Semáforo</th>
@@ -507,7 +507,6 @@
       <!-- PESTAÑA 3: DESEMPEÑO OPERATIVO, GOBIERNO DEL DATO Y MATRIZ 2x2 -->
       <div class="tab-pane fade" id="pane-gobernanza" role="tabpanel">
 
-        <!-- FILTROS DE GOBERNANZA Y SECTORIZACIÓN -->
         <section class="panel-card p-3 mb-4 no-print">
           <div class="row g-3 align-items-end">
             <div class="col-md-4">
@@ -534,7 +533,6 @@
           </div>
         </section>
 
-        <!-- MATRIZ DE CRUCE 2x2: DESEMPEÑO OPERATIVO VS. GOBIERNO DEL DATO -->
         <section class="panel-card p-4 mb-4 no-print">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
@@ -595,7 +593,6 @@
           </div>
         </section>
 
-        <!-- TABLERO EJECUTIVO: RANKING DE DIRECCIONES (OPERACIÓN + ICD 30/30/40) -->
         <section class="panel-card p-4 mb-4 no-print">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
@@ -629,7 +626,6 @@
           </div>
         </section>
 
-        <!-- VISTA POR DIRECCIÓN (PERFIL INDIVIDUAL + COMPROMISOS CORRECTIVOS) -->
         <section class="panel-card p-4 mb-4 no-print">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
@@ -674,7 +670,6 @@
           </div>
         </section>
 
-        <!-- SECTORIZACIÓN FÍSICA SUGERIDA DE LA APLICACIÓN / MESA -->
         <section class="panel-card p-4 no-print">
           <h6 class="fw-bold text-primary mb-3">
             <i class="bi bi-layout-split me-1"></i> Sectorización Física Sugerida de la Aplicación / Mesa de Trabajo
@@ -689,7 +684,7 @@
             <div class="col-md-3">
               <div class="p-3 rounded border bg-white h-100">
                 <div class="fw-bold mb-1" style="color: var(--ipostel-azul);">Mesa 2 · Cobertura y Ventana (1–5)</div>
-                <div class="text-muted">Control de los 226 KPIs, detección de indicadores sin asignación y semáforo mensual de entrega.</div>
+                <div class="text-muted">Control del catálogo de KPIs, detección de indicadores sin asignación y semáforo mensual de entrega.</div>
               </div>
             </div>
             <div class="col-md-3">
@@ -701,9 +696,148 @@
             <div class="col-md-3">
               <div class="p-3 rounded border bg-white h-100">
                 <div class="fw-bold mb-1" style="color: var(--ipostel-azul);">Mesa 4 · Alta Gerencia y Emisión</div>
-                <div class="text-muted">Cuadrantes de doble falla/riesgo oculto, informe tipo Slides y remisión programada por correo.</div>
+                <div class="text-muted">Cuadrantes de doble falla/riesgo oculto, generación de PDF/Slides y remisión vía Gmail.</div>
               </div>
             </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- PESTAÑA 4: GESTIÓN DE FAMILIAS Y NUEVOS INDICADORES (EXPANSIÓN DEL CATÁLOGO) -->
+      <div class="tab-pane fade" id="pane-catalogo" role="tabpanel">
+
+        <div class="row g-4 mb-4 no-print">
+          <!-- FORMULARIO PARA CREAR NUEVA FAMILIA / DIMENSIÓN -->
+          <div class="col-lg-5">
+            <div class="panel-card p-4 h-100">
+              <h5 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
+                <i class="bi bi-folder-plus me-1"></i> Incorporar Nueva Familia de Indicadores
+              </h5>
+              <p class="small text-muted mb-3">
+                Crea nuevas familias o dimensiones temáticas para ampliar la cobertura del Observatorio Estadístico.
+              </p>
+
+              <form id="formNuevaFamilia" onsubmit="agregarNuevaFamilia(event)">
+                <div class="mb-3">
+                  <label for="inNuevaFamPrefijo" class="form-label small fw-semibold">Prefijo / Sigla de Familia *</label>
+                  <input type="text" id="inNuevaFamPrefijo" class="form-control form-control-sm text-uppercase" placeholder="Ej. 16. ECO" required>
+                </div>
+                <div class="mb-3">
+                  <label for="inNuevaFamNombre" class="form-label small fw-semibold">Nombre de la Familia / Dimensión *</label>
+                  <input type="text" id="inNuevaFamNombre" class="form-control form-control-sm" placeholder="Ej. Economía Circular y Sostenibilidad Postal" required>
+                </div>
+                <div class="mb-3">
+                  <label for="inNuevaFamDesc" class="form-label small fw-semibold">Descripción / Alcance Estratégico</label>
+                  <textarea id="inNuevaFamDesc" class="form-control form-control-sm" rows="2" placeholder="Objetivo de medición de esta familia..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+                  <i class="bi bi-plus-circle-fill me-1"></i> Registrar Familia en Observatorio
+                </button>
+              </form>
+
+              <hr class="my-3">
+              <div class="small fw-bold text-primary mb-2">Familias Incorporadas por el Observatorio (<span id="cntFamiliasCustom">0</span>)</div>
+              <div id="listaFamiliasCustom" class="small text-muted">Ninguna familia personalizada creada aún.</div>
+            </div>
+          </div>
+
+          <!-- FORMULARIO PARA CREAR NUEVO INDICADOR EN UNA FAMILIA -->
+          <div class="col-lg-7">
+            <div class="panel-card p-4 h-100">
+              <h5 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
+                <i class="bi bi-graph-up-arrow me-1"></i> Incorporar Nuevo Indicador (KPI)
+              </h5>
+              <p class="small text-muted mb-3">
+                Agrega indicadores a familias existentes o recién creadas; se integran de inmediato a filtros, gráficos, DOFA y reportes PDF/Slides.
+              </p>
+
+              <form id="formNuevoKpi" onsubmit="agregarNuevoIndicador(event)">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="inKpiFamilia" class="form-label small fw-semibold">Familia / Dimensión *</label>
+                    <select id="inKpiFamilia" class="form-select form-select-sm" required></select>
+                  </div>
+                  <div class="col-md-3">
+                    <label for="inKpiCodigo" class="form-label small fw-semibold">Código KPI *</label>
+                    <input type="text" id="inKpiCodigo" class="form-control form-control-sm text-uppercase" placeholder="Ej. OPV-ECO-001" required>
+                  </div>
+                  <div class="col-md-3">
+                    <label for="inKpiPeriodicidad" class="form-label small fw-semibold">Periodicidad *</label>
+                    <select id="inKpiPeriodicidad" class="form-select form-select-sm" required>
+                      <option value="Mensual">Mensual</option>
+                      <option value="Trimestral">Trimestral</option>
+                      <option value="Semestral">Semestral</option>
+                      <option value="Anual">Anual</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-8">
+                    <label for="inKpiNombre" class="form-label small fw-semibold">Nombre del Indicador *</label>
+                    <input type="text" id="inKpiNombre" class="form-control form-control-sm" placeholder="Ej. Tasa de reutilización de embalajes postales" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="inKpiUnidad" class="form-label small fw-semibold">Unidad de Medida *</label>
+                    <input type="text" id="inKpiUnidad" class="form-control form-control-sm" placeholder="Ej. Porcentaje (%)" value="Porcentaje (%)" required>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="inKpiDireccion" class="form-label small fw-semibold">Dirección Responsable *</label>
+                    <input type="text" id="inKpiDireccion" list="listaDireccionesDatalist" class="form-control form-control-sm" placeholder="Selecciona o escribe dirección..." required>
+                    <datalist id="listaDireccionesDatalist"></datalist>
+                  </div>
+                  <div class="col-md-3">
+                    <label for="inKpiMeta" class="form-label small fw-semibold">Meta del Corte *</label>
+                    <input type="number" step="any" id="inKpiMeta" class="form-control form-control-sm" value="100" required>
+                  </div>
+                  <div class="col-md-3">
+                    <label for="inKpiValor" class="form-label small fw-semibold">Valor Actual (Opcional)</label>
+                    <input type="number" step="any" id="inKpiValor" class="form-control form-control-sm" placeholder="Dejar vacío = Sin dato">
+                  </div>
+
+                  <div class="col-12">
+                    <label for="inKpiFormula" class="form-label small fw-semibold">Fórmula / Criterio de Cálculo</label>
+                    <input type="text" id="inKpiFormula" class="form-control form-control-sm" placeholder="Ej. (Embalajes recuperados / Total despachados) × 100">
+                  </div>
+
+                  <div class="col-12 d-flex justify-content-end gap-2">
+                    <button type="submit" class="btn btn-success btn-sm fw-semibold px-4">
+                      <i class="bi bi-check-circle-fill me-1"></i> Incorporar Indicador al Catálogo
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLA DE INDICADORES INCORPORADOS POR EL OBSERVATORIO -->
+        <section class="panel-card p-4 no-print">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h6 class="fw-bold text-primary mb-0">
+                <i class="bi bi-journal-plus me-1"></i> Indicadores Incorporados Dinámicamente por el Observatorio
+              </h6>
+              <div class="small text-muted">Puedes gestionar o eliminar indicadores personalizados creados desde esta mesa.</div>
+            </div>
+            <span class="badge bg-primary" id="badgeKpisCustom">0 indicadores nuevos</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th>Código</th>
+                  <th>Indicador</th>
+                  <th>Familia</th>
+                  <th>Dirección</th>
+                  <th>Periodicidad</th>
+                  <th>Valor / Meta</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaKpisCustom"></tbody>
+            </table>
           </div>
         </section>
 
@@ -712,85 +846,108 @@
     </div>
   </main>
 
-  <!-- MODAL INFORME EJECUTIVO TIPO SLIDES + ENVÍO POR CORREO -->
+  <!-- MODAL FORMULARIO DE REPORTE PDF + SLIDES INTERACTIVOS + ENVÍO VÍA GMAIL -->
   <div class="modal fade" id="modalInformeSlides" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header bg-primary text-white">
           <h5 class="modal-title fw-bold">
-            <i class="bi bi-easel2-fill me-2"></i> Generador de Informe Ejecutivo (Presentación Tipo Slides)
+            <i class="bi bi-file-earmark-slides-fill me-2"></i> Formulario de Emisión: Informe PDF, Slides y Remisión vía Gmail
           </h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
 
         <div class="modal-body bg-light">
-          <div class="card border-0 shadow-sm mb-3 p-3">
-            <div class="row g-3 align-items-end">
-              <div class="col-md-5">
-                <label for="correosDestino" class="form-label small fw-bold">Destinatarios (Correos separados por coma)</label>
+
+          <!-- FORMULARIO DE CONFIGURACIÓN DEL INFORME PDF Y SLIDES -->
+          <form id="formEmisionObservatorio" class="card border-0 shadow-sm mb-3 p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small text-primary">
+                <i class="bi bi-sliders me-1"></i> 1. Formulario de Configuración del Informe (Adaptado a PDF y Presentación Slides)
+              </span>
+              <span class="badge bg-info text-dark" id="badgeEstadoEmision">Listo para generar</span>
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-md-4">
+                <label for="frmTituloReporte" class="form-label small fw-semibold mb-1">Título del Informe / Presentación *</label>
+                <input type="text" id="frmTituloReporte" class="form-control form-control-sm" value="Informe Ejecutivo de Gestión y Gobierno del Dato — IPOSTEL" oninput="actualizarVistaPreviaEmision()">
+              </div>
+              <div class="col-md-3">
+                <label for="frmPeriodoCorte" class="form-label small fw-semibold mb-1">Período / Corte Evaluado *</label>
+                <input type="text" id="frmPeriodoCorte" class="form-control form-control-sm" value="Corte Vigente — Observatorio Estadístico" oninput="actualizarVistaPreviaEmision()">
+              </div>
+              <div class="col-md-3">
+                <label for="frmAutorReporte" class="form-label small fw-semibold mb-1">Emitido por (Unidad / Gerencia)</label>
+                <input type="text" id="frmAutorReporte" class="form-control form-control-sm" value="Observatorio Estratégico Postal (OEP)" oninput="actualizarVistaPreviaEmision()">
+              </div>
+              <div class="col-md-2">
+                <label for="frmCantidadKpis" class="form-label small fw-semibold mb-1">KPIs en Lámina</label>
+                <select id="frmCantidadKpis" class="form-select form-select-sm" onchange="actualizarVistaPreviaEmision()">
+                  <option value="10">Top 10 KPIs</option>
+                  <option value="15" selected>Top 15 KPIs</option>
+                  <option value="25">Top 25 KPIs</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-md-12">
+                <label for="frmResumenEjecutivo" class="form-label small fw-semibold mb-1">Nota / Síntesis Ejecutiva para Presidencia y Direcciones</label>
+                <textarea id="frmResumenEjecutivo" class="form-control form-control-sm" rows="2" oninput="actualizarVistaPreviaEmision()">Se presenta el corte consolidado del Observatorio Estadístico de IPOSTEL, integrando el desempeño operativo frente a meta, el análisis estratégico DOFA y la evaluación de confiabilidad del dato por Dirección (ventana verde de entrega: días 1 al 5 de cada mes).</textarea>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 small mb-3 pt-1">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="chkIncPortada" checked onchange="actualizarVistaPreviaEmision()">
+                <label class="form-check-label fw-semibold" for="chkIncPortada">Portada y Resumen</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="chkIncKpis" checked onchange="actualizarVistaPreviaEmision()">
+                <label class="form-check-label fw-semibold" for="chkIncKpis">Tabla y Gráfica de KPIs</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="chkIncDofa" checked onchange="actualizarVistaPreviaEmision()">
+                <label class="form-check-label fw-semibold" for="chkIncDofa">Matriz DOFA y Estrategias</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="chkIncMatrizGob" checked onchange="actualizarVistaPreviaEmision()">
+                <label class="form-check-label fw-semibold" for="chkIncMatrizGob">Matriz 2x2 y Ranking ICD</label>
+              </div>
+            </div>
+
+            <hr class="my-2">
+
+            <!-- DESTINATARIOS GMAIL Y BOTONES DE ACCIÓN EN UN CLIC -->
+            <div class="row g-2 align-items-end">
+              <div class="col-md-4">
+                <label for="correosDestino" class="form-label small fw-bold mb-1">Destinatarios Gmail (separados por coma) *</label>
                 <input type="text" id="correosDestino" class="form-control form-control-sm" placeholder="presidencia@ipostel.gob.ve, despacho@ipostel.gob.ve">
               </div>
-              <div class="col-md-4">
-                <label for="asuntoInforme" class="form-label small fw-bold">Asunto del Informe</label>
-                <input type="text" id="asuntoInforme" class="form-control form-control-sm" value="Informe Ejecutivo — Observatorio IPOSTEL">
-              </div>
-              <div class="col-md-3 d-flex gap-2">
-                <button type="button" class="btn btn-success btn-sm w-100 fw-semibold" onclick="enviarInformeCorreo()">
-                  <i class="bi bi-envelope-paper-fill me-1"></i> Remitir Correo
-                </button>
-                <button type="button" class="btn btn-outline-dark btn-sm" onclick="window.print()" title="Imprimir o guardar PDF">
-                  <i class="bi bi-printer"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="card border-0 shadow-sm mb-4 p-3">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-              <div class="fw-bold small text-primary">
-                <i class="bi bi-calendar2-check-fill me-1"></i> Programación de Remisión por Correo (Frecuencia y Alcance)
-              </div>
-              <span class="badge bg-secondary" id="obsEstadoProgramacionBadge">Sin programación activa</span>
-            </div>
-
-            <div class="row g-2 align-items-end">
               <div class="col-md-3">
-                <label for="obsFrecuenciaCorreo" class="form-label small fw-semibold mb-1">Frecuencia</label>
-                <select id="obsFrecuenciaCorreo" class="form-select form-select-sm">
-                  <option value="INMEDIATO">Envío inmediato (bajo demanda)</option>
-                  <option value="DIARIA">Diaria</option>
-                  <option value="SEMANAL">Semanal</option>
-                  <option value="MENSUAL">Mensual</option>
-                  <option value="TRIMESTRAL">Trimestral</option>
-                </select>
+                <label for="asuntoInforme" class="form-label small fw-bold mb-1">Asunto del Correo Gmail</label>
+                <input type="text" id="asuntoInforme" class="form-control form-control-sm" value="Informe Ejecutivo (PDF + Slides) — Observatorio IPOSTEL">
               </div>
-              <div class="col-md-4">
-                <label for="obsAlcanceCorreo" class="form-label small fw-semibold mb-1">Contenido del Reporte</label>
-                <select id="obsAlcanceCorreo" class="form-select form-select-sm">
-                  <option value="PRINCIPALES_15_DOFA">15 KPIs Principales + Matriz DOFA</option>
-                  <option value="DIAGNOSTICO_DIRECCIONES">Diagnóstico por Dirección y Cobertura (226 KPIs)</option>
-                  <option value="CONSOLIDADO">Consolidado (15 KPIs + DOFA + Direcciones + Matriz 2x2)</option>
-                </select>
-              </div>
-              <div class="col-md-2">
-                <label for="obsHoraCorreo" class="form-label small fw-semibold mb-1">Hora sugerida</label>
-                <input type="time" id="obsHoraCorreo" class="form-control form-control-sm" value="08:30">
-              </div>
-              <div class="col-md-1">
-                <div class="form-check mb-1">
-                  <input type="checkbox" class="form-check-input" id="obsProgramacionActiva" checked>
-                  <label class="form-check-label small fw-semibold" for="obsProgramacionActiva">Activa</label>
-                </div>
-              </div>
-              <div class="col-md-2">
-                <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="guardarProgramacionCorreoObs()">
-                  <i class="bi bi-floppy me-1"></i> Guardar regla
+              <div class="col-md-5 d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-danger btn-sm fw-semibold" onclick="descargarPdfDirecto()">
+                  <i class="bi bi-file-earmark-pdf-fill me-1"></i> Descargar PDF
+                </button>
+                <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="descargarSlidesHtmlDirecto()">
+                  <i class="bi bi-easel2-fill me-1"></i> Descargar Slides
+                </button>
+                <button type="button" class="btn btn-success btn-sm fw-bold flex-grow-1" id="btnEnviarTodoGmail" onclick="generarYEnviarPdfSlidesGmail()">
+                  <i class="bi bi-envelope-check-fill me-1"></i> Remitir PDF + Slides vía Gmail
                 </button>
               </div>
             </div>
+          </form>
+
+          <!-- VISTA PREVIA RENDERIZABLE (SIRVE DE BASE PARA EL PDF Y LOS SLIDES) -->
+          <div id="areaDocumentoPdf" class="bg-white p-3 rounded-3 border">
+            <div id="contenedorSlides"></div>
           </div>
 
-          <div id="contenedorSlides"></div>
         </div>
       </div>
     </div>
@@ -799,9 +956,9 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
-    const OBS_PROG_CORREO_KEY = "ipostel_obs_programacion_correo_v3";
     const OBS_COMPROMISOS_KEY = "ipostel_obs_compromisos_dir_v1";
-    const TOTAL_CATALOGO_REF = 226;
+    const OBS_CUSTOM_FAMILIAS_KEY = "ipostel_obs_custom_familias_v1";
+    const OBS_CUSTOM_KPIS_KEY = "ipostel_obs_custom_kpis_v1";
 
     function cerrarSesion() {
       sessionStorage.clear();
@@ -812,9 +969,22 @@
       return (v || "").toString().trim().toLowerCase();
     }
 
-    const baseCatalogo = (typeof CATALOGO_INDICADORES !== "undefined" && Array.isArray(CATALOGO_INDICADORES))
-      ? CATALOGO_INDICADORES
-      : [];
+    function leerJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function obtenerCatalogoCombinado() {
+      const base = (typeof CATALOGO_INDICADORES !== "undefined" && Array.isArray(CATALOGO_INDICADORES))
+        ? CATALOGO_INDICADORES
+        : [];
+      const customKpis = leerJsonStorage(OBS_CUSTOM_KPIS_KEY, []);
+      return [...base, ...customKpis];
+    }
 
     function leerOverridesLocales() {
       const porCodigo = {};
@@ -863,17 +1033,26 @@
     }
 
     function construirCorteActual() {
+      const catalogo = obtenerCatalogoCombinado();
       const { porCodigo } = leerOverridesLocales();
 
-      return baseCatalogo.map((item, idx) => {
+      return catalogo.map((item, idx) => {
         const override = porCodigo[item.codigo];
-        const sinDato = Boolean(override && override.sinDato === true);
+        const esCustom = Boolean(item.esPersonalizado);
+        const sinDato = override
+          ? Boolean(override.sinDato === true)
+          : (esCustom ? (item.valorInicial === null || item.valorInicial === "" || item.valorInicial === undefined) : false);
+
         const hash = ((idx * 17 + 29) % 42);
         const unidad = item.unidad || "";
-        const metaBase = unidad.includes("Porcentaje") || unidad.includes("0–100") ? 100 : (1000 + idx * 125);
+        const metaBase = esCustom && item.metaInicial
+          ? Number(item.metaInicial)
+          : (unidad.includes("Porcentaje") || unidad.includes("0–100") ? 100 : (1000 + idx * 125));
         const cumplBase = Math.min(115, Math.max(58, 64 + hash));
         const cumplAnterior = +Math.max(50, Math.min(115, cumplBase + (((idx % 5) - 2) * 4.5))).toFixed(1);
-        const valorBase = +(metaBase * (cumplBase / 100)).toFixed(1);
+        const valorBase = esCustom && !sinDato
+          ? Number(item.valorInicial)
+          : +(metaBase * (cumplBase / 100)).toFixed(1);
 
         const valor = sinDato
           ? null
@@ -901,7 +1080,7 @@
           cumplimiento,
           cumplAnterior,
           deltaPeriodo,
-          actualizadoEn: override?.fechaActualizacion || "Corte Base",
+          actualizadoEn: override?.fechaActualizacion || (esCustom ? "Incorporado por Observatorio" : "Corte Base"),
           periodoDato: override?.periodoDato || "Vigente",
           tieneSustento: Boolean(override && (override.observaciones || override.fuente || override.sustento))
         };
@@ -913,9 +1092,27 @@
     let graficoAsigObj = null;
     let graficoSemDirObj = null;
 
+    function refrescarTodoElObservatorio() {
+      corteActual = construirCorteActual();
+      const total = corteActual.length;
+      document.getElementById("badgeTotalCatalogo").textContent = total;
+      document.getElementById("subStatCatalogoTotal").textContent = `Corte actual del catálogo (${total} total)`;
+      poblarFiltrosGenerales();
+      renderizarPrincipalesIpostel();
+      renderizarDiagnosticoDirecciones();
+      renderizarGobernanzaYMatriz();
+      renderizarGestionCatalogo();
+    }
+
+    function obtenerTodasLasFamilias() {
+      const famsCatalogo = corteActual.map(x => (x.familia || "").trim()).filter(Boolean);
+      const famsCustom = leerJsonStorage(OBS_CUSTOM_FAMILIAS_KEY, []).map(f => `${f.prefijo} — ${f.nombre}`);
+      return [...new Set([...famsCatalogo, ...famsCustom])];
+    }
+
     function poblarFiltrosGenerales() {
       const dirs = [...new Set(corteActual.map(x => x.direccionAsignada).filter(Boolean))].sort();
-      const fams = [...new Set(corteActual.map(x => (x.familia || "").trim()).filter(Boolean))];
+      const fams = obtenerTodasLasFamilias();
 
       ["fPrincipalDir", "fDiagDir"].forEach(id => {
         const sel = document.getElementById(id);
@@ -935,6 +1132,18 @@
         sel.value = fams.includes(prev) ? prev : "TODAS";
       });
 
+      const selKpiFam = document.getElementById("inKpiFamilia");
+      if (selKpiFam) {
+        const prev = selKpiFam.value;
+        selKpiFam.innerHTML = fams.map(f => `<option value="${f}">${f}</option>`).join("");
+        if (prev && fams.includes(prev)) selKpiFam.value = prev;
+      }
+
+      const datalist = document.getElementById("listaDireccionesDatalist");
+      if (datalist) {
+        datalist.innerHTML = dirs.filter(d => d !== "Sin Asignación").map(d => `<option value="${d}">`).join("");
+      }
+
       const selPerfil = document.getElementById("fGobPerfilDir");
       if (selPerfil) {
         const dirsReales = dirs.filter(d => d !== "Sin Asignación");
@@ -944,6 +1153,104 @@
       }
     }
 
+    /* ================= GESTIÓN DE FAMILIAS Y NUEVOS KPIs ================= */
+    function agregarNuevaFamilia(e) {
+      e.preventDefault();
+      const prefijo = document.getElementById("inNuevaFamPrefijo").value.trim().toUpperCase();
+      const nombre = document.getElementById("inNuevaFamNombre").value.trim();
+      const desc = document.getElementById("inNuevaFamDesc").value.trim();
+      if (!prefijo || !nombre) return;
+
+      const fams = leerJsonStorage(OBS_CUSTOM_FAMILIAS_KEY, []);
+      if (fams.some(f => norm(f.prefijo) === norm(prefijo) && norm(f.nombre) === norm(nombre))) {
+        Swal.fire("Duplicada", "Esa familia ya existe en el Observatorio.", "warning");
+        return;
+      }
+
+      fams.push({ prefijo, nombre, desc, fecha: new Date().toLocaleDateString("es-VE") });
+      localStorage.setItem(OBS_CUSTOM_FAMILIAS_KEY, JSON.stringify(fams));
+      document.getElementById("formNuevaFamilia").reset();
+      refrescarTodoElObservatorio();
+      document.getElementById("inKpiFamilia").value = `${prefijo} — ${nombre}`;
+      Swal.fire("Familia incorporada", `${prefijo} — ${nombre} ya está disponible para asociar indicadores.`, "success");
+    }
+
+    function agregarNuevoIndicador(e) {
+      e.preventDefault();
+      const familia = document.getElementById("inKpiFamilia").value.trim();
+      const codigo = document.getElementById("inKpiCodigo").value.trim().toUpperCase();
+      const periodicidad = document.getElementById("inKpiPeriodicidad").value;
+      const nombre = document.getElementById("inKpiNombre").value.trim();
+      const unidad = document.getElementById("inKpiUnidad").value.trim();
+      const direccionBase = document.getElementById("inKpiDireccion").value.trim();
+      const metaInicial = Number(document.getElementById("inKpiMeta").value || 100);
+      const valRaw = document.getElementById("inKpiValor").value;
+      const valorInicial = valRaw === "" ? null : Number(valRaw);
+      const formula = document.getElementById("inKpiFormula").value.trim();
+
+      if (corteActual.some(k => norm(k.codigo) === norm(codigo))) {
+        Swal.fire("Código existente", `Ya existe un indicador con el código ${codigo}.`, "warning");
+        return;
+      }
+
+      const customKpis = leerJsonStorage(OBS_CUSTOM_KPIS_KEY, []);
+      customKpis.push({
+        codigo,
+        nombre,
+        familia,
+        direccionBase,
+        perBase: periodicidad,
+        periodicidadTexto: periodicidad,
+        unidad,
+        formula,
+        metaInicial,
+        valorInicial,
+        esPersonalizado: true
+      });
+      localStorage.setItem(OBS_CUSTOM_KPIS_KEY, JSON.stringify(customKpis));
+      document.getElementById("formNuevoKpi").reset();
+      document.getElementById("inKpiUnidad").value = "Porcentaje (%)";
+      document.getElementById("inKpiMeta").value = "100";
+      refrescarTodoElObservatorio();
+      Swal.fire("Indicador incorporado", `${codigo} (${nombre}) se ha integrado al catálogo y a todos los módulos.`, "success");
+    }
+
+    function eliminarKpiPersonalizado(codigo) {
+      const customKpis = leerJsonStorage(OBS_CUSTOM_KPIS_KEY, []).filter(k => k.codigo !== codigo);
+      localStorage.setItem(OBS_CUSTOM_KPIS_KEY, JSON.stringify(customKpis));
+      refrescarTodoElObservatorio();
+    }
+
+    function renderizarGestionCatalogo() {
+      const fams = leerJsonStorage(OBS_CUSTOM_FAMILIAS_KEY, []);
+      document.getElementById("cntFamiliasCustom").textContent = fams.length;
+      document.getElementById("listaFamiliasCustom").innerHTML = fams.length === 0
+        ? "Ninguna familia personalizada creada aún."
+        : fams.map(f => `<div class="border-top py-1"><strong>${f.prefijo} — ${f.nombre}</strong><br><span class="text-muted">${f.desc || "Sin descripción"}</span></div>`).join("");
+
+      const customKpis = leerJsonStorage(OBS_CUSTOM_KPIS_KEY, []);
+      document.getElementById("badgeKpisCustom").textContent = `${customKpis.length} indicadores nuevos`;
+      const tbody = document.getElementById("tablaKpisCustom");
+      tbody.innerHTML = customKpis.length === 0
+        ? `<tr><td colspan="7" class="text-center text-muted py-3">Aún no se han incorporado indicadores nuevos desde esta pestaña.</td></tr>`
+        : customKpis.map(k => `
+            <tr>
+              <td><span class="codigo-pill">${k.codigo}</span></td>
+              <td class="small fw-bold">${k.nombre}</td>
+              <td class="small">${k.familia}</td>
+              <td class="small">${k.direccionBase}</td>
+              <td class="small">${k.perBase}</td>
+              <td class="small">${k.valorInicial === null ? "Sin dato" : k.valorInicial} / ${k.metaInicial}</td>
+              <td>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="eliminarKpiPersonalizado('${k.codigo}')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          `).join("");
+    }
+
+    /* ================= PESTAÑA 1: PRINCIPALES INDICADORES Y DOFA ================= */
     function filtrarCortePrincipal() {
       const dir = document.getElementById("fPrincipalDir").value;
       const fam = document.getElementById("fPrincipalFam").value;
@@ -1070,6 +1377,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           plugins: { legend: { position: "top" } },
           scales: { y: { beginAtZero: true, max: 130, ticks: { callback: v => v + "%" } } }
         }
@@ -1169,6 +1477,7 @@
       }).join("");
     }
 
+    /* ================= PESTAÑA 2: DIAGNÓSTICO POR DIRECCIÓN ================= */
     function limpiarFiltrosDirecciones() {
       document.getElementById("fDiagDir").value = "TODAS";
       document.getElementById("fDiagFam").value = "TODAS";
@@ -1180,6 +1489,7 @@
 
     function renderizarDiagnosticoDirecciones() {
       const { porDireccion } = leerOverridesLocales();
+      const totalCatalogo = corteActual.length || 1;
       const fDir = document.getElementById("fDiagDir").value;
       const fFam = document.getElementById("fDiagFam").value;
       const fPer = document.getElementById("fDiagPeriodo").value;
@@ -1209,13 +1519,13 @@
       ])].sort();
 
       const kpisSinAsignar = corteActual.filter(x => !x.direccionAsignada || x.direccionAsignada === "Sin Asignación");
-      const cubiertosCount = Math.max(0, TOTAL_CATALOGO_REF - kpisSinAsignar.length);
-      const pctCobertura = ((cubiertosCount / TOTAL_CATALOGO_REF) * 100).toFixed(1);
+      const cubiertosCount = Math.max(0, corteActual.length - kpisSinAsignar.length);
+      const pctCobertura = ((cubiertosCount / totalCatalogo) * 100).toFixed(1);
 
       const filasDiag = nombresDirs.map(dir => {
         const kpisDir = kpisContexto.filter(k => norm(k.direccionAsignada) === norm(dir));
         const totalAsignadosAll = corteActual.filter(k => norm(k.direccionAsignada) === norm(dir)).length;
-        const pctCatalogo = ((totalAsignadosAll / TOTAL_CATALOGO_REF) * 100).toFixed(1);
+        const pctCatalogo = ((totalAsignadosAll / totalCatalogo) * 100).toFixed(1);
         const conDatoCount = kpisDir.filter(k => !k.sinDato).length;
         const avanceCarga = kpisDir.length > 0 ? +((conDatoCount / kpisDir.length) * 100).toFixed(0) : 0;
         const promCump = conDatoCount > 0
@@ -1256,7 +1566,7 @@
       });
 
       document.getElementById("diagTotalDirecciones").textContent = filasDiag.length;
-      document.getElementById("diagKpisCubiertos").textContent = `${cubiertosCount} / ${TOTAL_CATALOGO_REF}`;
+      document.getElementById("diagKpisCubiertos").textContent = `${cubiertosCount} / ${corteActual.length}`;
       document.getElementById("diagPctCoberturaTotal").textContent = `${pctCobertura}% cubierto en catálogo`;
       document.getElementById("diagKpisSinAsignar").textContent = kpisSinAsignar.length;
       document.getElementById("diagDirsConRetardo").textContent = filasDiag.filter(r => r.semaforo !== "verde").length;
@@ -1277,7 +1587,7 @@
       graficoAsigObj = new Chart(ctxAsig, {
         type: "bar",
         data: { labels: labelsAsig, datasets: [{ label: "KPIs Asignados", data: dataAsig, backgroundColor: coloresAsig, borderRadius: 6 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
       });
 
       const ctxSemDir = document.getElementById("graficoSemaforoDirecciones").getContext("2d");
@@ -1293,7 +1603,7 @@
             borderRadius: 6
           }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } } } }
+        options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } } } }
       });
 
       const tbody = document.getElementById("tablaDiagnosticoDirecciones");
@@ -1317,6 +1627,7 @@
           }).join("");
     }
 
+    /* ================= PESTAÑA 3: GOBERNANZA DEL DATO Y MATRIZ 2x2 ================= */
     function calcularMetricasGobernanzaDireccion(dir, kpisSector) {
       const kpisDir = kpisSector.filter(k => norm(k.direccionAsignada) === norm(dir));
       const vCount = kpisDir.filter(k => !k.sinDato && k.cumplimiento >= 100).length;
@@ -1334,7 +1645,6 @@
       const conSustento = kpisDir.filter(k => k.tieneSustento || !k.sinDato).length;
       const validezTraz = kpisDir.length ? +((conSustento / kpisDir.length) * 100).toFixed(0) : 0;
 
-      // ICD ponderado 30% Oportunidad + 30% Completitud + 40% Validez/Trazabilidad
       const icd = +((oportunidad * 0.3) + (completitud * 0.3) + (validezTraz * 0.4)).toFixed(1);
 
       const cumpleOperacion = conDato.length > 0 && promCump >= 80;
@@ -1368,14 +1678,16 @@
       };
     }
 
+    function obtenerEvaluacionesGobernanza(fFam = "TODAS") {
+      const kpisSector = corteActual.filter(k => fFam === "TODAS" || norm(k.familia) === norm(fFam));
+      const dirs = [...new Set(corteActual.map(x => x.direccionAsignada).filter(d => d && d !== "Sin Asignación"))].sort();
+      return dirs.map(d => calcularMetricasGobernanzaDireccion(d, kpisSector));
+    }
+
     function renderizarGobernanzaYMatriz() {
       const fFam = document.getElementById("fGobFamilia").value;
       const fCuad = document.getElementById("fGobCuadrante").value;
-
-      const kpisSector = corteActual.filter(k => fFam === "TODAS" || norm(k.familia) === norm(fFam));
-      const dirs = [...new Set(corteActual.map(x => x.direccionAsignada).filter(d => d && d !== "Sin Asignación"))].sort();
-
-      const evaluaciones = dirs.map(d => calcularMetricasGobernanzaDireccion(d, kpisSector));
+      const evaluaciones = obtenerEvaluacionesGobernanza(fFam);
 
       const compList = evaluaciones.filter(e => e.cuadrante === "COMPETENTE");
       const riesList = evaluaciones.filter(e => e.cuadrante === "RIESGO_OCULTO");
@@ -1427,10 +1739,6 @@
       renderizarPerfilDireccion();
     }
 
-    function obtenerCompromisosGuardados() {
-      try { return JSON.parse(localStorage.getItem(OBS_COMPROMISOS_KEY) || "{}"); } catch (_) { return {}; }
-    }
-
     function guardarCompromisoDireccion() {
       const dir = document.getElementById("fGobPerfilDir")?.value;
       const texto = (document.getElementById("txtCompromisoDir")?.value || "").trim();
@@ -1438,7 +1746,7 @@
         Swal.fire("Atención", "Escribe el compromiso o validación antes de guardar.", "warning");
         return;
       }
-      const store = obtenerCompromisosGuardados();
+      const store = leerJsonStorage(OBS_COMPROMISOS_KEY, {});
       if (!store[dir]) store[dir] = [];
       store[dir].unshift({ fecha: new Date().toLocaleString("es-VE"), texto });
       localStorage.setItem(OBS_COMPROMISOS_KEY, JSON.stringify(store));
@@ -1471,160 +1779,311 @@
         `;
       }).join("") || `<tr><td colspan="5" class="text-center text-muted small">Sin KPIs en esta familia.</td></tr>`;
 
-      const store = obtenerCompromisosGuardados();
+      const store = leerJsonStorage(OBS_COMPROMISOS_KEY, {});
       const hist = store[dir] || [];
       document.getElementById("historialCompromisosDir").innerHTML = hist.length === 0
         ? `<div>Sin compromisos registrados aún.</div>`
         : hist.slice(0, 4).map(h => `<div class="border-top pt-1 mt-1"><strong>${h.fecha}:</strong> ${h.texto}</div>`).join("");
     }
 
-    function actualizarBadgeProgramacionObs(cfg) {
-      const badge = document.getElementById("obsEstadoProgramacionBadge");
-      if (!badge) return;
-      if (!cfg || !cfg.activa) {
-        badge.className = "badge bg-secondary";
-        badge.textContent = "Programación inactiva";
-        return;
-      }
-      badge.className = "badge bg-success";
-      badge.textContent = `${cfg.frecuencia} · ${cfg.hora || "08:30"} · ${cfg.alcance}`;
+    /* ================= FORMULARIO PDF, SLIDES HTML Y ENVÍO VÍA GMAIL ================= */
+    function prepararFormularioEmision() {
+      actualizarVistaPreviaEmision();
     }
 
-    function cargarProgramacionCorreoObs() {
-      let cfg = null;
-      try { cfg = JSON.parse(localStorage.getItem(OBS_PROG_CORREO_KEY) || "null"); } catch (_) {}
-      if (!cfg) {
-        actualizarBadgeProgramacionObs(null);
-        return;
-      }
-      if (cfg.correos) document.getElementById("correosDestino").value = cfg.correos;
-      if (cfg.asunto) document.getElementById("asuntoInforme").value = cfg.asunto;
-      if (cfg.frecuencia) document.getElementById("obsFrecuenciaCorreo").value = cfg.frecuencia;
-      if (cfg.alcance) document.getElementById("obsAlcanceCorreo").value = cfg.alcance;
-      if (cfg.hora) document.getElementById("obsHoraCorreo").value = cfg.hora;
-      document.getElementById("obsProgramacionActiva").checked = Boolean(cfg.activa);
-      actualizarBadgeProgramacionObs(cfg);
-    }
+    function obtenerDatosFormularioEmision() {
+      const titulo = document.getElementById("frmTituloReporte").value.trim() || "Informe Ejecutivo — Observatorio IPOSTEL";
+      const periodo = document.getElementById("frmPeriodoCorte").value.trim() || "Corte Vigente";
+      const autor = document.getElementById("frmAutorReporte").value.trim() || "Observatorio Estratégico Postal";
+      const resumen = document.getElementById("frmResumenEjecutivo").value.trim();
+      const limiteKpis = Number(document.getElementById("frmCantidadKpis").value || 15);
+      const incPortada = document.getElementById("chkIncPortada").checked;
+      const incKpis = document.getElementById("chkIncKpis").checked;
+      const incDofa = document.getElementById("chkIncDofa").checked;
+      const incMatrizGob = document.getElementById("chkIncMatrizGob").checked;
 
-    function guardarProgramacionCorreoObs() {
-      const correos = document.getElementById("correosDestino").value.trim();
-      const asunto = document.getElementById("asuntoInforme").value.trim();
-      const frecuencia = document.getElementById("obsFrecuenciaCorreo").value;
-      const alcance = document.getElementById("obsAlcanceCorreo").value;
-      const hora = document.getElementById("obsHoraCorreo").value;
-      const activa = document.getElementById("obsProgramacionActiva").checked;
-
-      if (!correos) {
-        Swal.fire("Atención", "Indica al menos un correo destinatario antes de guardar la regla.", "warning");
-        return;
-      }
-
-      const cfg = { correos, asunto, frecuencia, alcance, hora, activa, actualizadoEn: new Date().toISOString() };
-      localStorage.setItem(OBS_PROG_CORREO_KEY, JSON.stringify(cfg));
-      actualizarBadgeProgramacionObs(cfg);
-
-      fetch(URL_APPS_SCRIPT, {
-        method: "POST",
-        body: JSON.stringify({ accion: "guardarProgramacionInforme", programacion: cfg }),
-        headers: { "Content-Type": "text/plain;charset=utf-8" }
-      }).catch(() => {});
-
-      Swal.fire("Regla guardada", `Frecuencia: ${frecuencia} (${alcance}) para ${correos}.`, "success");
-    }
-
-    function construirInformeSlides() {
-      const top15 = filtrarCortePrincipal().slice(0, 15);
+      const kpis = filtrarCortePrincipal().slice(0, limiteKpis);
+      const evals = obtenerEvaluacionesGobernanza("TODAS");
       const fechaHoy = new Date().toLocaleDateString("es-VE", { year: "numeric", month: "long", day: "numeric" });
-      const conDato = top15.filter(x => !x.sinDato);
-      const promedio = conDato.length ? (conDato.reduce((a, b) => a + b.cumplimiento, 0) / conDato.length).toFixed(1) : "0.0";
 
-      const slide1 = `
-        <div class="slide-preview">
-          <div class="slide-header-line">
-            <span class="badge bg-primary">LÁMINA 1 · CORTE ACTUAL DE 15 KPIs</span>
-            <span class="small text-muted">${fechaHoy}</span>
-          </div>
-          <div class="text-uppercase small fw-bold text-primary mb-1">Observatorio Estadístico — IPOSTEL</div>
-          <h3 class="fw-bold mb-2" style="color: #0d1b5e;">Principales Indicadores de IPOSTEL</h3>
-          <p class="text-muted mb-3">Corte actual de <strong>${top15.length}</strong> indicadores estratégicos con cumplimiento promedio de <strong>${promedio}%</strong>.</p>
-          <div class="table-responsive">
-            <table class="table table-sm table-bordered align-middle mb-0">
-              <thead class="table-dark">
-                <tr>
-                  <th>Código</th>
-                  <th>Indicador</th>
-                  <th>Dirección</th>
-                  <th>Valor / Meta</th>
-                  <th>Semáforo RAG</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${top15.map(it => {
-                  const rag = obtenerRagKpi(it);
-                  return `
-                    <tr>
-                      <td><strong>${it.codigo}</strong></td>
-                      <td>${it.nombre}</td>
-                      <td>${it.direccionAsignada}</td>
-                      <td>${it.sinDato ? "—" : it.valor} / ${it.meta}</td>
-                      <td><span class="badge bg-${rag.badge}">${it.sinDato ? "Sin dato" : it.cumplimiento + "%"}</span></td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
+      let imgGrafico15 = "";
+      try {
+        const canvas = document.getElementById("grafico15KpisPrincipales");
+        if (canvas) imgGrafico15 = canvas.toDataURL("image/png", 1.0);
+      } catch (_) {}
 
-      const slide2 = `
-        <div class="slide-preview">
-          <div class="slide-header-line">
-            <span class="badge bg-info text-dark">LÁMINA 2 · ESTRATEGIAS POR KPI (ENFOQUE DOFA)</span>
-            <span class="small text-muted">Planificación Estratégica</span>
-          </div>
-          <ul>
-            ${top15.slice(0, 8).map(it => `
-              <li class="mb-2"><strong>${it.codigo} (${it.sinDato ? "Sin dato" : it.cumplimiento + "%"}):</strong> ${generarDofaParaKpi(it).estrategia}</li>
-            `).join("")}
-          </ul>
-        </div>
-      `;
-
-      document.getElementById("contenedorSlides").innerHTML = slide1 + slide2;
+      return { titulo, periodo, autor, resumen, kpis, evals, fechaHoy, incPortada, incKpis, incDofa, incMatrizGob, imgGrafico15 };
     }
 
-    function enviarInformeCorreo() {
-      const correos = document.getElementById("correosDestino").value.trim();
-      const asunto = document.getElementById("asuntoInforme").value.trim();
-      const frecuencia = document.getElementById("obsFrecuenciaCorreo")?.value || "INMEDIATO";
-      const alcance = document.getElementById("obsAlcanceCorreo")?.value || "PRINCIPALES_15_DOFA";
+    function construirHtmlLaminas(cfg) {
+      const conDato = cfg.kpis.filter(x => !x.sinDato);
+      const promedio = conDato.length ? (conDato.reduce((a, b) => a + b.cumplimiento, 0) / conDato.length).toFixed(1) : "0.0";
+      const laminas = [];
 
-      if (!correos) {
-        Swal.fire("Atención", "Ingresa al menos un correo electrónico destinatario.", "warning");
+      if (cfg.incPortada) {
+        laminas.push(`
+          <div class="slide-preview" data-slide-title="Portada Ejecutiva">
+            <div class="slide-header-line">
+              <span class="badge bg-primary">LÁMINA 1 · PORTADA Y SÍNTESIS EJECUTIVA</span>
+              <span class="small text-muted">${cfg.fechaHoy}</span>
+            </div>
+            <div class="text-uppercase small fw-bold text-primary mb-1">${cfg.autor}</div>
+            <h3 class="fw-bold mb-2" style="color: #0d1b5e;">${cfg.titulo}</h3>
+            <div class="small fw-semibold text-secondary mb-3">Período / Corte: ${cfg.periodo}</div>
+            <p class="text-dark mb-3">${cfg.resumen}</p>
+            <div class="row g-2 text-center">
+              <div class="col-4"><div class="p-2 border rounded bg-light"><div class="small text-muted">Catálogo Activo</div><div class="fw-bold fs-5 text-primary">${corteActual.length} KPIs</div></div></div>
+              <div class="col-4"><div class="p-2 border rounded bg-light"><div class="small text-muted">Cumplimiento Corte</div><div class="fw-bold fs-5 text-success">${promedio}%</div></div></div>
+              <div class="col-4"><div class="p-2 border rounded bg-light"><div class="small text-muted">Direcciones Evaluadas</div><div class="fw-bold fs-5 text-dark">${cfg.evals.length}</div></div></div>
+            </div>
+          </div>
+        `);
+      }
+
+      if (cfg.incKpis) {
+        laminas.push(`
+          <div class="slide-preview" data-slide-title="Principales Indicadores">
+            <div class="slide-header-line">
+              <span class="badge bg-primary">LÁMINA · PRINCIPALES INDICADORES DE IPOSTEL</span>
+              <span class="small text-muted">Cumplimiento promedio: ${promedio}%</span>
+            </div>
+            ${cfg.imgGrafico15 ? `<div class="text-center mb-3"><img src="${cfg.imgGrafico15}" style="max-width: 100%; max-height: 220px; border: 1px solid #e2e8f0; border-radius: 8px;"></div>` : ""}
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 0.8rem;">
+                <thead class="table-dark">
+                  <tr>
+                    <th>Código</th>
+                    <th>Indicador</th>
+                    <th>Dirección</th>
+                    <th>Actual / Meta</th>
+                    <th>RAG</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${cfg.kpis.map(it => {
+                    const rag = obtenerRagKpi(it);
+                    return `
+                      <tr>
+                        <td><strong>${it.codigo}</strong></td>
+                        <td>${it.nombre}</td>
+                        <td>${it.direccionAsignada}</td>
+                        <td>${it.sinDato ? "—" : it.valor} / ${it.meta}</td>
+                        <td><span class="badge bg-${rag.badge}">${it.sinDato ? "Sin dato" : it.cumplimiento + "%"}</span></td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `);
+      }
+
+      if (cfg.incDofa) {
+        laminas.push(`
+          <div class="slide-preview" data-slide-title="Matriz DOFA y Estrategias">
+            <div class="slide-header-line">
+              <span class="badge bg-info text-dark">LÁMINA · ESTRATEGIAS POR KPI (ENFOQUE DOFA)</span>
+              <span class="small text-muted">Planificación Estratégica</span>
+            </div>
+            <ul class="small mb-0">
+              ${cfg.kpis.slice(0, 10).map(it => `
+                <li class="mb-2"><strong>${it.codigo} (${it.sinDato ? "Sin dato" : it.cumplimiento + "%"}):</strong> ${generarDofaParaKpi(it).estrategia}</li>
+              `).join("")}
+            </ul>
+          </div>
+        `);
+      }
+
+      if (cfg.incMatrizGob) {
+        laminas.push(`
+          <div class="slide-preview" data-slide-title="Matriz 2x2 y Gobierno del Dato">
+            <div class="slide-header-line">
+              <span class="badge bg-dark">LÁMINA · MATRIZ OPERACIÓN VS. CONFIABILIDAD DEL DATO (ICD)</span>
+              <span class="small text-muted">Ventana Verde: Días 1–5</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 0.8rem;">
+                <thead class="table-dark">
+                  <tr>
+                    <th>Dirección</th>
+                    <th>Cumpl. Operativo</th>
+                    <th>ICD (30/30/40)</th>
+                    <th>Clasificación Matriz 2x2</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${cfg.evals.map(ev => `
+                    <tr>
+                      <td class="fw-bold">${ev.direccion}</td>
+                      <td>${ev.promCump}%</td>
+                      <td><strong>${ev.icd}</strong> (Op ${ev.oportunidad}% · Comp ${ev.completitud}% · Val ${ev.validezTraz}%)</td>
+                      <td><span class="badge bg-${ev.badgeCuadrante} ${ev.cuadrante === "RIESGO_OCULTO" ? "text-dark" : ""}">${ev.etiquetaCuadrante}</span></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `);
+      }
+
+      return laminas;
+    }
+
+    function actualizarVistaPreviaEmision() {
+      const cfg = obtenerDatosFormularioEmision();
+      const laminas = construirHtmlLaminas(cfg);
+      document.getElementById("contenedorSlides").innerHTML = laminas.join("");
+    }
+
+    function construirArchivoSlidesInteractivo(cfg) {
+      const laminas = construirHtmlLaminas(cfg);
+      return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>${cfg.titulo}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #0f172a; color: #1e293b; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; }
+    .deck-wrap { max-width: 1120px; margin: 0 auto; }
+    .slide-preview { background: #fff; border-radius: 14px; padding: 28px; border-top: 8px solid #0d1b5e; box-shadow: 0 12px 30px rgba(0,0,0,0.35); display: none; min-height: 540px; }
+    .slide-preview.activa { display: block; }
+    .slide-header-line { border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="deck-wrap">
+    <div class="d-flex justify-content-between align-items-center text-white mb-3">
+      <div class="fw-bold">${cfg.titulo} — ${cfg.periodo}</div>
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-light" onclick="cambiarSlide(-1)">◀ Anterior</button>
+        <span id="indSlide" class="small fw-semibold">1 / ${laminas.length}</span>
+        <button class="btn btn-sm btn-warning fw-bold" onclick="cambiarSlide(1)">Siguiente ▶</button>
+      </div>
+    </div>
+    ${laminas.join("\n")}
+  </div>
+  <script>
+    let idx = 0;
+    const slides = document.querySelectorAll('.slide-preview');
+    function mostrar() {
+      slides.forEach((s, i) => s.classList.toggle('activa', i === idx));
+      document.getElementById('indSlide').textContent = (idx + 1) + ' / ' + slides.length;
+    }
+    function cambiarSlide(d) {
+      if (!slides.length) return;
+      idx = (idx + d + slides.length) % slides.length;
+      mostrar();
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') cambiarSlide(1);
+      if (e.key === 'ArrowLeft') cambiarSlide(-1);
+    });
+    mostrar();
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function descargarPdfDirecto() {
+      const elemento = document.getElementById("areaDocumentoPdf");
+      const opciones = {
+        margin: 8,
+        filename: "Informe_Observatorio_IPOSTEL.pdf",
+        image: { type: "jpeg", quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "letter", orientation: "portrait" }
+      };
+      if (typeof html2pdf !== "undefined") {
+        html2pdf().set(opciones).from(elemento).save();
+      } else {
+        window.print();
+      }
+    }
+
+    function descargarSlidesHtmlDirecto() {
+      const cfg = obtenerDatosFormularioEmision();
+      const htmlSlides = construirArchivoSlidesInteractivo(cfg);
+      const blob = new Blob([htmlSlides], { type: "text/html;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Presentacion_Slides_IPOSTEL.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function generarYEnviarPdfSlidesGmail() {
+      const destinatarios = document.getElementById("correosDestino").value.trim();
+      const asunto = document.getElementById("asuntoInforme").value.trim() || "Informe Ejecutivo — Observatorio IPOSTEL";
+      if (!destinatarios) {
+        Swal.fire("Atención", "Indica al menos un correo destinatario de Gmail.", "warning");
         return;
       }
 
-      const top15 = filtrarCortePrincipal().slice(0, 15);
-      const cuerpo = `Estimados,\n\nInforme (${frecuencia} · ${alcance}) del Observatorio Estadístico IPOSTEL:\n\n` +
-        top15.map(x => `- ${x.codigo} (${x.nombre}): ${x.sinDato ? "Sin dato" : x.valor + " / " + x.meta + " [" + x.cumplimiento + "%]"} · Estrategia: ${generarDofaParaKpi(x).estrategia}`).join("\n");
+      const btn = document.getElementById("btnEnviarTodoGmail");
+      const badge = document.getElementById("badgeEstadoEmision");
+      btn.disabled = true;
+      badge.className = "badge bg-warning text-dark";
+      badge.textContent = "Generando PDF + Slides y remitiendo vía Gmail...";
 
-      fetch(URL_APPS_SCRIPT, {
-        method: "POST",
-        body: JSON.stringify({ accion: "enviarInformeSlides", destinatarios: correos, asunto, frecuencia, alcance, cuerpo }),
-        headers: { "Content-Type": "text/plain;charset=utf-8" }
-      })
-      .then(r => r.json())
-      .then(resp => {
-        if (resp && resp.exito) {
-          Swal.fire("¡Enviado!", "El informe ha sido remitido a los correos indicados.", "success");
-        } else {
-          window.location.href = `mailto:${encodeURIComponent(correos)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+      try {
+        const cfg = obtenerDatosFormularioEmision();
+        const slidesHtml = construirArchivoSlidesInteractivo(cfg);
+        let pdfBase64 = "";
+
+        if (typeof html2pdf !== "undefined") {
+          const elemento = document.getElementById("areaDocumentoPdf");
+          const pdfDataUri = await html2pdf()
+            .set({
+              margin: 8,
+              image: { type: "jpeg", quality: 0.92 },
+              html2canvas: { scale: 1.6, useCORS: true },
+              jsPDF: { unit: "mm", format: "letter", orientation: "portrait" }
+            })
+            .from(elemento)
+            .outputPdf("datauristring");
+          pdfBase64 = (pdfDataUri.split(",")[1]) || "";
         }
-      })
-      .catch(() => {
-        window.location.href = `mailto:${encodeURIComponent(correos)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
-      });
+
+        const cuerpoTexto = `${cfg.titulo}\nPeríodo: ${cfg.periodo}\nEmitido por: ${cfg.autor}\n\n${cfg.resumen}\n\nSe adjunta el Informe Ejecutivo en PDF y la Presentación Interactiva Tipo Slides.`;
+
+        const resp = await fetch(URL_APPS_SCRIPT, {
+          method: "POST",
+          body: JSON.stringify({
+            accion: "enviarInformeCompletoGmail",
+            destinatarios,
+            asunto,
+            cuerpoTexto,
+            pdfBase64,
+            nombrePdf: "Informe_Observatorio_IPOSTEL.pdf",
+            slidesHtml,
+            nombreSlides: "Presentacion_Slides_IPOSTEL.html"
+          }),
+          headers: { "Content-Type": "text/plain;charset=utf-8" }
+        });
+
+        const data = await resp.json();
+        if (data && data.exito) {
+          badge.className = "badge bg-success";
+          badge.textContent = "Remitido vía Gmail";
+          Swal.fire("¡Remitido vía Gmail!", data.mensaje || "Se envió el correo con el PDF y los Slides adjuntos.", "success");
+        } else {
+          throw new Error((data && data.mensaje) || "El servicio Apps Script no confirmó el envío.");
+        }
+      } catch (err) {
+        badge.className = "badge bg-danger";
+        badge.textContent = "Error al remitir";
+        Swal.fire(
+          "No se pudo enviar automáticamente",
+          `Verifica que hayas actualizado Code.gs en Apps Script con la acción "enviarInformeCompletoGmail". Mientras tanto puedes descargar el PDF y los Slides con los botones contiguos. (${err.message})`,
+          "error"
+        );
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function exportarCsvActual() {
@@ -1653,11 +2112,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      poblarFiltrosGenerales();
-      renderizarPrincipalesIpostel();
-      renderizarDiagnosticoDirecciones();
-      renderizarGobernanzaYMatriz();
-      cargarProgramacionCorreoObs();
+      refrescarTodoElObservatorio();
     });
   </script>
 </body>
