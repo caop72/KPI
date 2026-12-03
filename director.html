@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Indicadores por Dirección - IPOSTEL</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="catalogo.js"></script>
+
+  <style>
+    :root {
+      --ipostel-azul: #0d1b5e;
+      --ipostel-azul-2: #1e3a8a;
+      --ipostel-vino: #8b1538;
+      --ipostel-cyan: #00d2ff;
+    }
+
+    body {
+      background-color: #f3f6fb;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+    }
+
+    .flag-bar {
+      height: 5px;
+      background: linear-gradient(to right, #FFCC00 33%, #0033A0 33%, #0033A0 66%, #EF3340 66%);
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, var(--ipostel-azul) 0%, var(--ipostel-azul-2) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(13, 27, 94, 0.22);
+    }
+
+    .panel-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .kpi-mini {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .codigo-pill {
+      font-family: 'Consolas', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: #eef2ff;
+      color: var(--ipostel-azul);
+      padding: 2px 7px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="flag-bar"></div>
+
+  <header class="top-bar py-3 px-4 mb-4">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="text-uppercase small fw-semibold" style="color: var(--ipostel-cyan); letter-spacing: 2px;">
+          Mesa de Carga y Seguimiento — IPOSTEL
+        </div>
+        <h4 class="fw-bold mb-0">Panel de Direcciones — Reporte de Indicadores</h4>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge bg-info text-dark px-3 py-2 fw-semibold" id="badgeVentanaCarga">
+          <i class="bi bi-calendar-check me-1"></i> Ventana: —
+        </span>
+        <button type="button" class="btn btn-outline-light btn-sm" onclick="sincronizarAppsScript()">
+          <i class="bi bi-cloud-upload me-1"></i> Sincronizar
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="cerrarSesion()">
+          <i class="bi bi-box-arrow-right me-1"></i> Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-fluid px-4 pb-5" style="max-width: 1420px;">
+
+    <!-- SELECTOR DE DIRECCIÓN ACTIVA -->
+    <section class="panel-card p-3 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-6">
+          <label for="selDireccionActiva" class="form-label small fw-bold text-primary mb-1">
+            <i class="bi bi-building me-1"></i> Dirección Responsable Activa
+          </label>
+          <select id="selDireccionActiva" class="form-select form-select-sm" onchange="cambiarDireccionActiva()">
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="fDirTxt" class="form-label small fw-semibold mb-1">Buscar Indicador</label>
+          <input type="text" id="fDirTxt" class="form-control form-control-sm" placeholder="Código o nombre..." oninput="renderizarVistaDireccion()">
+        </div>
+        <div class="col-md-3">
+          <label for="fDirEstado" class="form-label small fw-semibold mb-1">Estado de Carga</label>
+          <select id="fDirEstado" class="form-select form-select-sm" onchange="renderizarVistaDireccion()">
+            <option value="TODOS">Todos</option>
+            <option value="CARGADO">Con dato registrado</option>
+            <option value="SIN_DATO">Sin dato registrado</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESUMEN DE LA DIRECCIÓN -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="kpi-mini border-start border-4 border-primary">
+          <div class="text-muted small fw-semibold">KPIs Asignados</div>
+          <div class="fs-3 fw-bold text-primary" id="statDirTotalKpis">0</div>
+          <div class="small text-secondary">Bajo responsabilidad de la dirección</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-mini border-start border-4 border-success">
+          <div class="text-muted small fw-semibold">Reportados en Corte</div>
+          <div class="fs-3 fw-bold text-success" id="statDirReportados">0</div>
+          <div class="small text-secondary" id="statDirPctCarga">0% de avance de carga</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-mini border-start border-4 border-secondary">
+          <div class="text-muted small fw-semibold">Pendientes / Sin Dato</div>
+          <div class="fs-3 fw-bold text-secondary" id="statDirSinDato">0</div>
+          <div class="small text-secondary">Requieren registro o justificación</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-mini border-start border-4 border-info">
+          <div class="text-muted small fw-semibold">Cumplimiento Promedio</div>
+          <div class="fs-3 fw-bold text-info" id="statDirPromCump">0.0%</div>
+          <div class="small text-secondary" id="statDirCommits">0 registros guardados</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULARIO DE CARGA / ACTUALIZACIÓN DE KPI -->
+    <section class="panel-card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h5 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
+            <i class="bi bi-pencil-square me-1"></i> Registrar o Actualizar Valor de Indicador
+          </h5>
+          <div class="small text-muted">
+            Los datos guardados se almacenan por dirección y quedan disponibles para el Observatorio Estadístico.
+          </div>
+        </div>
+        <span class="badge bg-primary" id="badgeDirCodigoActivo">Sin selección</span>
+      </div>
+
+      <form id="formCargaKpi" onsubmit="guardarRegistroKpi(event)">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label for="selKpiCarga" class="form-label small fw-semibold">Indicador (KPI) *</label>
+            <select id="selKpiCarga" class="form-select form-select-sm" required onchange="cargarDatosEnFormulario()"></select>
+          </div>
+          <div class="col-md-2">
+            <label for="inPeriodoDato" class="form-label small fw-semibold">Período / Corte *</label>
+            <input type="text" id="inPeriodoDato" class="form-control form-control-sm" placeholder="Ej. 2026-12" required>
+          </div>
+          <div class="col-md-2">
+            <label for="inMetaKpi" class="form-label small fw-semibold">Meta *</label>
+            <input type="number" step="any" id="inMetaKpi" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-md-3">
+            <label for="inValorKpi" class="form-label small fw-semibold">Valor Real Reportado</label>
+            <input type="number" step="any" id="inValorKpi" class="form-control form-control-sm" placeholder="Vacío si no hay dato">
+          </div>
+
+          <div class="col-md-4">
+            <label for="inFuenteSustento" class="form-label small fw-semibold">Fuente / Sustento Documental</label>
+            <input type="text" id="inFuenteSustento" class="form-control form-control-sm" placeholder="Sistema, planilla, acta o soporte...">
+          </div>
+          <div class="col-md-5">
+            <label for="inObservacionesKpi" class="form-label small fw-semibold">Observaciones / Justificación</label>
+            <input type="text" id="inObservacionesKpi" class="form-control form-control-sm" placeholder="Notas operativas, variaciones o causas...">
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check mb-1">
+              <input class="form-check-input" type="checkbox" id="chkSinDatoKpi" onchange="toggleSinDatoInput()">
+              <label class="form-check-label small fw-semibold" for="chkSinDatoKpi">
+                Marcar explícitamente como Sin dato
+              </label>
+            </div>
+          </div>
+
+          <div class="col-12 d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="limpiarFormularioCarga()">
+              Limpiar
+            </button>
+            <button type="submit" class="btn btn-primary btn-sm fw-semibold px-4">
+              <i class="bi bi-check2-circle me-1"></i> Guardar Registro del Indicador
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- TABLA DE INDICADORES DE LA DIRECCIÓN + COMPROMISOS -->
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <section class="panel-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h6 class="fw-bold text-primary mb-0">
+                <i class="bi bi-table me-1"></i> Indicadores Asignados a la Dirección
+              </h6>
+              <div class="small text-muted">Haz clic en "Editar" para cargar o actualizar un indicador.</div>
+            </div>
+            <span class="badge bg-primary" id="badgeConteoTablaDir">0 KPIs</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th>Código</th>
+                  <th>Indicador</th>
+                  <th>Valor / Meta</th>
+                  <th>Cumpl.</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyKpisDireccion"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-lg-4">
+        <section class="panel-card p-4 mb-4">
+          <h6 class="fw-bold text-primary mb-2">
+            <i class="bi bi-clipboard-check me-1"></i> Compromisos y Observaciones Registradas
+          </h6>
+          <div id="listaCompromisosDireccion" class="small text-muted">Sin compromisos registrados para esta dirección.</div>
+        </section>
+
+        <section class="panel-card p-4">
+          <h6 class="fw-bold text-primary mb-2">
+            <i class="bi bi-clock-history me-1"></i> Bitácora Reciente de Carga
+          </h6>
+          <div id="bitacoraCargaDireccion" class="small text-muted">Sin registros guardados en este corte.</div>
+        </section>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
+    const OBS_COMPROMISOS_KEY = "ipostel_obs_compromisos_dir_v1";
+    const OBS_CUSTOM_KPIS_KEY = "ipostel_obs_custom_kpis_v1";
+
+    let direccionActual = "";
+
+    function cerrarSesion() {
+      sessionStorage.clear();
+      window.location.href = "index.html";
+    }
+
+    function norm(v) {
+      return (v || "").toString().trim().toLowerCase();
+    }
+
+    function slugDireccion(dir) {
+      return "ipostel_dir_" + norm(dir)
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+    }
+
+    function leerJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function obtenerCatalogoTotal() {
+      const base = (typeof CATALOGO !== "undefined" && Array.isArray(CATALOGO)) ? CATALOGO : [];
+      const custom = leerJsonStorage(OBS_CUSTOM_KPIS_KEY, []);
+      return [...base, ...custom];
+    }
+
+    function leerEstadoDireccion(dir) {
+      const key = slugDireccion(dir);
+      const data = leerJsonStorage(key, null);
+      if (data && typeof data === "object") {
+        return {
+          direccion: data.direccion || dir,
+          asumidos: Array.isArray(data.asumidos) ? data.asumidos : [],
+          commits: Array.isArray(data.commits) ? data.commits : [],
+          estados: (data.estados && typeof data.estados === "object") ? data.estados : {}
+        };
+      }
+      return {
+        direccion: dir,
+        asumidos: [],
+        commits: [],
+        estados: {}
+      };
+    }
+
+    function guardarEstadoDireccion(dir, estadoObj) {
+      const key = slugDireccion(dir);
+      localStorage.setItem(key, JSON.stringify({
+        direccion: dir,
+        asumidos: estadoObj.asumidos || [],
+        commits: estadoObj.commits || [],
+        estados: estadoObj.estados || {}
+      }));
+    }
+
+    function obtenerDireccionesDisponibles() {
+      const catalogo = obtenerCatalogoTotal();
+      const setDirs = new Set(
+        catalogo
+          .map(k => (k.direccionBase || "").trim())
+          .filter(d => d && d !== "Sin Asignación")
+      );
+
+      const sesionDir = (sessionStorage.getItem("direccion") || sessionStorage.getItem("unidad") || "").trim();
+      if (sesionDir && sesionDir !== "Sin Asignación") {
+        setDirs.add(sesionDir);
+      }
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith("ipostel_dir_")) continue;
+        const d = leerJsonStorage(k, null);
+        const nombre = (d && (d.direccion || (d.commits && d.commits[0]?.autor))) || "";
+        if (nombre && nombre !== "Sin Asignación") setDirs.add(nombre);
+      }
+
+      return [...setDirs].sort();
+    }
+
+    function poblarSelectorDirecciones() {
+      const dirs = obtenerDireccionesDisponibles();
+      const sel = document.getElementById("selDireccionActiva");
+      if (!dirs.length) {
+        sel.innerHTML = `<option value="">Sin direcciones configuradas</option>`;
+        direccionActual = "";
+        return;
+      }
+
+      const sesionDir = (sessionStorage.getItem("direccion") || sessionStorage.getItem("unidad") || "").trim();
+      const inicial = direccionActual && dirs.includes(direccionActual)
+        ? direccionActual
+        : (sesionDir && dirs.includes(sesionDir) ? sesionDir : dirs[0]);
+
+      direccionActual = inicial;
+      sel.innerHTML = dirs.map(d => `<option value="${d}">${d}</option>`).join("");
+      sel.value = direccionActual;
+    }
+
+    function cambiarDireccionActiva() {
+      direccionActual = document.getElementById("selDireccionActiva").value || "";
+      renderizarVistaDireccion();
+    }
+
+    function obtenerKpisDeDireccion(dir) {
+      if (!dir) return [];
+      const catalogo = obtenerCatalogoTotal();
+      const storeDir = leerEstadoDireccion(dir);
+
+      return catalogo
+        .filter(item => {
+          const est = storeDir.estados[item.codigo];
+          const asignadoPorCatalogo = norm(item.direccionBase) === norm(dir);
+          const asignadoPorReporte = norm(est?.direccionReporte) === norm(dir) || Boolean(est);
+          const asumido = storeDir.asumidos.includes(item.codigo);
+          return asignadoPorCatalogo || asignadoPorReporte || asumido;
+        })
+        .map(item => {
+          const est = storeDir.estados[item.codigo] || {};
+          const esCustom = Boolean(item.esPersonalizado);
+
+          const tieneValorOverride = est.sinDato !== true
+            && est.ultimoValor !== undefined
+            && est.ultimoValor !== null
+            && est.ultimoValor !== ""
+            && !Number.isNaN(Number(est.ultimoValor));
+
+          const tieneValorCustom = esCustom
+            && est.sinDato !== true
+            && item.valorInicial !== undefined
+            && item.valorInicial !== null
+            && item.valorInicial !== ""
+            && !Number.isNaN(Number(item.valorInicial));
+
+          const sinDato = !(tieneValorOverride || tieneValorCustom);
+          const valor = sinDato
+            ? null
+            : (tieneValorOverride ? Number(est.ultimoValor) : Number(item.valorInicial));
+
+          const metaRaw = est.meta !== undefined && est.meta !== null && est.meta !== ""
+            ? Number(est.meta)
+            : (esCustom && item.metaInicial !== undefined && item.metaInicial !== null && item.metaInicial !== ""
+                ? Number(item.metaInicial)
+                : 0);
+
+          const meta = !Number.isNaN(metaRaw) && metaRaw > 0 ? metaRaw : 0;
+          const cumplimiento = (!sinDato && meta > 0)
+            ? +((valor / meta) * 100).toFixed(1)
+            : 0;
+
+          return {
+            ...item,
+            sinDato,
+            valor,
+            meta,
+            cumplimiento,
+            periodoDato: est.periodoDato || "",
+            fuente: est.fuente || "",
+            observaciones: est.observaciones || "",
+            fechaActualizacion: est.fechaActualizacion || ""
+          };
+        });
+    }
+
+    function actualizarBadgeVentana() {
+      const dia = new Date().getDate();
+      const badge = document.getElementById("badgeVentanaCarga");
+      if (dia <= 5) {
+        badge.className = "badge bg-success px-3 py-2 fw-semibold";
+        badge.innerHTML = `<i class="bi bi-calendar-check me-1"></i> Día ${dia} · Ventana Verde (Días 1–5)`;
+      } else if (dia <= 9) {
+        badge.className = "badge bg-warning text-dark px-3 py-2 fw-semibold";
+        badge.innerHTML = `<i class="bi bi-exclamation-triangle me-1"></i> Día ${dia} · Tramo Amarillo (Días 6–9)`;
+      } else {
+        badge.className = "badge bg-danger px-3 py-2 fw-semibold";
+        badge.innerHTML = `<i class="bi bi-exclamation-octagon me-1"></i> Día ${dia} · Fuera de Ventana Verde`;
+      }
+    }
+
+    function poblarSelectorKpisCarga(kpisDir) {
+      const sel = document.getElementById("selKpiCarga");
+      const prev = sel.value;
+      if (!kpisDir.length) {
+        sel.innerHTML = `<option value="">Sin indicadores asignados</option>`;
+        document.getElementById("badgeDirCodigoActivo").textContent = "Sin KPI";
+        return;
+      }
+      sel.innerHTML = kpisDir.map(k => `<option value="${k.codigo}">${k.codigo} — ${k.nombre}</option>`).join("");
+      if (prev && kpisDir.some(k => k.codigo === prev)) {
+        sel.value = prev;
+      }
+      cargarDatosEnFormulario();
+    }
+
+    function cargarDatosEnFormulario() {
+      const codigo = document.getElementById("selKpiCarga").value;
+      const kpisDir = obtenerKpisDeDireccion(direccionActual);
+      const item = kpisDir.find(k => k.codigo === codigo);
+      const badge = document.getElementById("badgeDirCodigoActivo");
+
+      if (!item) {
+        badge.textContent = "Sin selección";
+        return;
+      }
+
+      badge.textContent = `${item.codigo} · ${item.unidad || "Unidad"}`;
+      document.getElementById("inPeriodoDato").value = item.periodoDato || "";
+      document.getElementById("inMetaKpi").value = item.meta > 0 ? item.meta : "";
+      document.getElementById("chkSinDatoKpi").checked = Boolean(item.sinDato);
+      document.getElementById("inValorKpi").value = item.sinDato || item.valor === null ? "" : item.valor;
+      document.getElementById("inFuenteSustento").value = item.fuente || "";
+      document.getElementById("inObservacionesKpi").value = item.observaciones || "";
+      toggleSinDatoInput();
+    }
+
+    function toggleSinDatoInput() {
+      const marcado = document.getElementById("chkSinDatoKpi").checked;
+      const inputValor = document.getElementById("inValorKpi");
+      inputValor.disabled = marcado;
+      if (marcado) inputValor.value = "";
+    }
+
+    function limpiarFormularioCarga() {
+      document.getElementById("inPeriodoDato").value = "";
+      document.getElementById("inMetaKpi").value = "";
+      document.getElementById("inValorKpi").value = "";
+      document.getElementById("inFuenteSustento").value = "";
+      document.getElementById("inObservacionesKpi").value = "";
+      document.getElementById("chkSinDatoKpi").checked = false;
+      toggleSinDatoInput();
+    }
+
+    function guardarRegistroKpi(e) {
+      e.preventDefault();
+      if (!direccionActual) {
+        Swal.fire("Atención", "Selecciona una dirección responsable.", "warning");
+        return;
+      }
+
+      const codigo = document.getElementById("selKpiCarga").value;
+      if (!codigo) {
+        Swal.fire("Atención", "No hay un indicador seleccionado.", "warning");
+        return;
+      }
+
+      const periodoDato = document.getElementById("inPeriodoDato").value.trim();
+      const metaVal = Number(document.getElementById("inMetaKpi").value);
+      const sinDato = document.getElementById("chkSinDatoKpi").checked;
+      const valRaw = document.getElementById("inValorKpi").value.trim();
+      const fuente = document.getElementById("inFuenteSustento").value.trim();
+      const observaciones = document.getElementById("inObservacionesKpi").value.trim();
+
+      if (!sinDato && (valRaw === "" || Number.isNaN(Number(valRaw)))) {
+        Swal.fire("Dato faltante", "Ingresa un valor numérico o marca la opción 'Sin dato'.", "warning");
+        return;
+      }
+
+      const store = leerEstadoDireccion(direccionActual);
+      if (!store.asumidos.includes(codigo)) {
+        store.asumidos.push(codigo);
+      }
+
+      const fechaActualizacion = new Date().toLocaleString("es-VE");
+      store.estados[codigo] = {
+        ...(store.estados[codigo] || {}),
+        direccionReporte: direccionActual,
+        periodoDato,
+        meta: !Number.isNaN(metaVal) && metaVal > 0 ? metaVal : 0,
+        sinDato: sinDato,
+        ultimoValor: sinDato ? null : Number(valRaw),
+        fuente,
+        observaciones,
+        sustento: fuente || observaciones,
+        fechaActualizacion
+      };
+
+      store.commits.unshift({
+        autor: direccionActual,
+        codigo,
+        periodo: periodoDato,
+        sinDato,
+        valor: sinDato ? null : Number(valRaw),
+        fecha: fechaActualizacion
+      });
+
+      guardarEstadoDireccion(direccionActual, store);
+      renderizarVistaDireccion();
+      Swal.fire("Guardado", `Registro de ${codigo} actualizado para ${direccionActual}.`, "success");
+    }
+
+    function seleccionarKpiParaEditar(codigo) {
+      const sel = document.getElementById("selKpiCarga");
+      if (sel) {
+        sel.value = codigo;
+        cargarDatosEnFormulario();
+        document.getElementById("formCargaKpi").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function renderizarVistaDireccion() {
+      actualizarBadgeVentana();
+      const kpisDir = obtenerKpisDeDireccion(direccionActual);
+      poblarSelectorKpisCarga(kpisDir);
+
+      const txt = norm(document.getElementById("fDirTxt").value);
+      const estFiltro = document.getElementById("fDirEstado").value;
+      const store = leerEstadoDireccion(direccionActual);
+
+      const reportados = kpisDir.filter(k => !k.sinDato);
+      const sinDatoCount = kpisDir.filter(k => k.sinDato).length;
+      const pctCarga = kpisDir.length ? Math.round((reportados.length / kpisDir.length) * 100) : 0;
+      const promCump = reportados.length
+        ? (reportados.reduce((acc, item) => acc + item.cumplimiento, 0) / reportados.length).toFixed(1)
+        : "0.0";
+
+      document.getElementById("statDirTotalKpis").textContent = kpisDir.length;
+      document.getElementById("statDirReportados").textContent = reportados.length;
+      document.getElementById("statDirPctCarga").textContent = `${pctCarga}% de avance de carga`;
+      document.getElementById("statDirSinDato").textContent = sinDatoCount;
+      document.getElementById("statDirPromCump").textContent = `${promCump}%`;
+      document.getElementById("statDirCommits").textContent = `${store.commits.length} registros guardados`;
+
+      const filtrados = kpisDir.filter(item => {
+        if (estFiltro === "CARGADO" && item.sinDato) return false;
+        if (estFiltro === "SIN_DATO" && !item.sinDato) return false;
+        if (txt) {
+          const hit = norm(item.codigo).includes(txt) ||
+            norm(item.nombre).includes(txt) ||
+            norm(item.familia).includes(txt);
+          if (!hit) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("badgeConteoTablaDir").textContent = `${filtrados.length} KPIs`;
+
+      const tbody = document.getElementById("tbodyKpisDireccion");
+      tbody.innerHTML = filtrados.length === 0
+        ? `<tr><td colspan="6" class="text-center text-muted py-4">No hay indicadores que coincidan con el filtro.</td></tr>`
+        : filtrados.map(item => {
+            const badgeEstado = item.sinDato
+              ? `<span class="badge bg-secondary">Sin dato</span>`
+              : `<span class="badge bg-success">Cargado</span>`;
+            const valMetaTxt = item.sinDato
+              ? `— / ${item.meta || "—"}`
+              : `${item.valor} / ${item.meta || "—"}`;
+            const cumpTxt = item.sinDato ? "—" : `${item.cumplimiento}%`;
+
+            return `
+              <tr>
+                <td><span class="codigo-pill">${item.codigo}</span></td>
+                <td>
+                  <div class="fw-bold small">${item.nombre}</div>
+                  <div class="small text-muted">${item.familia || ""} · ${item.periodoDato || "Sin período"}</div>
+                </td>
+                <td class="small fw-semibold">${valMetaTxt}</td>
+                <td class="small fw-bold">${cumpTxt}</td>
+                <td>${badgeEstado}</td>
+                <td>
+                  <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" onclick="seleccionarKpiParaEditar('${item.codigo}')">
+                    <i class="bi bi-pencil me-1"></i> Editar
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join("");
+
+      const compStore = leerJsonStorage(OBS_COMPROMISOS_KEY, {});
+      const compsDir = compStore[direccionActual] || [];
+      document.getElementById("listaCompromisosDireccion").innerHTML = compsDir.length === 0
+        ? "Sin compromisos registrados para esta dirección."
+        : compsDir.map(c => `<div class="border-top pt-2 mt-2 text-dark"><strong>${c.fecha}:</strong> ${c.texto}</div>`).join("");
+
+      document.getElementById("bitacoraCargaDireccion").innerHTML = store.commits.length === 0
+        ? "Sin registros guardados en este corte."
+        : store.commits.slice(0, 6).map(c => `
+            <div class="border-top pt-2 mt-2 text-dark">
+              <strong>${c.codigo}</strong> (${c.periodo || "—"}) · ${c.sinDato ? "Sin dato" : c.valor}
+              <div class="text-muted" style="font-size: 0.76rem;">${c.fecha}</div>
+            </div>
+          `).join("");
+    }
+
+    async function sincronizarAppsScript() {
+      if (!direccionActual) return;
+      const store = leerEstadoDireccion(direccionActual);
+      try {
+        const resp = await fetch(URL_APPS_SCRIPT, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            accion: "guardarReporteDireccion",
+            direccion: direccionActual,
+            payload: store
+          })
+        });
+        const data = await resp.json();
+        if (data && data.exito) {
+          Swal.fire("Sincronizado", data.mensaje || "Datos enviados a Apps Script.", "success");
+        } else {
+          throw new Error((data && data.mensaje) || "Respuesta no confirmada.");
+        }
+      } catch (err) {
+        Swal.fire("Sin sincronización remota", `Los cambios quedan guardados localmente en este navegador. (${err.message})`, "info");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      poblarSelectorDirecciones();
+      renderizarVistaDireccion();
+    });
+  </script>
+</body>
+</html>
