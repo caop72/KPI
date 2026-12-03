@@ -1,2518 +1,4243 @@
-const PERIODICIDADES = ["Mensual", "Trimestral", "Semestral", "Anual"];
+/**
+ * CATALOGO.JS — Observatorio Estratégico Postal (IPOSTEL)
+ * Estructura consolidada: 15 KPIs Prioritarios + 210 Indicadores (21 familias x 10) = 225 Indicadores.
+ * Incluye responsables principales, corresponsables, reglas de consolidación y modo multidirección.
+ */
+export const CATALOGO_IPOSTEL = {
+  "meta": {
+    "institucion": "IPOSTEL",
+    "unidad": "Observatorio Estratégico Postal",
+    "version": "2026.2-CONSOLIDADO",
+    "totalIndicadores": 225,
+    "totalKpisPrioritarios": 15,
+    "totalCatalogoFamilia": 210,
+    "indicadoresPorFamiliaEstandar": 10,
+    "direccionesOmitidas": [
+      "AUDITORÍA INTERNA",
+      "DIRECCIÓN DE DESPACHO"
+    ],
+    "indicadoresMultidireccion": 180,
+    "indicadoresUnicaDireccion": 45
+  },
+  "lineamientosConsolidacion": {
+    "ventanaCargaMensualDias": 5,
+    "reglaSumaMacro": "Cuando un indicador mide el sector postal nacional completo, se separan y suman los componentes: Operador Público (IPOSTEL) + Operadores Privados habilitados.",
+    "reglaCrucesYIndices": "Cuando un indicador cruza volúmenes, tiempos, reclamaciones, cobertura territorial o índices compuestos (IVDP, HHI, SLA), cada Dirección aporta su insumo base y el Observatorio / Planificación consolida.",
+    "reglaSinDuplicidad": "Se mantienen 15 KPIs Prioritarios y 210 indicadores en 21 familias (10 por familia, sin OPV-LOG-009-A), sumando 225 indicadores."
+  },
+  "kpisPrioritarios": [
+    {
+      "codigo": "OPV-EST-01",
+      "indicador": "Envíos postales totales",
+      "unidad": "Objetos",
+      "frecuencia": "Mensual",
+      "objetivo": "Mide la escala del mercado y su evolución",
+      "esMultidireccion": true,
+      "modoConsolidacion": "SUMA_MACRO_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Suma Macro: Admisión/Operación IPOSTEL + Control Entrega CNC + Operadores Privados (Sector Postal)"
+    },
+    {
+      "codigo": "OPV-EST-02",
+      "indicador": "Variación interanual del tráfico",
+      "unidad": "%",
+      "frecuencia": "Mensual",
+      "objetivo": "Detecta crecimiento o contracción",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CALCULO_INTERANUAL_CONSOLIDADO",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Cálculo Interanual sobre serie consolidada (IPOSTEL + Privados)"
+    },
+    {
+      "codigo": "OPV-EST-03",
+      "indicador": "Paquetes movilizados",
+      "unidad": "Paquetes",
+      "frecuencia": "Mensual",
+      "objetivo": "Mide el segmento de mayor dinamismo",
+      "esMultidireccion": true,
+      "modoConsolidacion": "SUMA_MACRO_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Suma Macro: Paquetería IPOSTEL (Operativa/CNC) + Paquetería Privados (Sector Postal)"
+    },
+    {
+      "codigo": "OPV-EST-04",
+      "indicador": "Participación e-commerce en paquetería",
+      "unidad": "%",
+      "frecuencia": "Trimestral",
+      "objetivo": "Cuantifica la transformación digital de la demanda",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_PROPORCION_CONSOLIDADA",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Cruce: Volumen e-commerce comercial / total paquetería (IPOSTEL y Sector)"
+    },
+    {
+      "codigo": "OPV-EST-05",
+      "indicador": "Envíos internacionales",
+      "unidad": "Objetos",
+      "frecuencia": "Mensual",
+      "objetivo": "Mide integración postal transfronteriza",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_TRANSFRONTERIZA",
+      "responsablePrincipal": "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Flujos internacionales UPU/transfronterizos + Operación Centro Postal Internacional (CPI)"
+    },
+    {
+      "codigo": "OPV-EST-06",
+      "indicador": "Valor exportado vía postal",
+      "unidad": "USD / Bs",
+      "frecuencia": "Mensual",
+      "objetivo": "Mide aporte al comercio y MIPYMES",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_EXPORTACION",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "reglaConsolidacion": "Programa Exporta Fácil/MIPYMES + Declaraciones aduaneras CPI + Cooperación Internacional"
+    },
+    {
+      "codigo": "OPV-EST-07",
+      "indicador": "Operadores activos (MRW, ZOOM, ETC)",
+      "unidad": "Nº",
+      "frecuencia": "Trimestral",
+      "objetivo": "Mide profundidad y formalización del mercado",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Registro y habilitación de operadores privados activos"
+    },
+    {
+      "codigo": "OPV-EST-08",
+      "indicador": "Puntos postales operativos",
+      "unidad": "Nº",
+      "frecuencia": "Mensual",
+      "objetivo": "Mide capacidad física disponible",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_CAPACIDAD_OPERATIVIDAD",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Oficinas activas prestando servicio + Capacidad física instalada + Verificación operativa"
+    },
+    {
+      "codigo": "OPV-EST-09",
+      "indicador": "Población con cobertura postal",
+      "unidad": "%",
+      "frecuencia": "Semestral",
+      "objetivo": "Mide inclusión y acceso",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_DEMOGRAFICO_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Cruce demográfico INE con cobertura física de red pública (IPOSTEL) y privada"
+    },
+    {
+      "codigo": "OPV-EST-10",
+      "indicador": "Municipios con servicio postal",
+      "unidad": "% / Nº",
+      "frecuencia": "Semestral",
+      "objetivo": "Mide alcance territorial",
+      "esMultidireccion": true,
+      "modoConsolidacion": "UNION_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Unión territorial: Municipios cubiertos por IPOSTEL + Municipios cubiertos por privados"
+    },
+    {
+      "codigo": "OPV-EST-11",
+      "indicador": "Tiempo medio de entrega nacional",
+      "unidad": "Días",
+      "frecuencia": "Mensual",
+      "objetivo": "Mide rapidez del servicio",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Medición punta a punta (admisión a entrega) sobre tiempos de tránsito operativos"
+    },
+    {
+      "codigo": "OPV-EST-12",
+      "indicador": "Entregas dentro del plazo",
+      "unidad": "%",
+      "frecuencia": "Mensual",
+      "objetivo": "Mide confiabilidad",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Auditoría de cumplimiento de plazos/SLA sobre entregas ejecutadas"
+    },
+    {
+      "codigo": "OPV-EST-13",
+      "indicador": "Reclamos por 10.000 envíos",
+      "unidad": "Tasa",
+      "frecuencia": "Mensual",
+      "objetivo": "Normaliza problemas por volumen",
+      "esMultidireccion": true,
+      "modoConsolidacion": "TASA_NORMALIZADA_VOLUMEN",
+      "responsablePrincipal": "OFICINA DE ATENCIÓN AL CIUDADANO",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "OFICINA DE ATENCIÓN AL CIUDADANO",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Tasa: Reclamos formales (Atención al Ciudadano) / Volumen envíos e incidencias (CNC)"
+    },
+    {
+      "codigo": "OPV-EST-14",
+      "indicador": "Ingresos del sector postal",
+      "unidad": "Bs / USD",
+      "frecuencia": "Trimestral",
+      "objetivo": "Mide dimensión económica",
+      "esMultidireccion": true,
+      "modoConsolidacion": "SUMA_MACRO_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "reglaConsolidacion": "Suma Macro: Ingresos propios IPOSTEL (Adm. y Finanzas) + Ingresos Privados (Sector Postal)"
+    },
+    {
+      "codigo": "OPV-EST-15",
+      "indicador": "Índice Venezolano de Desarrollo Postal",
+      "unidad": "0-100",
+      "frecuencia": "Anual",
+      "objetivo": "Sintetiza confiabilidad, alcance, relevancia y resiliencia",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO_UPU",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "reglaConsolidacion": "Índice compuesto metodología UPU (2IPD) con insumos sectoriales e internacionales"
+    }
+  ],
+  "catalogoPorFamilia": [
+    {
+      "familia": "MER — Mercado y estructura",
+      "codigoFamilia": "MER",
+      "codigo": "OPV-MER-001",
+      "indicador": "Operadores postales registrados",
+      "unidad": "Número total de operadores registrados en el período",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_REGISTRO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "reglaConsolidacion": "Privados habilitados + Operador público"
+    },
+    {
+      "familia": "MER — Mercado y estructura",
+      "codigoFamilia": "MER",
+      "codigo": "OPV-MER-002",
+      "indicador": "Operadores postales activos",
+      "unidad": "Operadores que reportan actividad efectiva",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_ACTIVIDAD",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Operadores privados activos + Operatividad IPOSTEL"
+    },
+    {
+      "familia": "MER — Mercado y estructura",
+      "codigoFamilia": "MER",
+      "codigo": "OPV-MER-003",
+      "indicador": "Operadores públicos",
+      "unidad": "Operadores de naturaleza pública",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_PUBLICA",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Registro sectorial + Operación pública IPOSTEL"
+    },
+    {
+      "familia": "MER — Mercado y estructura",
+      "codigoFamilia": "MER",
+      "codigo": "OPV-MER-004",
+      "indicador": "Operadores privados",
+      "unidad": "Operadores de naturaleza privada",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Reporte directo regulatorio"
+    },
+    {
+      "familia": "MER — Mercado y estructura",
+      "codigoFamilia": "MER",
+      "codigo": "OPV-MER-005",
+      "indicador": "Operadores nacionales",
+      "unidad": "Operadores con alcance nacional",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Reporte directo regulatorio"
+    },
+    {
+      "familia": "MER — Mercado y estructura",
+      "codigoFamilia": "MER",
+      "codigo": "OPV-MER-006",
+      "indicador": "Operadores internacionales",
+      "unidad": "Operadores con servicios transfronterizos",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Reporte directo regulatorio"
+    },
+    {
+      "familia": "MER — Mercado y estructura",
+      "codigoFamilia": "MER",
+      "codigo": "OPV-MER-007",
+      "indicador": "Operadores courier/express",
+      "unidad": "Operadores de mensajería expresa/courier",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Reporte directo regulatorio"
+    },
+    {
+      "familia": "MER — Mercado y estructura",
+      "codigoFamilia": "MER",
+      "codigo": "OPV-MER-008",
+      "indicador": "Nuevas habilitaciones",
+      "unidad": "Altas regulatorias del período",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Reporte directo regulatorio"
+    },
+    {
+      "familia": "MER — Mercado y estructura",
+      "codigoFamilia": "MER",
+      "codigo": "OPV-MER-009",
+      "indicador": "Cesos o suspensiones",
+      "unidad": "Operadores que cesan o suspenden actividad",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Reporte directo regulatorio"
+    },
+    {
+      "familia": "MER — Mercado y estructura",
+      "codigoFamilia": "MER",
+      "codigo": "OPV-MER-010",
+      "indicador": "Índice de concentración del mercado",
+      "unidad": "Concentración por ingresos o envíos (HHI)",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_MERCADO_HHI",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Cálculo HHI con datos de mercado sectorial"
+    },
+    {
+      "familia": "INF — Infraestructura postal",
+      "codigoFamilia": "INF",
+      "codigo": "OPV-INF-001",
+      "indicador": "Oficinas postales totales",
+      "unidad": "Total de oficinas y sucursales físicas",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "SUMA_MACRO_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Suma: Sedes IPOSTEL + Oficinas privados"
+    },
+    {
+      "familia": "INF — Infraestructura postal",
+      "codigoFamilia": "INF",
+      "codigo": "OPV-INF-002",
+      "indicador": "Oficinas postales operativas",
+      "unidad": "Oficinas que prestan servicio",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_CAPACIDAD_OPERATIVIDAD",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Oficinas operativas IPOSTEL + Privados"
+    },
+    {
+      "familia": "INF — Infraestructura postal",
+      "codigoFamilia": "INF",
+      "codigo": "OPV-INF-003",
+      "indicador": "Agencias y puntos tercerizados",
+      "unidad": "Puntos atendidos por terceros",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Puntos tercerizados y aliados comerciales"
+    },
+    {
+      "familia": "INF — Infraestructura postal",
+      "codigoFamilia": "INF",
+      "codigo": "OPV-INF-004",
+      "indicador": "Centros de clasificación",
+      "unidad": "Instalaciones dedicadas a clasificación",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Catastro físico de centros de clasificación"
+    },
+    {
+      "familia": "INF — Infraestructura postal",
+      "codigoFamilia": "INF",
+      "codigo": "OPV-INF-005",
+      "indicador": "Centros de distribución",
+      "unidad": "Instalaciones de distribución final",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Catastro físico de centros de distribución"
+    },
+    {
+      "familia": "INF — Infraestructura postal",
+      "codigoFamilia": "INF",
+      "codigo": "OPV-INF-006",
+      "indicador": "Hubs logísticos",
+      "unidad": "Centros nodales de intercambio",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Catastro físico de hubs logísticos"
+    },
+    {
+      "familia": "INF — Infraestructura postal",
+      "codigoFamilia": "INF",
+      "codigo": "OPV-INF-007",
+      "indicador": "Oficinas de cambio internacional",
+      "unidad": "Instalaciones de intercambio postal exterior",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Operación del Centro Postal Internacional (CPI)"
+    },
+    {
+      "familia": "INF — Infraestructura postal",
+      "codigoFamilia": "INF",
+      "codigo": "OPV-INF-008",
+      "indicador": "Lockers y puntos automáticos",
+      "unidad": "Puntos automatizados de entrega/retiro",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_TECNICO_FISICO",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Plataforma automática TI + Ubicación física"
+    },
+    {
+      "familia": "INF — Infraestructura postal",
+      "codigoFamilia": "INF",
+      "codigo": "OPV-INF-009",
+      "indicador": "Vehículos operativos",
+      "unidad": "Flota activa para operaciones postales",
+      "frecuencia": "Semanal",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Flota activa operativa + Mantenimiento + Control"
+    },
+    {
+      "familia": "INF — Infraestructura postal",
+      "codigoFamilia": "INF",
+      "codigo": "OPV-INF-010",
+      "indicador": "Capacidad de procesamiento instalada",
+      "unidad": "Capacidad nominal de objetos por hora/día",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_CAPACIDAD_OPERATIVIDAD",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Capacidad nominal operativa y física instalada"
+    },
+    {
+      "familia": "COB — Cobertura y accesibilidad",
+      "codigoFamilia": "COB",
+      "codigo": "OPV-COB-001",
+      "indicador": "Población cubierta por servicios postales",
+      "unidad": "Habitantes dentro del área efectiva de servicio",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_DEMOGRAFICO_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Cruce poblacional INE + Red sectorial"
+    },
+    {
+      "familia": "COB — Cobertura y accesibilidad",
+      "codigoFamilia": "COB",
+      "codigo": "OPV-COB-002",
+      "indicador": "Porcentaje de población cubierta",
+      "unidad": "Población cubierta / población total",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_DEMOGRAFICO_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Porcentaje poblacional cubierto (Público + Privado)"
+    },
+    {
+      "familia": "COB — Cobertura y accesibilidad",
+      "codigoFamilia": "COB",
+      "codigo": "OPV-COB-003",
+      "indicador": "Municipios con cobertura",
+      "unidad": "Municipios con al menos un servicio postal activo",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "UNION_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Unión municipios IPOSTEL + Privados"
+    },
+    {
+      "familia": "COB — Cobertura y accesibilidad",
+      "codigoFamilia": "COB",
+      "codigo": "OPV-COB-004",
+      "indicador": "Municipios sin cobertura",
+      "unidad": "Municipios sin servicio postal activo",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "UNION_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "reglaConsolidacion": "Municipios sin cobertura pública ni privada"
+    },
+    {
+      "familia": "COB — Cobertura y accesibilidad",
+      "codigoFamilia": "COB",
+      "codigo": "OPV-COB-005",
+      "indicador": "Parroquias atendidas",
+      "unidad": "Parroquias con acceso efectivo",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "UNION_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Parroquias atendidas por red postal"
+    },
+    {
+      "familia": "COB — Cobertura y accesibilidad",
+      "codigoFamilia": "COB",
+      "codigo": "OPV-COB-006",
+      "indicador": "Cobertura urbana",
+      "unidad": "Población urbana cubierta",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_DEMOGRAFICO_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Cruce demográfico urbano + Red postal"
+    },
+    {
+      "familia": "COB — Cobertura y accesibilidad",
+      "codigoFamilia": "COB",
+      "codigo": "OPV-COB-007",
+      "indicador": "Cobertura rural",
+      "unidad": "Población rural cubierta",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_DEMOGRAFICO_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Cruce demográfico rural + Red postal"
+    },
+    {
+      "familia": "COB — Cobertura y accesibilidad",
+      "codigoFamilia": "COB",
+      "codigo": "OPV-COB-008",
+      "indicador": "Distancia media al punto postal más cercano",
+      "unidad": "Distancia promedio de población a punto postal",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_DEMOGRAFICO_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Análisis geoespacial de proximidad a puntos"
+    },
+    {
+      "familia": "COB — Cobertura y accesibilidad",
+      "codigoFamilia": "COB",
+      "codigo": "OPV-COB-009",
+      "indicador": "Población a menos de 5 km de un punto postal",
+      "unidad": "Accesibilidad de proximidad",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_DEMOGRAFICO_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Buffer geográfico <5 km de oficinas/puntos"
+    },
+    {
+      "familia": "COB — Cobertura y accesibilidad",
+      "codigoFamilia": "COB",
+      "codigo": "OPV-COB-010",
+      "indicador": "Índice de accesibilidad postal territorial",
+      "unidad": "Índice compuesto de cobertura, distancia y oferta",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Índice compuesto territorial de accesibilidad"
+    },
+    {
+      "familia": "TRA — Tráfico postal",
+      "codigoFamilia": "TRA",
+      "codigo": "OPV-TRA-001",
+      "indicador": "Objetos postales totales",
+      "unidad": "Total de objetos admitidos/procesados",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "SUMA_MACRO_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Suma Macro: Admisión/Entrega IPOSTEL + Privados"
+    },
+    {
+      "familia": "TRA — Tráfico postal",
+      "codigoFamilia": "TRA",
+      "codigo": "OPV-TRA-002",
+      "indicador": "Cartas ordinarias",
+      "unidad": "Cartas ordinarias movilizadas",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Admisión operativa + Control entrega"
+    },
+    {
+      "familia": "TRA — Tráfico postal",
+      "codigoFamilia": "TRA",
+      "codigo": "OPV-TRA-003",
+      "indicador": "Cartas certificadas/registradas",
+      "unidad": "Correspondencia con registro o certificación",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Admisión certificada + Trazabilidad entrega"
+    },
+    {
+      "familia": "TRA — Tráfico postal",
+      "codigoFamilia": "TRA",
+      "codigo": "OPV-TRA-004",
+      "indicador": "Documentos",
+      "unidad": "Documentos movilizados fuera de categoría carta",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Admisión documentos + Control entrega"
+    },
+    {
+      "familia": "TRA — Tráfico postal",
+      "codigoFamilia": "TRA",
+      "codigo": "OPV-TRA-005",
+      "indicador": "Encomiendas postales",
+      "unidad": "Encomiendas movilizadas",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Admisión encomiendas + Control entrega"
+    },
+    {
+      "familia": "TRA — Tráfico postal",
+      "codigoFamilia": "TRA",
+      "codigo": "OPV-TRA-006",
+      "indicador": "Paquetes",
+      "unidad": "Paquetes movilizados",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "SUMA_MACRO_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Suma Macro: Paquetes IPOSTEL + Privados"
+    },
+    {
+      "familia": "TRA — Tráfico postal",
+      "codigoFamilia": "TRA",
+      "codigo": "OPV-TRA-007",
+      "indicador": "Envíos express",
+      "unidad": "Objetos bajo promesa acelerada",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Admisión express + Control entrega acelerada"
+    },
+    {
+      "familia": "TRA — Tráfico postal",
+      "codigoFamilia": "TRA",
+      "codigo": "OPV-TRA-008",
+      "indicador": "Envíos nacionales",
+      "unidad": "Objetos origen/destino Venezuela",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Tráfico nacional admitido y entregado"
+    },
+    {
+      "familia": "TRA — Tráfico postal",
+      "codigoFamilia": "TRA",
+      "codigo": "OPV-TRA-009",
+      "indicador": "Envíos de importación",
+      "unidad": "Objetos recibidos desde el exterior",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_TRANSFRONTERIZA",
+      "responsablePrincipal": "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Despachos internacionales recibidos (UPU/CPI)"
+    },
+    {
+      "familia": "TRA — Tráfico postal",
+      "codigoFamilia": "TRA",
+      "codigo": "OPV-TRA-010",
+      "indicador": "Envíos de exportación",
+      "unidad": "Objetos despachados al exterior",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_TRANSFRONTERIZA",
+      "responsablePrincipal": "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Despachos internacionales expedidos (UPU/CPI)"
+    },
+    {
+      "familia": "PAQ — Paquetería y última milla",
+      "codigoFamilia": "PAQ",
+      "codigo": "OPV-PAQ-001",
+      "indicador": "Paquetes nacionales entregados",
+      "unidad": "Paquetes con origen/destino nacional entregados",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Paquetes nacionales procesados y entregados"
+    },
+    {
+      "familia": "PAQ — Paquetería y última milla",
+      "codigoFamilia": "PAQ",
+      "codigo": "OPV-PAQ-002",
+      "indicador": "Paquetes internacionales recibidos",
+      "unidad": "Paquetes internacionales de entrada",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_TRANSFRONTERIZA",
+      "responsablePrincipal": "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Paquetes internacionales entrada (UPU/CPI)"
+    },
+    {
+      "familia": "PAQ — Paquetería y última milla",
+      "codigoFamilia": "PAQ",
+      "codigo": "OPV-PAQ-003",
+      "indicador": "Paquetes internacionales expedidos",
+      "unidad": "Paquetes internacionales de salida",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_TRANSFRONTERIZA",
+      "responsablePrincipal": "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Paquetes internacionales salida (UPU/CPI)"
+    },
+    {
+      "familia": "PAQ — Paquetería y última milla",
+      "codigoFamilia": "PAQ",
+      "codigo": "OPV-PAQ-004",
+      "indicador": "Peso total de paquetería",
+      "unidad": "Peso agregado de paquetes",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Peso total admitido y movilizado"
+    },
+    {
+      "familia": "PAQ — Paquetería y última milla",
+      "codigoFamilia": "PAQ",
+      "codigo": "OPV-PAQ-005",
+      "indicador": "Peso promedio por paquete",
+      "unidad": "Peso total / paquetes",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Relación peso total / cantidad paquetes"
+    },
+    {
+      "familia": "PAQ — Paquetería y última milla",
+      "codigoFamilia": "PAQ",
+      "codigo": "OPV-PAQ-006",
+      "indicador": "Entregas de última milla",
+      "unidad": "Entregas realizadas en tramo final",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Ejecución operativa y control última milla"
+    },
+    {
+      "familia": "PAQ — Paquetería y última milla",
+      "codigoFamilia": "PAQ",
+      "codigo": "OPV-PAQ-007",
+      "indicador": "Entregas en primer intento",
+      "unidad": "Entregas exitosas en primer intento",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Control efectividad en primer intento"
+    },
+    {
+      "familia": "PAQ — Paquetería y última milla",
+      "codigoFamilia": "PAQ",
+      "codigo": "OPV-PAQ-008",
+      "indicador": "Entregas same-day",
+      "unidad": "Paquetes entregados el mismo día",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Control cumplimiento entrega mismo día"
+    },
+    {
+      "familia": "PAQ — Paquetería y última milla",
+      "codigoFamilia": "PAQ",
+      "codigo": "OPV-PAQ-009",
+      "indicador": "Entregas next-day",
+      "unidad": "Paquetes entregados al día siguiente",
+      "frecuencia": "Diarios",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Control cumplimiento entrega día siguiente"
+    },
+    {
+      "familia": "PAQ — Paquetería y última milla",
+      "codigoFamilia": "PAQ",
+      "codigo": "OPV-PAQ-010",
+      "indicador": "Tasa de devoluciones de paquetes",
+      "unidad": "Paquetes devueltos / paquetes admitidos",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "TASA_NORMALIZADA_VOLUMEN",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "OFICINA DE ATENCIÓN AL CIUDADANO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "OFICINA DE ATENCIÓN AL CIUDADANO"
+      ],
+      "reglaConsolidacion": "Devoluciones operativas + Causales reclamo"
+    },
+    {
+      "familia": "ECM — Comercio electrónico postal",
+      "codigoFamilia": "ECM",
+      "codigo": "OPV-ECM-001",
+      "indicador": "Paquetes asociados a e-commerce",
+      "unidad": "Paquetes identificados con compras electrónicas",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_COMERCIAL_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Clientes e-commerce + Volumen procesado"
+    },
+    {
+      "familia": "ECM — Comercio electrónico postal",
+      "codigoFamilia": "ECM",
+      "codigo": "OPV-ECM-002",
+      "indicador": "Participación e-commerce en paquetería",
+      "unidad": "Paquetes e-commerce / paquetes totales",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_PROPORCION_CONSOLIDADA",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Cruce paquetes e-commerce / paquetes totales"
+    },
+    {
+      "familia": "ECM — Comercio electrónico postal",
+      "codigoFamilia": "ECM",
+      "codigo": "OPV-ECM-003",
+      "indicador": "Crecimiento de paquetería e-commerce",
+      "unidad": "Variación interanual",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CALCULO_INTERANUAL_CONSOLIDADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "reglaConsolidacion": "Variación interanual segmento e-commerce"
+    },
+    {
+      "familia": "ECM — Comercio electrónico postal",
+      "codigoFamilia": "ECM",
+      "codigo": "OPV-ECM-004",
+      "indicador": "Comercios electrónicos usuarios de red postal",
+      "unidad": "Empresas e-commerce con uso postal",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Empresas e-commerce en IPOSTEL y sector"
+    },
+    {
+      "familia": "ECM — Comercio electrónico postal",
+      "codigoFamilia": "ECM",
+      "codigo": "OPV-ECM-005",
+      "indicador": "MIPYMES usuarias de servicios postales",
+      "unidad": "MIPYMES con envíos postales recurrentes",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "MIPYMES activas en IPOSTEL y sector"
+    },
+    {
+      "familia": "ECM — Comercio electrónico postal",
+      "codigoFamilia": "ECM",
+      "codigo": "OPV-ECM-006",
+      "indicador": "Órdenes e-commerce entregadas",
+      "unidad": "Pedidos electrónicos entregados por redes postales",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Órdenes e-commerce procesadas y entregadas"
+    },
+    {
+      "familia": "ECM — Comercio electrónico postal",
+      "codigoFamilia": "ECM",
+      "codigo": "OPV-ECM-007",
+      "indicador": "Tasa de entregas e-commerce exitosas",
+      "unidad": "Entregas e-commerce exitosas / intentos",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Efectividad de entrega e-commerce"
+    },
+    {
+      "familia": "ECM — Comercio electrónico postal",
+      "codigoFamilia": "ECM",
+      "codigo": "OPV-ECM-008",
+      "indicador": "Tasa de devolución e-commerce",
+      "unidad": "Devoluciones / órdenes e-commerce",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "TASA_NORMALIZADA_VOLUMEN",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Tasa devolución e-commerce por cliente/red"
+    },
+    {
+      "familia": "ECM — Comercio electrónico postal",
+      "codigoFamilia": "ECM",
+      "codigo": "OPV-ECM-009",
+      "indicador": "Tiempo medio de entrega e-commerce",
+      "unidad": "Promedio desde admisión hasta entrega",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Tiempo punta a punta flujo e-commerce"
+    },
+    {
+      "familia": "ECM — Comercio electrónico postal",
+      "codigoFamilia": "ECM",
+      "codigo": "OPV-ECM-010",
+      "indicador": "Índice de intensidad postal del e-commerce",
+      "unidad": "Paquetes e-commerce por 100 habitantes/usuarios",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Índice per cápita de intensidad e-commerce"
+    },
+    {
+      "familia": "CAL — Calidad y confiabilidad",
+      "codigoFamilia": "CAL",
+      "codigo": "OPV-CAL-001",
+      "indicador": "Tiempo medio de entrega nacional",
+      "unidad": "Promedio admisión-entrega nacional",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Tiempo promedio nacional admisión-entrega"
+    },
+    {
+      "familia": "CAL — Calidad y confiabilidad",
+      "codigoFamilia": "CAL",
+      "codigo": "OPV-CAL-002",
+      "indicador": "Tiempo medio local",
+      "unidad": "Promedio de entrega dentro del mismo municipio",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Tiempo promedio entrega intramunicipal"
+    },
+    {
+      "familia": "CAL — Calidad y confiabilidad",
+      "codigoFamilia": "CAL",
+      "codigo": "OPV-CAL-003",
+      "indicador": "Tiempo medio interurbano",
+      "unidad": "Promedio entre municipios/estados",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Tiempo promedio entrega interurbana/estadal"
+    },
+    {
+      "familia": "CAL — Calidad y confiabilidad",
+      "codigoFamilia": "CAL",
+      "codigo": "OPV-CAL-004",
+      "indicador": "Tiempo medio internacional",
+      "unidad": "Promedio de flujo internacional",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "reglaConsolidacion": "Tiempo promedio flujo transfronterizo"
+    },
+    {
+      "familia": "CAL — Calidad y confiabilidad",
+      "codigoFamilia": "CAL",
+      "codigo": "OPV-CAL-005",
+      "indicador": "Entregas dentro del plazo comprometido",
+      "unidad": "Entregas en plazo / entregas totales",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Cumplimiento SLA comprometido"
+    },
+    {
+      "familia": "CAL — Calidad y confiabilidad",
+      "codigoFamilia": "CAL",
+      "codigo": "OPV-CAL-006",
+      "indicador": "Entregas D+1",
+      "unidad": "Objetos entregados dentro de un día",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Entregas ejecutadas en D+1"
+    },
+    {
+      "familia": "CAL — Calidad y confiabilidad",
+      "codigoFamilia": "CAL",
+      "codigo": "OPV-CAL-007",
+      "indicador": "Entregas D+2",
+      "unidad": "Objetos entregados dentro de dos días",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Entregas ejecutadas en D+2"
+    },
+    {
+      "familia": "CAL — Calidad y confiabilidad",
+      "codigoFamilia": "CAL",
+      "codigo": "OPV-CAL-008",
+      "indicador": "Envíos entregados en buen estado",
+      "unidad": "Objetos sin daño / entregados",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "reglaConsolidacion": "Integridad física sin daños ni violaciones"
+    },
+    {
+      "familia": "CAL — Calidad y confiabilidad",
+      "codigoFamilia": "CAL",
+      "codigo": "OPV-CAL-009",
+      "indicador": "Tasa de pérdidas",
+      "unidad": "Objetos declarados perdidos / admitidos",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "TASA_NORMALIZADA_VOLUMEN",
+      "responsablePrincipal": "DIRECCIÓN DE SEGURIDAD POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE SEGURIDAD POSTAL",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Siniestros/pérdidas sobre total admitido"
+    },
+    {
+      "familia": "CAL — Calidad y confiabilidad",
+      "codigoFamilia": "CAL",
+      "codigo": "OPV-CAL-010",
+      "indicador": "Índice de confiabilidad postal",
+      "unidad": "Índice compuesto de plazo, integridad y trazabilidad",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "reglaConsolidacion": "Índice compuesto de confiabilidad postal"
+    },
+    {
+      "familia": "OPE — Operaciones y productividad",
+      "codigoFamilia": "OPE",
+      "codigo": "OPV-OPE-001",
+      "indicador": "Objetos procesados por trabajador",
+      "unidad": "Objetos procesados / personal operativo",
+      "frecuencia": "Semanal",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_RRHH",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN HUMANA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE GESTIÓN HUMANA"
+      ],
+      "reglaConsolidacion": "Volumen procesado / Plantilla operativa"
+    },
+    {
+      "familia": "OPE — Operaciones y productividad",
+      "codigoFamilia": "OPE",
+      "codigo": "OPV-OPE-002",
+      "indicador": "Objetos procesados por oficina",
+      "unidad": "Objetos / oficinas operativas",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_CAPACIDAD_OPERATIVIDAD",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Volumen procesado / Oficinas físicas activas"
+    },
+    {
+      "familia": "OPE — Operaciones y productividad",
+      "codigoFamilia": "OPE",
+      "codigo": "OPV-OPE-003",
+      "indicador": "Objetos procesados por hora",
+      "unidad": "Productividad horaria de centros",
+      "frecuencia": "Diario",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Productividad horaria en centros/turnos"
+    },
+    {
+      "familia": "OPE — Operaciones y productividad",
+      "codigoFamilia": "OPE",
+      "codigo": "OPV-OPE-004",
+      "indicador": "Utilización de capacidad instalada",
+      "unidad": "Volumen real / capacidad nominal",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_CAPACIDAD_OPERATIVIDAD",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Volumen real / Capacidad nominal instalada"
+    },
+    {
+      "familia": "OPE — Operaciones y productividad",
+      "codigoFamilia": "OPE",
+      "codigo": "OPV-OPE-005",
+      "indicador": "Clasificación automatizada",
+      "unidad": "Objetos clasificados automáticamente / total",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_TECNICO_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "reglaConsolidacion": "Procesamiento automatizado / Total objetos"
+    },
+    {
+      "familia": "OPE — Operaciones y productividad",
+      "codigoFamilia": "OPE",
+      "codigo": "OPV-OPE-006",
+      "indicador": "Envíos con trazabilidad completa",
+      "unidad": "Objetos con eventos end-to-end / total",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_TECNICO_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "reglaConsolidacion": "Envíos con lectura end-to-end en sistema"
+    },
+    {
+      "familia": "OPE — Operaciones y productividad",
+      "codigoFamilia": "OPE",
+      "codigo": "OPV-OPE-007",
+      "indicador": "Tasa de incidencias operativas",
+      "unidad": "Incidencias / 10.000 envíos",
+      "frecuencia": "Diario",
+      "esMultidireccion": true,
+      "modoConsolidacion": "TASA_NORMALIZADA_VOLUMEN",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Incidencias detectadas / 10.000 envíos"
+    },
+    {
+      "familia": "OPE — Operaciones y productividad",
+      "codigoFamilia": "OPE",
+      "codigo": "OPV-OPE-008",
+      "indicador": "Reprocesamiento",
+      "unidad": "Objetos que requieren reproceso / total",
+      "frecuencia": "Semanal",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Objetos reencaminados o reprocesados"
+    },
+    {
+      "familia": "OPE — Operaciones y productividad",
+      "codigoFamilia": "OPE",
+      "codigo": "OPV-OPE-009",
+      "indicador": "Productividad de rutas",
+      "unidad": "Entregas / ruta o jornada: (CANTIDAD DE ENTREGA POR RUTAS)",
+      "frecuencia": "Semanal",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Entregas promedio por ruta/jornada"
+    },
+    {
+      "familia": "OPE — Operaciones y productividad",
+      "codigoFamilia": "OPE",
+      "codigo": "OPV-OPE-010",
+      "indicador": "Costo operativo por envío",
+      "unidad": "Costos operativos / envíos",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_FINANCIERO_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Gasto operativo total / Envíos procesados"
+    },
+    {
+      "familia": "LOG — Logística y red",
+      "codigoFamilia": "LOG",
+      "codigo": "OPV-LOG-001",
+      "indicador": "Rutas postales activas",
+      "unidad": "Rutas regulares de transporte/distribución",
+      "frecuencia": "Semanal",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Rutas activas planificadas y monitoreadas"
+    },
+    {
+      "familia": "LOG — Logística y red",
+      "codigoFamilia": "LOG",
+      "codigo": "OPV-LOG-002",
+      "indicador": "Kilómetros de rutas postales",
+      "unidad": "Longitud total de rutas activas",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Kilometraje total de red troncal y capilar"
+    },
+    {
+      "familia": "LOG — Logística y red",
+      "codigoFamilia": "LOG",
+      "codigo": "OPV-LOG-003",
+      "indicador": "Frecuencia media de despacho",
+      "unidad": "Despachos promedio por ruta/semana",
+      "frecuencia": "Semanal",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Frecuencia semanal de despachos ejecutados"
+    },
+    {
+      "familia": "LOG — Logística y red",
+      "codigoFamilia": "LOG",
+      "codigo": "OPV-LOG-004",
+      "indicador": "Nodos logísticos conectados",
+      "unidad": "Nodos con intercambio postal activo",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_TECNICO_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "reglaConsolidacion": "Nodos logísticos con intercambio activo"
+    },
+    {
+      "familia": "LOG — Logística y red",
+      "codigoFamilia": "LOG",
+      "codigo": "OPV-LOG-005",
+      "indicador": "Tiempo medio de transferencia entre nodos",
+      "unidad": "Tiempo promedio de tránsito nodal",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Tiempos de tránsito entre nodos logísticos"
+    },
+    {
+      "familia": "LOG — Logística y red",
+      "codigoFamilia": "LOG",
+      "codigo": "OPV-LOG-006",
+      "indicador": "Capacidad de almacenamiento",
+      "unidad": "Capacidad física disponible",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_CAPACIDAD_OPERATIVIDAD",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Metros cuadrados/cúbicos disponibles almacén"
+    },
+    {
+      "familia": "LOG — Logística y red",
+      "codigoFamilia": "LOG",
+      "codigo": "OPV-LOG-007",
+      "indicador": "Ocupación de almacenamiento",
+      "unidad": "Uso / capacidad",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_CAPACIDAD_OPERATIVIDAD",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Porcentaje ocupación física de almacenes"
+    },
+    {
+      "familia": "LOG — Logística y red",
+      "codigoFamilia": "LOG",
+      "codigo": "OPV-LOG-008",
+      "indicador": "Kilómetros recorridos por envío",
+      "unidad": "Distancia de transporte / envíos",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Distancia recorrida / Envíos transportados"
+    },
+    {
+      "familia": "LOG — Logística y red",
+      "codigoFamilia": "LOG",
+      "codigo": "OPV-LOG-009",
+      "indicador": "Entregas por vehículo",
+      "unidad": "Entregas / vehículos operativos",
+      "frecuencia": "Semanal",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Entregas / Flota vehicular operativa (incl. motos)"
+    },
+    {
+      "familia": "LOG — Logística y red",
+      "codigoFamilia": "LOG",
+      "codigo": "OPV-LOG-010",
+      "indicador": "Índice de eficiencia logística",
+      "unidad": "Índice compuesto de costo, tiempo y capacidad",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Índice compuesto de eficiencia logística"
+    },
+    {
+      "familia": "FIN — Economía y finanzas",
+      "codigoFamilia": "FIN",
+      "codigo": "OPV-FIN-001",
+      "indicador": "Ingresos totales del sector",
+      "unidad": "Ingresos consolidados del mercado postal",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "SUMA_MACRO_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "reglaConsolidacion": "Suma Macro: Ingresos IPOSTEL + Ingresos Privados"
+    },
+    {
+      "familia": "FIN — Economía y finanzas",
+      "codigoFamilia": "FIN",
+      "codigo": "OPV-FIN-002",
+      "indicador": "Ingresos de IPOSTEL",
+      "unidad": "Ingresos postales del operador designado (CUANTO GENERA CADA OFICINA)",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Ingresos propios IPOSTEL por oficina"
+    },
+    {
+      "familia": "FIN — Economía y finanzas",
+      "codigoFamilia": "FIN",
+      "codigo": "OPV-FIN-003",
+      "indicador": "Ingresos de operadores privados",
+      "unidad": "Ingresos agregados privados",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_PRIVADA",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "reglaConsolidacion": "Ingresos consolidados de operadores privados"
+    },
+    {
+      "familia": "FIN — Economía y finanzas",
+      "codigoFamilia": "FIN",
+      "codigo": "OPV-FIN-004",
+      "indicador": "Ingreso por correspondencia",
+      "unidad": "Ingresos por cartas/documentos",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Ingresos IPOSTEL correspondencia"
+    },
+    {
+      "familia": "FIN — Economía y finanzas",
+      "codigoFamilia": "FIN",
+      "codigo": "OPV-FIN-005",
+      "indicador": "Ingreso por paquetería",
+      "unidad": "Ingresos por paquetes/encomiendas",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Ingresos IPOSTEL paquetería"
+    },
+    {
+      "familia": "FIN — Economía y finanzas",
+      "codigoFamilia": "FIN",
+      "codigo": "OPV-FIN-006",
+      "indicador": "Ingreso por mensajería express",
+      "unidad": "Ingresos por servicios express",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Ingresos IPOSTEL mensajería express"
+    },
+    {
+      "familia": "FIN — Economía y finanzas",
+      "codigoFamilia": "FIN",
+      "codigo": "OPV-FIN-007",
+      "indicador": "Ingreso medio por envío",
+      "unidad": "Ingresos / envíos",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_FINANCIERO_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Ingresos totales / Envíos totales"
+    },
+    {
+      "familia": "FIN — Economía y finanzas",
+      "codigoFamilia": "FIN",
+      "codigo": "OPV-FIN-008",
+      "indicador": "Costos operativos del sector",
+      "unidad": "Costos asociados a prestación (CONTROL DE GASTOS)",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "SUMA_MACRO_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Suma Macro: Costos IPOSTEL + Costos Privados"
+    },
+    {
+      "familia": "FIN — Economía y finanzas",
+      "codigoFamilia": "FIN",
+      "codigo": "OPV-FIN-009",
+      "indicador": "Inversión anual",
+      "unidad": "CAPEX e inversión de modernización",
+      "frecuencia": "Anual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Ejecución CAPEX/Inversión anual"
+    },
+    {
+      "familia": "FIN — Economía y finanzas",
+      "codigoFamilia": "FIN",
+      "codigo": "OPV-FIN-010",
+      "indicador": "Valor agregado estimado del sector",
+      "unidad": "Contribución económica estimada",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "reglaConsolidacion": "Cálculo macroeconómico valor agregado sectorial"
+    },
+    {
+      "familia": "PRE — Tarifas, precios y asequibilidad",
+      "codigoFamilia": "PRE",
+      "codigo": "OPV-PRE-001",
+      "indicador": "Tarifa carta nacional básica",
+      "unidad": "Precio del servicio básico de carta",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Tarifario vigente IPOSTEL carta"
+    },
+    {
+      "familia": "PRE — Tarifas, precios y asequibilidad",
+      "codigoFamilia": "PRE",
+      "codigo": "OPV-PRE-002",
+      "indicador": "Tarifa paquete 1 kg nacional",
+      "unidad": "Precio estándar paquete 1 kg",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Tarifario vigente IPOSTEL paquete 1kg"
+    },
+    {
+      "familia": "PRE — Tarifas, precios y asequibilidad",
+      "codigoFamilia": "PRE",
+      "codigo": "OPV-PRE-003",
+      "indicador": "Tarifa paquete 5 kg nacional",
+      "unidad": "Precio estándar paquete 5 kg",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Tarifario vigente IPOSTEL paquete 5kg"
+    },
+    {
+      "familia": "PRE — Tarifas, precios y asequibilidad",
+      "codigoFamilia": "PRE",
+      "codigo": "OPV-PRE-004",
+      "indicador": "Tarifa express nacional",
+      "unidad": "Precio estándar express",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Tarifario vigente IPOSTEL express"
+    },
+    {
+      "familia": "PRE — Tarifas, precios y asequibilidad",
+      "codigoFamilia": "PRE",
+      "codigo": "OPV-PRE-005",
+      "indicador": "Tarifa internacional carta",
+      "unidad": "Precio referencia internacional",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Tarifario vigente IPOSTEL int. carta"
+    },
+    {
+      "familia": "PRE — Tarifas, precios y asequibilidad",
+      "codigoFamilia": "PRE",
+      "codigo": "OPV-PRE-006",
+      "indicador": "Tarifa internacional paquete",
+      "unidad": "Precio referencia paquete exterior",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Tarifario vigente IPOSTEL int. paquete"
+    },
+    {
+      "familia": "PRE — Tarifas, precios y asequibilidad",
+      "codigoFamilia": "PRE",
+      "codigo": "OPV-PRE-007",
+      "indicador": "Variación interanual de tarifas",
+      "unidad": "Cambio de precios vs año anterior",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CALCULO_INTERANUAL_CONSOLIDADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "reglaConsolidacion": "Variación interanual tarifas públicas y privadas"
+    },
+    {
+      "familia": "PRE — Tarifas, precios y asequibilidad",
+      "codigoFamilia": "PRE",
+      "codigo": "OPV-PRE-008",
+      "indicador": "Índice de precios postales",
+      "unidad": "Índice ponderado de tarifas",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Índice ponderado de tarifas postales"
+    },
+    {
+      "familia": "PRE — Tarifas, precios y asequibilidad",
+      "codigoFamilia": "PRE",
+      "codigo": "OPV-PRE-009",
+      "indicador": "Asequibilidad postal básica",
+      "unidad": "Tarifa básica / ingreso de referencia",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_FINANCIERO_COMERCIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Relación tarifa básica / ingreso de referencia"
+    },
+    {
+      "familia": "PRE — Tarifas, precios y asequibilidad",
+      "codigoFamilia": "PRE",
+      "codigo": "OPV-PRE-010",
+      "indicador": "Brecha tarifaria entre operadores",
+      "unidad": "Dispersión de tarifa comparable",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Comparativa tarifas IPOSTEL vs operadores privados"
+    },
+    {
+      "familia": "RRH — Recursos humanos",
+      "codigoFamilia": "RRH",
+      "codigo": "OPV-RRH-001",
+      "indicador": "Empleo directo postal",
+      "unidad": "Personas empleadas directamente",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "SUMA_MACRO_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN HUMANA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN HUMANA"
+      ],
+      "reglaConsolidacion": "Suma Macro: Trabajadores IPOSTEL + Privados"
+    },
+    {
+      "familia": "RRH — Recursos humanos",
+      "codigoFamilia": "RRH",
+      "codigo": "OPV-RRH-002",
+      "indicador": "Personal IPOSTEL",
+      "unidad": "Trabajadores del operador designado",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN HUMANA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN HUMANA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Nómina activa IPOSTEL"
+    },
+    {
+      "familia": "RRH — Recursos humanos",
+      "codigoFamilia": "RRH",
+      "codigo": "OPV-RRH-003",
+      "indicador": "Personal privado",
+      "unidad": "Trabajadores operadores privados",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Empleo reportado por privados"
+    },
+    {
+      "familia": "RRH — Recursos humanos",
+      "codigoFamilia": "RRH",
+      "codigo": "OPV-RRH-004",
+      "indicador": "Personal operativo",
+      "unidad": "Trabajadores en funciones operativas",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN HUMANA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN HUMANA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Personal operativo IPOSTEL"
+    },
+    {
+      "familia": "RRH — Recursos humanos",
+      "codigoFamilia": "RRH",
+      "codigo": "OPV-RRH-005",
+      "indicador": "Personal administrativo",
+      "unidad": "Trabajadores en funciones administrativas",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN HUMANA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN HUMANA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Personal administrativo IPOSTEL"
+    },
+    {
+      "familia": "RRH — Recursos humanos",
+      "codigoFamilia": "RRH",
+      "codigo": "OPV-RRH-006",
+      "indicador": "Carteros y repartidores",
+      "unidad": "Personal de distribución final",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN HUMANA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN HUMANA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Carteros y repartidores IPOSTEL"
+    },
+    {
+      "familia": "RRH — Recursos humanos",
+      "codigoFamilia": "RRH",
+      "codigo": "OPV-RRH-007",
+      "indicador": "Conductores",
+      "unidad": "Personal de transporte",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN HUMANA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN HUMANA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Conductores IPOSTEL"
+    },
+    {
+      "familia": "RRH — Recursos humanos",
+      "codigoFamilia": "RRH",
+      "codigo": "OPV-RRH-008",
+      "indicador": "Empleo femenino",
+      "unidad": "Participación femenina en empleo postal",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN HUMANA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN HUMANA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Participación femenina IPOSTEL"
+    },
+    {
+      "familia": "RRH — Recursos humanos",
+      "codigoFamilia": "RRH",
+      "codigo": "OPV-RRH-009",
+      "indicador": "Horas de capacitación",
+      "unidad": "Horas formativas por trabajador",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN HUMANA",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN HUMANA"
+      ],
+      "reglaConsolidacion": "Reporte directo: Horas de formación Escuela Postal/RRHH"
+    },
+    {
+      "familia": "RRH — Recursos humanos",
+      "codigoFamilia": "RRH",
+      "codigo": "OPV-RRH-010",
+      "indicador": "Productividad laboral",
+      "unidad": "Envíos o ingresos por trabajador",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_RRHH",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN HUMANA",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN HUMANA",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Envíos o ingresos por trabajador activo"
+    },
+    {
+      "familia": "13USU — Usuarios, PQR y experiencia",
+      "codigoFamilia": "13USU",
+      "codigo": "OPV-USU-001",
+      "indicador": "Usuarios personas naturales",
+      "unidad": "Usuarios identificados/estimados",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Cartera usuarios personas naturales"
+    },
+    {
+      "familia": "13USU — Usuarios, PQR y experiencia",
+      "codigoFamilia": "13USU",
+      "codigo": "OPV-USU-002",
+      "indicador": "Usuarios empresariales",
+      "unidad": "Empresas usuarias",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Cartera usuarios empresariales"
+    },
+    {
+      "familia": "13USU — Usuarios, PQR y experiencia",
+      "codigoFamilia": "13USU",
+      "codigo": "OPV-USU-003",
+      "indicador": "Usuarios MIPYME",
+      "unidad": "MIPYMES usuarias",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Cartera usuarios MIPYMES"
+    },
+    {
+      "familia": "13USU — Usuarios, PQR y experiencia",
+      "codigoFamilia": "13USU",
+      "codigo": "OPV-USU-004",
+      "indicador": "Nivel de satisfacción general",
+      "unidad": "Usuarios satisfechos / encuestados",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_EXPERIENCIA",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "OFICINA DE ATENCIÓN AL CIUDADANO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "OFICINA DE ATENCIÓN AL CIUDADANO"
+      ],
+      "reglaConsolidacion": "Encuestas de satisfacción comercial y ciudadana"
+    },
+    {
+      "familia": "13USU — Usuarios, PQR y experiencia",
+      "codigoFamilia": "13USU",
+      "codigo": "OPV-USU-005",
+      "indicador": "PQR recibidas",
+      "unidad": "Peticiones, quejas y reclamos (CANTIDADES)",
+      "frecuencia": "Semanal",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_PQR",
+      "responsablePrincipal": "OFICINA DE ATENCIÓN AL CIUDADANO",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "OFICINA DE ATENCIÓN AL CIUDADANO",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "PQR recibidas en OAC + Incidencias en CNC"
+    },
+    {
+      "familia": "13USU — Usuarios, PQR y experiencia",
+      "codigoFamilia": "13USU",
+      "codigo": "OPV-USU-006",
+      "indicador": "Reclamos por 10.000 envíos",
+      "unidad": "Reclamos / envíos x 10.000",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "TASA_NORMALIZADA_VOLUMEN",
+      "responsablePrincipal": "OFICINA DE ATENCIÓN AL CIUDADANO",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "OFICINA DE ATENCIÓN AL CIUDADANO",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Reclamos OAC / Volumen total envíos * 10.000"
+    },
+    {
+      "familia": "13USU — Usuarios, PQR y experiencia",
+      "codigoFamilia": "13USU",
+      "codigo": "OPV-USU-007",
+      "indicador": "Tiempo medio de resolución",
+      "unidad": "Promedio de días de respuesta",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "OFICINA DE ATENCIÓN AL CIUDADANO",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "OFICINA DE ATENCIÓN AL CIUDADANO",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Días promedio de cierre de PQR con soporte CNC"
+    },
+    {
+      "familia": "13USU — Usuarios, PQR y experiencia",
+      "codigoFamilia": "13USU",
+      "codigo": "OPV-USU-008",
+      "indicador": "Reclamos resueltos en plazo",
+      "unidad": "Resueltos en plazo / total",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "OFICINA DE ATENCIÓN AL CIUDADANO",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "OFICINA DE ATENCIÓN AL CIUDADANO",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Porcentaje de reclamos cerrados dentro de plazo"
+    },
+    {
+      "familia": "13USU — Usuarios, PQR y experiencia",
+      "codigoFamilia": "13USU",
+      "codigo": "OPV-USU-009",
+      "indicador": "NPS postal",
+      "unidad": "Promotores menos detractores",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Medición Net Promoter Score (NPS)"
+    },
+    {
+      "familia": "13USU — Usuarios, PQR y experiencia",
+      "codigoFamilia": "13USU",
+      "codigo": "OPV-USU-010",
+      "indicador": "Índice de experiencia postal",
+      "unidad": "Índice compuesto de satisfacción, acceso y resolución",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "OFICINA DE ATENCIÓN AL CIUDADANO",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "OFICINA DE ATENCIÓN AL CIUDADANO",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "reglaConsolidacion": "Índice compuesto de satisfacción y resolución"
+    },
+    {
+      "familia": "DIG — Digitalización y tecnología",
+      "codigoFamilia": "DIG",
+      "codigo": "OPV-DIG-001",
+      "indicador": "Operadores con Track & Trace",
+      "unidad": "Operadores con trazabilidad electrónica",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "reglaConsolidacion": "Operadores con trazabilidad electrónica activa"
+    },
+    {
+      "familia": "DIG — Digitalización y tecnología",
+      "codigoFamilia": "DIG",
+      "codigo": "OPV-DIG-002",
+      "indicador": "Envíos trazables",
+      "unidad": "Objetos con tracking / total",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_TECNICO_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Envíos con tracking electrónico / Total envíos"
+    },
+    {
+      "familia": "DIG — Digitalización y tecnología",
+      "codigoFamilia": "DIG",
+      "codigo": "OPV-DIG-003",
+      "indicador": "Oficinas digitalizadas",
+      "unidad": "Oficinas con sistemas transaccionales en línea",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_TECNICO_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Oficinas operativas con sistema en línea"
+    },
+    {
+      "familia": "DIG — Digitalización y tecnología",
+      "codigoFamilia": "DIG",
+      "codigo": "OPV-DIG-004",
+      "indicador": "Operaciones digitales",
+      "unidad": "Transacciones iniciadas/completadas digitalmente",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_TECNICO_COMERCIAL",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Transacciones iniciadas/completadas por canales dig."
+    },
+    {
+      "familia": "DIG — Digitalización y tecnología",
+      "codigoFamilia": "DIG",
+      "codigo": "OPV-DIG-005",
+      "indicador": "Usuarios digitales",
+      "unidad": "Usuarios de canales digitales",
+      "frecuencia": "Semestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "reglaConsolidacion": "Reporte directo: Usuarios registrados canales digitales"
+    },
+    {
+      "familia": "DIG — Digitalización y tecnología",
+      "codigoFamilia": "DIG",
+      "codigo": "OPV-DIG-006",
+      "indicador": "Pagos electrónicos",
+      "unidad": "Transacciones pagadas digitalmente",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_FINANCIERO_TECNICO",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "reglaConsolidacion": "Transacciones pagadas electrónicamente / Total"
+    },
+    {
+      "familia": "DIG — Digitalización y tecnología",
+      "codigoFamilia": "DIG",
+      "codigo": "OPV-DIG-007",
+      "indicador": "Etiquetas digitales",
+      "unidad": "Envíos con etiqueta generada electrónicamente",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_TECNICO_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Envíos con etiqueta electrónica / Total admitido"
+    },
+    {
+      "familia": "DIG — Digitalización y tecnología",
+      "codigoFamilia": "DIG",
+      "codigo": "OPV-DIG-008",
+      "indicador": "Integraciones API activas",
+      "unidad": "APIs productivas con clientes/marketplaces",
+      "frecuencia": "Semestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "reglaConsolidacion": "Reporte directo: APIs productivas integradas"
+    },
+    {
+      "familia": "DIG — Digitalización y tecnología",
+      "codigoFamilia": "DIG",
+      "codigo": "OPV-DIG-009",
+      "indicador": "Eventos Track & Trace por envío",
+      "unidad": "Promedio de eventos digitales por objeto",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_TECNICO_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Promedio de eventos de escaneo por envío"
+    },
+    {
+      "familia": "DIG — Digitalización y tecnología",
+      "codigoFamilia": "DIG",
+      "codigo": "OPV-DIG-010",
+      "indicador": "Índice de madurez digital postal",
+      "unidad": "Índice de capacidades digitales",
+      "frecuencia": "Semestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "reglaConsolidacion": "Reporte directo: Índice de madurez digital TI"
+    },
+    {
+      "familia": "INT — Internacionalización y aduanas",
+      "codigoFamilia": "INT",
+      "codigo": "OPV-INT-001",
+      "indicador": "Envíos internacionales de entrada",
+      "unidad": "Objetos recibidos del exterior",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_TRANSFRONTERIZA",
+      "responsablePrincipal": "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Objetos recibidos del exterior (UPU / CPI)"
+    },
+    {
+      "familia": "INT — Internacionalización y aduanas",
+      "codigoFamilia": "INT",
+      "codigo": "OPV-INT-002",
+      "indicador": "Envíos internacionales de salida",
+      "unidad": "Objetos despachados al exterior",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_TRANSFRONTERIZA",
+      "responsablePrincipal": "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Objetos despachados al exterior (UPU / CPI)"
+    },
+    {
+      "familia": "INT — Internacionalización y aduanas",
+      "codigoFamilia": "INT",
+      "codigo": "OPV-INT-003",
+      "indicador": "Países destino",
+      "unidad": "Número de países con salida postal",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_TRANSFRONTERIZA",
+      "responsablePrincipal": "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Países con intercambio postal activo de salida"
+    },
+    {
+      "familia": "INT — Internacionalización y aduanas",
+      "codigoFamilia": "INT",
+      "codigo": "OPV-INT-004",
+      "indicador": "Países origen",
+      "unidad": "Número de países de origen",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_TRANSFRONTERIZA",
+      "responsablePrincipal": "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Países con intercambio postal activo de entrada"
+    },
+    {
+      "familia": "INT — Internacionalización y aduanas",
+      "codigoFamilia": "INT",
+      "codigo": "OPV-INT-005",
+      "indicador": "Tiempo de despacho aduanero",
+      "unidad": "Promedio entre arribo y liberación",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "reglaConsolidacion": "Tiempo arribo a liberación aduanera en CPI"
+    },
+    {
+      "familia": "INT — Internacionalización y aduanas",
+      "codigoFamilia": "INT",
+      "codigo": "OPV-INT-006",
+      "indicador": "Tiempo de exportación postal",
+      "unidad": "Admisión hasta salida internacional",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "reglaConsolidacion": "Tiempo admisión nacional a embarque exterior"
+    },
+    {
+      "familia": "INT — Internacionalización y aduanas",
+      "codigoFamilia": "INT",
+      "codigo": "OPV-INT-007",
+      "indicador": "Tiempo de importación postal",
+      "unidad": "Arribo hasta entrega destinatario",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "reglaConsolidacion": "Tiempo arribo al país a entrega destinatario"
+    },
+    {
+      "familia": "INT — Internacionalización y aduanas",
+      "codigoFamilia": "INT",
+      "codigo": "OPV-INT-008",
+      "indicador": "Tasa de retención aduanera",
+      "unidad": "Objetos retenidos / internacionales",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "TASA_NORMALIZADA_VOLUMEN",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "reglaConsolidacion": "Objetos retenidos en aduana / Total internacional"
+    },
+    {
+      "familia": "INT — Internacionalización y aduanas",
+      "codigoFamilia": "INT",
+      "codigo": "OPV-INT-009",
+      "indicador": "Valor declarado de exportación postal",
+      "unidad": "Valor declarado de bienes enviados",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_EXPORTACION",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Valor declarado bienes exportados (CPI / Exporta Fácil)"
+    },
+    {
+      "familia": "INT — Internacionalización y aduanas",
+      "codigoFamilia": "INT",
+      "codigo": "OPV-INT-010",
+      "indicador": "Índice de conectividad postal internacional",
+      "unidad": "Índice de flujos, destinos y regularidad",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "reglaConsolidacion": "Índice compuesto de conectividad internacional"
+    },
+    {
+      "familia": "EXP — Exporta Fácil y MIPYMES",
+      "codigoFamilia": "EXP",
+      "codigo": "OPV-EXP-001",
+      "indicador": "Exportadores postales registrados",
+      "unidad": "Usuarios habilitados para exportación postal",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_COMERCIAL_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Exportadores registrados y habilitados en red"
+    },
+    {
+      "familia": "EXP — Exporta Fácil y MIPYMES",
+      "codigoFamilia": "EXP",
+      "codigo": "OPV-EXP-002",
+      "indicador": "Exportadores postales activos",
+      "unidad": "Exportadores con operación en período",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_COMERCIAL_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Exportadores con operaciones efectivas en mes"
+    },
+    {
+      "familia": "EXP — Exporta Fácil y MIPYMES",
+      "codigoFamilia": "EXP",
+      "codigo": "OPV-EXP-003",
+      "indicador": "Operaciones Exporta Fácil",
+      "unidad": "Declaraciones/envíos del programa",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_COMERCIAL_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Declaraciones/envíos ejecutados Exporta Fácil"
+    },
+    {
+      "familia": "EXP — Exporta Fácil y MIPYMES",
+      "codigoFamilia": "EXP",
+      "codigo": "OPV-EXP-004",
+      "indicador": "Valor exportado postalmente",
+      "unidad": "Valor de bienes exportados",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_EXPORTACION",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE RELACIONES INTERNACIONALES Y DE COOPERACIÓN"
+      ],
+      "reglaConsolidacion": "Valor USD/Bs exportado vía programa postal"
+    },
+    {
+      "familia": "EXP — Exporta Fácil y MIPYMES",
+      "codigoFamilia": "EXP",
+      "codigo": "OPV-EXP-005",
+      "indicador": "Peso exportado postalmente",
+      "unidad": "Peso agregado de exportación",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_COMERCIAL_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Peso total exportado en oficinas/CPI"
+    },
+    {
+      "familia": "EXP — Exporta Fácil y MIPYMES",
+      "codigoFamilia": "EXP",
+      "codigo": "OPV-EXP-006",
+      "indicador": "MIPYMES exportadoras",
+      "unidad": "MIPYMES con exportación postal",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "MIPYMES exportadoras atendidas en sector"
+    },
+    {
+      "familia": "EXP — Exporta Fácil y MIPYMES",
+      "codigoFamilia": "EXP",
+      "codigo": "OPV-EXP-007",
+      "indicador": "Productos exportados",
+      "unidad": "Categorías/SKU exportados",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Categorías/SKU exportados"
+    },
+    {
+      "familia": "EXP — Exporta Fácil y MIPYMES",
+      "codigoFamilia": "EXP",
+      "codigo": "OPV-EXP-008",
+      "indicador": "Destinos de Exporta Fácil",
+      "unidad": "Países receptores",
+      "frecuencia": "Mensual",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Países destino Exporta Fácil"
+    },
+    {
+      "familia": "EXP — Exporta Fácil y MIPYMES",
+      "codigoFamilia": "EXP",
+      "codigo": "OPV-EXP-009",
+      "indicador": "Exportaciones postales por estado",
+      "unidad": "Valor/volumen territorializado",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_COMERCIAL_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Exportaciones desagregadas por estado/gerencia"
+    },
+    {
+      "familia": "EXP — Exporta Fácil y MIPYMES",
+      "codigoFamilia": "EXP",
+      "codigo": "OPV-EXP-010",
+      "indicador": "Ticket medio de exportación postal",
+      "unidad": "Valor exportado / operaciones",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_FINANCIERO_COMERCIAL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE GESTIÓN ADMINISTRATIVA Y FINANCIERA"
+      ],
+      "reglaConsolidacion": "Valor exportado / Cantidad operaciones"
+    },
+    {
+      "familia": "REG — Regulación y competencia",
+      "codigoFamilia": "REG",
+      "codigo": "OPV-REG-001",
+      "indicador": "Operadores habilitados vigentes",
+      "unidad": "Operadores con autorización vigente",
+      "frecuencia": "Mensual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_REGULATORIA",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "CONSULTORÍA JURÍDICA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "CONSULTORÍA JURÍDICA"
+      ],
+      "reglaConsolidacion": "Operadores con habilitación legal vigente"
+    },
+    {
+      "familia": "REG — Regulación y competencia",
+      "codigoFamilia": "REG",
+      "codigo": "OPV-REG-002",
+      "indicador": "Fiscalizaciones realizadas",
+      "unidad": "Actuaciones de supervisión",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Inspecciones y fiscalizaciones"
+    },
+    {
+      "familia": "REG — Regulación y competencia",
+      "codigoFamilia": "REG",
+      "codigo": "OPV-REG-003",
+      "indicador": "Incumplimientos detectados",
+      "unidad": "Hallazgos regulatorios",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Hallazgos regulatorios detectados"
+    },
+    {
+      "familia": "REG — Regulación y competencia",
+      "codigoFamilia": "REG",
+      "codigo": "OPV-REG-004",
+      "indicador": "Sanciones impuestas",
+      "unidad": "Sanciones administrativas",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_REGULATORIA",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "CONSULTORÍA JURÍDICA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "CONSULTORÍA JURÍDICA"
+      ],
+      "reglaConsolidacion": "Procedimientos y sanciones administrativas"
+    },
+    {
+      "familia": "REG — Regulación y competencia",
+      "codigoFamilia": "REG",
+      "codigo": "OPV-REG-005",
+      "indicador": "Tiempo medio de habilitación",
+      "unidad": "Días entre solicitud y decisión",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Reporte directo: Días trámite de habilitación"
+    },
+    {
+      "familia": "REG — Regulación y competencia",
+      "codigoFamilia": "REG",
+      "codigo": "OPV-REG-006",
+      "indicador": "Participación líder por envíos",
+      "unidad": "Cuota del mayor operador",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_MERCADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "reglaConsolidacion": "Cuota de mercado por envíos del operador líder"
+    },
+    {
+      "familia": "REG — Regulación y competencia",
+      "codigoFamilia": "REG",
+      "codigo": "OPV-REG-007",
+      "indicador": "Participación líder por ingresos",
+      "unidad": "Cuota del mayor operador",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_MERCADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "reglaConsolidacion": "Cuota de mercado por ingresos del operador líder"
+    },
+    {
+      "familia": "REG — Regulación y competencia",
+      "codigoFamilia": "REG",
+      "codigo": "OPV-REG-008",
+      "indicador": "HHI por envíos",
+      "unidad": "Índice Herfindahl-Hirschman",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_MERCADO_HHI",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Cálculo HHI concentración por envíos"
+    },
+    {
+      "familia": "REG — Regulación y competencia",
+      "codigoFamilia": "REG",
+      "codigo": "OPV-REG-009",
+      "indicador": "HHI por ingresos",
+      "unidad": "Índice Herfindahl-Hirschman",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_MERCADO_HHI",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Cálculo HHI concentración por ingresos"
+    },
+    {
+      "familia": "REG — Regulación y competencia",
+      "codigoFamilia": "REG",
+      "codigo": "OPV-REG-010",
+      "indicador": "Índice de competencia postal",
+      "unidad": "Índice compuesto de concentración, entradas y oferta",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Índice compuesto de competencia postal"
+    },
+    {
+      "familia": "SOS — Sostenibilidad ambiental",
+      "codigoFamilia": "SOS",
+      "codigo": "OPV-SOS-001",
+      "indicador": "Consumo energético postal",
+      "unidad": "Energía usada por instalaciones",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "SUMA_MACRO_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Consumo energético instalaciones (IPOSTEL + Sector)"
+    },
+    {
+      "familia": "SOS — Sostenibilidad ambiental",
+      "codigoFamilia": "SOS",
+      "codigo": "OPV-SOS-002",
+      "indicador": "Consumo de combustible",
+      "unidad": "Combustible usado por flota",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_CAPACIDAD_OPERATIVIDAD",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Consumo combustible flota operativa y administrativa"
+    },
+    {
+      "familia": "SOS — Sostenibilidad ambiental",
+      "codigoFamilia": "SOS",
+      "codigo": "OPV-SOS-003",
+      "indicador": "Emisiones estimadas de CO2e",
+      "unidad": "Emisiones directas estimadas",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO"
+      ],
+      "reglaConsolidacion": "Cálculo emisiones CO2e por energía y combustible"
+    },
+    {
+      "familia": "SOS — Sostenibilidad ambiental",
+      "codigoFamilia": "SOS",
+      "codigo": "OPV-SOS-004",
+      "indicador": "Emisiones por envío",
+      "unidad": "CO2e / envíos",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "TASA_NORMALIZADA_VOLUMEN",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Emisiones CO2e / Total envíos movilizados"
+    },
+    {
+      "familia": "SOS — Sostenibilidad ambiental",
+      "codigoFamilia": "SOS",
+      "codigo": "OPV-SOS-005",
+      "indicador": "Vehículos de bajas emisiones",
+      "unidad": "Vehículos eléctricos/híbridos",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_CAPACIDAD_OPERATIVIDAD",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Inventario flota eléctrica/híbrida operativa"
+    },
+    {
+      "familia": "SOS — Sostenibilidad ambiental",
+      "codigoFamilia": "SOS",
+      "codigo": "OPV-SOS-006",
+      "indicador": "Energía renovable",
+      "unidad": "Participación renovable en consumo",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Reporte directo: Participación energía renovable"
+    },
+    {
+      "familia": "SOS — Sostenibilidad ambiental",
+      "codigoFamilia": "SOS",
+      "codigo": "OPV-SOS-007",
+      "indicador": "Embalajes reciclables",
+      "unidad": "Uso de materiales reciclables",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_COMERCIAL_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Uso de insumos y embalajes reciclables"
+    },
+    {
+      "familia": "SOS — Sostenibilidad ambiental",
+      "codigoFamilia": "SOS",
+      "codigo": "OPV-SOS-008",
+      "indicador": "Residuos valorizados",
+      "unidad": "Residuos reciclados/reutilizados",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": false,
+      "modoConsolidacion": "REPORTE_DIRECTO",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Reporte directo: Gestión y reciclaje de residuos"
+    },
+    {
+      "familia": "SOS — Sostenibilidad ambiental",
+      "codigoFamilia": "SOS",
+      "codigo": "OPV-SOS-009",
+      "indicador": "Rutas optimizadas digitalmente",
+      "unidad": "Rutas con optimización tecnológica",
+      "frecuencia": "Trimestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_TECNICO_OPERATIVO",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Rutas con optimización algorítmica/digital"
+    },
+    {
+      "familia": "SOS — Sostenibilidad ambiental",
+      "codigoFamilia": "SOS",
+      "codigo": "OPV-SOS-010",
+      "indicador": "Índice de sostenibilidad postal",
+      "unidad": "Índice compuesto ambiental",
+      "frecuencia": "Anual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Índice compuesto de sostenibilidad ambiental"
+    },
+    {
+      "familia": "RES — Resiliencia y continuidad",
+      "codigoFamilia": "RES",
+      "codigo": "OPV-RES-001",
+      "indicador": "Instalaciones críticas identificadas",
+      "unidad": "Nodos clasificados críticos",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_RESILIENCIA",
+      "responsablePrincipal": "DIRECCIÓN DE SEGURIDAD POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE SEGURIDAD POSTAL",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Mapeo de nodos críticos físicos y operativos"
+    },
+    {
+      "familia": "RES — Resiliencia y continuidad",
+      "codigoFamilia": "RES",
+      "codigo": "OPV-RES-002",
+      "indicador": "Instalaciones con plan de contingencia",
+      "unidad": "Nodos críticos con plan vigente",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_RESILIENCIA",
+      "responsablePrincipal": "DIRECCIÓN DE SEGURIDAD POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE SEGURIDAD POSTAL",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Nodos críticos con plan de contingencia vigente"
+    },
+    {
+      "familia": "RES — Resiliencia y continuidad",
+      "codigoFamilia": "RES",
+      "codigo": "OPV-RES-003",
+      "indicador": "Disponibilidad de sistemas críticos",
+      "unidad": "Tiempo disponible / total",
+      "frecuencia": "Diario (Tiempo Real)",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_TECNICO_SEGURIDAD",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "reglaConsolidacion": "Uptime de plataformas críticas y ciberseguridad"
+    },
+    {
+      "familia": "RES — Resiliencia y continuidad",
+      "codigoFamilia": "RES",
+      "codigo": "OPV-RES-004",
+      "indicador": "Tiempo medio de recuperación",
+      "unidad": "Tiempo para restaurar operación",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+      "corresponsables": [
+        "DIRECCIÓN DE SEGURIDAD POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN",
+        "DIRECCIÓN DE SEGURIDAD POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "RTO: Tiempo de restauración tecnológica y operativa"
+    },
+    {
+      "familia": "RES — Resiliencia y continuidad",
+      "codigoFamilia": "RES",
+      "codigo": "OPV-RES-005",
+      "indicador": "Rutas alternativas disponibles",
+      "unidad": "Rutas con alternativa viable",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_RESILIENCIA",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "reglaConsolidacion": "Rutas alternas de contingencia validadas"
+    },
+    {
+      "familia": "RES — Resiliencia y continuidad",
+      "codigoFamilia": "RES",
+      "codigo": "OPV-RES-006",
+      "indicador": "Redundancia de centros críticos",
+      "unidad": "Centros con respaldo operacional",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_RESILIENCIA",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES"
+      ],
+      "reglaConsolidacion": "Centros operativos con respaldo físico/funcional"
+    },
+    {
+      "familia": "RES — Resiliencia y continuidad",
+      "codigoFamilia": "RES",
+      "codigo": "OPV-RES-007",
+      "indicador": "Cobertura de energía de respaldo",
+      "unidad": "Instalaciones con UPS/generación",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_CAPACIDAD_OPERATIVIDAD",
+      "responsablePrincipal": "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+      "corresponsables": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE INFRAESTRUCTURA Y SERVICIOS GENERALES",
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "reglaConsolidacion": "Plantas eléctricas y UPS operativos en sedes/TI"
+    },
+    {
+      "familia": "RES — Resiliencia y continuidad",
+      "codigoFamilia": "RES",
+      "codigo": "OPV-RES-008",
+      "indicador": "Simulacros de continuidad",
+      "unidad": "Ejercicios realizados",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_RESILIENCIA",
+      "responsablePrincipal": "DIRECCIÓN DE SEGURIDAD POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE SEGURIDAD POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Simulacros de continuidad ejecutados en red"
+    },
+    {
+      "familia": "RES — Resiliencia y continuidad",
+      "codigoFamilia": "RES",
+      "codigo": "OPV-RES-009",
+      "indicador": "Incidentes con afectación mayor",
+      "unidad": "Eventos que superan umbral crítico",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_RESILIENCIA",
+      "responsablePrincipal": "DIRECCIÓN DE SEGURIDAD POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE SEGURIDAD POSTAL",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Incidentes mayores que afectan continuidad"
+    },
+    {
+      "familia": "RES — Resiliencia y continuidad",
+      "codigoFamilia": "RES",
+      "codigo": "OPV-RES-010",
+      "indicador": "Índice de resiliencia postal",
+      "unidad": "Índice compuesto de continuidad y adaptación",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "reglaConsolidacion": "Índice compuesto de resiliencia postal"
+    },
+    {
+      "familia": "SPU — Servicio universal e inclusión",
+      "codigoFamilia": "SPU",
+      "codigo": "OPV-SPU-001",
+      "indicador": "Puntos de acceso del servicio universal",
+      "unidad": "Puntos que prestan servicios mínimos definidos",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CONSOLIDACION_PUBLICO_PRIVADO",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Puntos habilitados que prestan Servicio Universal"
+    },
+    {
+      "familia": "SPU — Servicio universal e inclusión",
+      "codigoFamilia": "SPU",
+      "codigo": "OPV-SPU-002",
+      "indicador": "Densidad de puntos de acceso",
+      "unidad": "Puntos por 100.000 habitantes",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_DEMOGRAFICO_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Puntos SPU por cada 100.000 habitantes"
+    },
+    {
+      "familia": "SPU — Servicio universal e inclusión",
+      "codigoFamilia": "SPU",
+      "codigo": "OPV-SPU-003",
+      "indicador": "Densidad territorial de puntos",
+      "unidad": "Puntos por 1.000 km²",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_DEMOGRAFICO_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Puntos SPU por cada 1.000 km2"
+    },
+    {
+      "familia": "SPU — Servicio universal e inclusión",
+      "codigoFamilia": "SPU",
+      "codigo": "OPV-SPU-004",
+      "indicador": "Frecuencia de recogida",
+      "unidad": "Recogidas por punto/semana",
+      "frecuencia": "Semanal",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Frecuencia semanal de recogida en puntos SPU"
+    },
+    {
+      "familia": "SPU — Servicio universal e inclusión",
+      "codigoFamilia": "SPU",
+      "codigo": "OPV-SPU-005",
+      "indicador": "Frecuencia de entrega",
+      "unidad": "Días de entrega por semana",
+      "frecuencia": "Semanal",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_OPERATIVO_CONTROL",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN OPERATIVA",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN OPERATIVA",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Días de entrega semanal en zonas SPU"
+    },
+    {
+      "familia": "SPU — Servicio universal e inclusión",
+      "codigoFamilia": "SPU",
+      "codigo": "OPV-SPU-006",
+      "indicador": "Población rural con servicio universal",
+      "unidad": "Población rural alcanzada",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_DEMOGRAFICO_TERRITORIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Cobertura SPU en población rural"
+    },
+    {
+      "familia": "SPU — Servicio universal e inclusión",
+      "codigoFamilia": "SPU",
+      "codigo": "OPV-SPU-007",
+      "indicador": "Asequibilidad del servicio universal",
+      "unidad": "Tarifa básica / ingreso de referencia",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "CRUCE_FINANCIERO_COMERCIAL",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Asequibilidad tarifa SPU / ingreso referencia"
+    },
+    {
+      "familia": "SPU — Servicio universal e inclusión",
+      "codigoFamilia": "SPU",
+      "codigo": "OPV-SPU-008",
+      "indicador": "Cumplimiento de calidad del servicio universal",
+      "unidad": "Metas cumplidas / metas aplicables",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "AUDITORIA_SLA_TIEMPOS",
+      "responsablePrincipal": "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Cumplimiento metas regulatorias de calidad SPU"
+    },
+    {
+      "familia": "SPU — Servicio universal e inclusión",
+      "codigoFamilia": "SPU",
+      "codigo": "OPV-SPU-009",
+      "indicador": "Quejas del servicio universal",
+      "unidad": "Quejas / 10.000 envíos SPU",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "TASA_NORMALIZADA_VOLUMEN",
+      "responsablePrincipal": "OFICINA DE ATENCIÓN AL CIUDADANO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "OFICINA DE ATENCIÓN AL CIUDADANO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Quejas SPU / 10.000 envíos SPU"
+    },
+    {
+      "familia": "SPU — Servicio universal e inclusión",
+      "codigoFamilia": "SPU",
+      "codigo": "OPV-SPU-010",
+      "indicador": "Índice de inclusión postal",
+      "unidad": "Índice de cobertura, asequibilidad y uso",
+      "frecuencia": "Semestral",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Índice compuesto de inclusión y SPU"
+    },
+    {
+      "familia": "IVD — Desarrollo, innovación y prospectiva",
+      "codigoFamilia": "IVD",
+      "codigo": "OPV-IVD-001",
+      "indicador": "IVDP nacional",
+      "unidad": "Índice Venezolano de Desarrollo Postal",
+      "frecuencia": "Anual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO_UPU",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Cálculo nacional IVDP (4 pilares UPU)"
+    },
+    {
+      "familia": "IVD — Desarrollo, innovación y prospectiva",
+      "codigoFamilia": "IVD",
+      "codigo": "OPV-IVD-002",
+      "indicador": "IVDP por estado",
+      "unidad": "IVDP territorial estadal",
+      "frecuencia": "Anual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO_UPU",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Cálculo estadal IVDP (24 entidades)"
+    },
+    {
+      "familia": "IVD — Desarrollo, innovación y prospectiva",
+      "codigoFamilia": "IVD",
+      "codigo": "OPV-IVD-003",
+      "indicador": "IVDP por municipio",
+      "unidad": "IVDP territorial municipal",
+      "frecuencia": "Anual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO_UPU",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL",
+        "DIRECCIÓN DE GESTIÓN OPERATIVA"
+      ],
+      "reglaConsolidacion": "Cálculo municipal IVDP (335 municipios)"
+    },
+    {
+      "familia": "IVD — Desarrollo, innovación y prospectiva",
+      "codigoFamilia": "IVD",
+      "codigo": "OPV-IVD-004",
+      "indicador": "Componente Confiabilidad",
+      "unidad": "Subíndice Reliability",
+      "frecuencia": "Anual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO_UPU",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL"
+      ],
+      "reglaConsolidacion": "Subíndice Reliability (plazos y calidad CNC)"
+    },
+    {
+      "familia": "IVD — Desarrollo, innovación y prospectiva",
+      "codigoFamilia": "IVD",
+      "codigo": "OPV-IVD-005",
+      "indicador": "Componente Alcance",
+      "unidad": "Subíndice Reach",
+      "frecuencia": "Anual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO_UPU",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Subíndice Reach (alcance y conectividad)"
+    },
+    {
+      "familia": "IVD — Desarrollo, innovación y prospectiva",
+      "codigoFamilia": "IVD",
+      "codigo": "OPV-IVD-006",
+      "indicador": "Componente Relevancia",
+      "unidad": "Subíndice Relevance",
+      "frecuencia": "Anual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO_UPU",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN COMERCIAL"
+      ],
+      "reglaConsolidacion": "Subíndice Relevance (demanda, paquetería, e-comm)"
+    },
+    {
+      "familia": "IVD — Desarrollo, innovación y prospectiva",
+      "codigoFamilia": "IVD",
+      "codigo": "OPV-IVD-007",
+      "indicador": "Componente Resiliencia",
+      "unidad": "Subíndice Resilience",
+      "frecuencia": "Anual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO_UPU",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE SEGURIDAD POSTAL"
+      ],
+      "reglaConsolidacion": "Subíndice Resilience (continuidad y adaptación)"
+    },
+    {
+      "familia": "IVD — Desarrollo, innovación y prospectiva",
+      "codigoFamilia": "IVD",
+      "codigo": "OPV-IVD-008",
+      "indicador": "Índice de innovación postal",
+      "unidad": "Adopción de tecnologías/nuevos servicios",
+      "frecuencia": "Anual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO_UPU",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "reglaConsolidacion": "Índice adopción tecnológica y nuevos servicios"
+    },
+    {
+      "familia": "IVD — Desarrollo, innovación y prospectiva",
+      "codigoFamilia": "IVD",
+      "codigo": "OPV-IVD-009",
+      "indicador": "Índice de preparación e-commerce",
+      "unidad": "Capacidad para atender comercio electrónico",
+      "frecuencia": "Anual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO_UPU",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN COMERCIAL",
+        "DIRECCIÓN DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIÓN"
+      ],
+      "reglaConsolidacion": "Capacidad comercial y tecnológica e-commerce"
+    },
+    {
+      "familia": "IVD — Desarrollo, innovación y prospectiva",
+      "codigoFamilia": "IVD",
+      "codigo": "OPV-IVD-010",
+      "indicador": "Brecha de desarrollo postal territorial",
+      "unidad": "Diferencia entre máximo y mínimo IVDP territorial",
+      "frecuencia": "Anual",
+      "esMultidireccion": true,
+      "modoConsolidacion": "INDICE_COMPUESTO_UPU",
+      "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+      "corresponsables": [
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "direccionesReportantes": [
+        "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
+        "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
+      ],
+      "reglaConsolidacion": "Brecha territorial entre máximo y mínimo IVDP"
+    }
+  ]
+};
 
-const CATALOGO = [
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-01",
-    "nombre": "Envíos postales totales",
-    "unidad": "Objetos (Nº)",
-    "formula": "$\\sum (\\text{Cartas} + \\text{Paquetes} + \\text{Encomiendas} + \\text{Express})$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-02",
-    "nombre": "Variación interanual del tráfico",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Tráfico}_{t} - \\text{Tráfico}_{t-12}}{\\text{Tráfico}_{t-12}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-03",
-    "nombre": "Paquetes movilizados",
-    "unidad": "Paquetes (Nº)",
-    "formula": "$\\sum \\text{Paquetes Admitidos (Nacionales + Internacionales)}$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-04",
-    "nombre": "Participación e-commerce en paquetería",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Paquetes E-commerce}}{\\text{Paquetes Totales}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Comercial / DGO",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-05",
-    "nombre": "Envíos internacionales",
-    "unidad": "Objetos (Nº)",
-    "formula": "$\\text{Envíos Importación (Entrada)} + \\text{Envíos Exportación (Salida)}$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-06",
-    "nombre": "Valor exportado vía postal",
-    "unidad": "USD / Bs",
-    "formula": "$\\sum \\text{Valor Declarado en Declaraciones Exporta Fácil}$",
-    "direccionBase": "Dirección de Gestión Comercial (Exporta Fácil)",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-07",
-    "nombre": "Operadores activos",
-    "unidad": "Operadores (Nº)",
-    "formula": "$\\sum \\text{Operadores con reporte efectivo de actividad en el período}$",
-    "direccionBase": "Dirección de Gestión del Sector Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-08",
-    "nombre": "Puntos postales operativos",
-    "unidad": "Puntos (Nº)",
-    "formula": "$\\sum \\text{Oficinas} + \\sum \\text{Agencias} + \\sum \\text{Puntos de Reparto Activos}$",
-    "direccionBase": "Dirección de Infraestructura / DGO / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-09",
-    "nombre": "Población con cobertura postal",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Población en Áreas con Servicio Postal}}{\\text{Población Total Nacional}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Infraestructura / Planificación",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-10",
-    "nombre": "Cobertura municipal",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Municipios con al menos 1 Punto Postal Activo}}{335}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión del Sector Postal / CNC",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-11",
-    "nombre": "Tiempo medio de entrega nacional",
-    "unidad": "Días promedio",
-    "formula": "$\\frac{\\sum (\\text{Fecha Entrega} - \\text{Fecha Admisión})}{\\text{Total Envíos Entregados}}$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-12",
-    "nombre": "Entregas dentro del plazo",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos Entregados en Plazo Prometido}}{\\text{Total Envíos Entregados}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-13",
-    "nombre": "Reclamos por 10.000 envíos",
-    "unidad": "Tasa $\\times 10.000$",
-    "formula": "$\\left(\\frac{\\text{Total PQR / Reclamos Recibidos}}{\\text{Total Envíos Admitidos}}\\right) \\times 10.000$",
-    "direccionBase": "Oficina de Atención al Ciudadano / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-14",
-    "nombre": "Ingresos del sector postal",
-    "unidad": "Bs / USD",
-    "formula": "$\\text{Ingresos IPOSTEL} + \\sum \\text{Ingresos Operadores Privados Habilitados}$",
-    "direccionBase": "Dirección de Administración y Finanzas / DGSP",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 0,
-    "familia": "KPI Estratégicos",
-    "codigo": "OPV-EST-15",
-    "nombre": "Índice de Desarrollo Postal (IVDP)",
-    "unidad": "Escala 0–100",
-    "formula": "$w_1 \\cdot \\text{Confiabilidad} + w_2 \\cdot \\text{Alcance} + w_3 \\cdot \\text{Relevancia} + w_4 \\cdot \\text{Resiliencia}$",
-    "direccionBase": "Dirección de Gestión del Sector Postal / Planificación",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 1,
-    "familia": "1. MER — Mercado y Estructura",
-    "codigo": "OPV-MER-001",
-    "nombre": "Operadores postales registrados",
-    "unidad": "Nº de Operadores",
-    "formula": "Conteo acumulado de licencias/registros emitidos vigentes",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 1,
-    "familia": "1. MER — Mercado y Estructura",
-    "codigo": "OPV-MER-002",
-    "nombre": "Operadores postales activos",
-    "unidad": "Nº de Operadores",
-    "formula": "Conteo de operadores que presentan declaración trimestral de tráfico",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 1,
-    "familia": "1. MER — Mercado y Estructura",
-    "codigo": "OPV-MER-003",
-    "nombre": "Operadores públicos",
-    "unidad": "Nº de Operadores",
-    "formula": "Conteo de operadores estatales (IPOSTEL y otros entes)",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 1,
-    "familia": "1. MER — Mercado y Estructura",
-    "codigo": "OPV-MER-004",
-    "nombre": "Operadores privados",
-    "unidad": "Nº de Operadores",
-    "formula": "Conteo de empresas privadas de correo/courier autorizadas",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 1,
-    "familia": "1. MER — Mercado y Estructura",
-    "codigo": "OPV-MER-005",
-    "nombre": "Operadores nacionales",
-    "unidad": "Nº de Operadores",
-    "formula": "Conteo de operadores habilitados para ámbito nacional",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 1,
-    "familia": "1. MER — Mercado y Estructura",
-    "codigo": "OPV-MER-006",
-    "nombre": "Operadores internacionales",
-    "unidad": "Nº de Operadores",
-    "formula": "Conteo de operadores habilitados para servicios transfronterizos",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 1,
-    "familia": "1. MER — Mercado y Estructura",
-    "codigo": "OPV-MER-007",
-    "nombre": "Operadores courier/express",
-    "unidad": "Nº de Operadores",
-    "formula": "Conteo de habilitaciones bajo modalidad mensajería expresa",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 1,
-    "familia": "1. MER — Mercado y Estructura",
-    "codigo": "OPV-MER-008",
-    "nombre": "Nuevas habilitaciones",
-    "unidad": "Nº en el período",
-    "formula": "$\\sum \\text{Nuevas licencias otorgadas en el período}$",
-    "direccionBase": "Dirección de Gestión Postal / Consultoría Jurídica",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 1,
-    "familia": "1. MER — Mercado y Estructura",
-    "codigo": "OPV-MER-009",
-    "nombre": "Ceses o suspensiones",
-    "unidad": "Nº en el período",
-    "formula": "$\\sum \\text{Licencias revocadas, suspendidas o extinguidas}$",
-    "direccionBase": "Dirección de Gestión Postal / Consultoría Jurídica",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 1,
-    "familia": "1. MER — Mercado y Estructura",
-    "codigo": "OPV-MER-010",
-    "nombre": "Índice de concentración (HHI)",
-    "unidad": "Puntos HHI (0-10.000)",
-    "formula": "$\\sum_{i=1}^{n} (S_i)^2$, donde $S_i$ es la cuota de mercado del operador $i$ (%)",
-    "direccionBase": "Dirección de Gestión Postal / Planificación",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 2,
-    "familia": "2. INF — Infraestructura Postal",
-    "codigo": "OPV-INF-001",
-    "nombre": "Oficinas postales totales",
-    "unidad": "Unidades (Nº)",
-    "formula": "$\\sum \\text{Oficinas Propias} + \\sum \\text{Sucursales Físicas}$",
-    "direccionBase": "Dirección de Infraestructura / DGO",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 2,
-    "familia": "2. INF — Infraestructura Postal",
-    "codigo": "OPV-INF-002",
-    "nombre": "Oficinas postales operativas",
-    "unidad": "Unidades (Nº)",
-    "formula": "$\\sum \\text{Oficinas abiertas y prestando atención al público}$",
-    "direccionBase": "Dirección de Infraestructura / DGO",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 2,
-    "familia": "2. INF — Infraestructura Postal",
-    "codigo": "OPV-INF-003",
-    "nombre": "Agencias y puntos tercerizados",
-    "unidad": "Unidades (Nº)",
-    "formula": "$\\sum \\text{Agencias comerciales autorizadas y franquicias}$",
-    "direccionBase": "Dirección de Gestión Postal / Comercial",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 2,
-    "familia": "2. INF — Infraestructura Postal",
-    "codigo": "OPV-INF-004",
-    "nombre": "Centros de clasificación",
-    "unidad": "Unidades (Nº)",
-    "formula": "Conteo de plantas de clasificación automatizada/manual activas",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 2,
-    "familia": "2. INF — Infraestructura Postal",
-    "codigo": "OPV-INF-005",
-    "nombre": "Centros de distribución",
-    "unidad": "Unidades (Nº)",
-    "formula": "Conteo de centros operativos logísticos de última milla",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 2,
-    "familia": "2. INF — Infraestructura Postal",
-    "codigo": "OPV-INF-006",
-    "nombre": "Hubs logísticos",
-    "unidad": "Unidades (Nº)",
-    "formula": "Conteo de nodos troncales interregionales de intercambio",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 2,
-    "familia": "2. INF — Infraestructura Postal",
-    "codigo": "OPV-INF-007",
-    "nombre": "Oficinas de cambio int. (OE)",
-    "unidad": "Unidades (Nº)",
-    "formula": "Conteo de instalaciones postal-aduaneras de entrada/salida int.",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 2,
-    "familia": "2. INF — Infraestructura Postal",
-    "codigo": "OPV-INF-008",
-    "nombre": "Lockers y puntos automáticos",
-    "unidad": "Unidades (Nº)",
-    "formula": "Conteo de casilleros inteligentes automáticos operativos",
-    "direccionBase": "Dirección de Tecnología / DGO",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 2,
-    "familia": "2. INF — Infraestructura Postal",
-    "codigo": "OPV-INF-009",
-    "nombre": "Vehículos operativos",
-    "unidad": "Vehículos (Nº)",
-    "formula": "$\\sum (\\text{Camiones} + \\text{Camionetas} + \\text{Motos de Reparto activas})$",
-    "direccionBase": "Dirección de Infraestructura / Transporte",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 2,
-    "familia": "2. INF — Infraestructura Postal",
-    "codigo": "OPV-INF-010",
-    "nombre": "Capacidad de procesamiento",
-    "unidad": "Objetos / Hora",
-    "formula": "$\\frac{\\text{Capacidad Máxima Nominal de Procesamiento de Plantas}}{\\text{Horas Operativas}}$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 3,
-    "familia": "3. COB — Cobertura y Accesibilidad",
-    "codigo": "OPV-COB-001",
-    "nombre": "Población cubierta",
-    "unidad": "Habitantes (Nº)",
-    "formula": "$\\sum \\text{Población de municipios/parroquias con punto postal}$",
-    "direccionBase": "Dirección de Planificación / Infraestructura",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 3,
-    "familia": "3. COB — Cobertura y Accesibilidad",
-    "codigo": "OPV-COB-002",
-    "nombre": "Porcentaje de población cubierta",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Población Cubierta}}{\\text{Población Total INE}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Planificación y Presupuesto",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 3,
-    "familia": "3. COB — Cobertura y Accesibilidad",
-    "codigo": "OPV-COB-003",
-    "nombre": "Municipios con cobertura",
-    "unidad": "Municipios (Nº)",
-    "formula": "Conteo de municipios con al menos una oficina o ruta postal regular",
-    "direccionBase": "Dirección de Gestión Postal / DGO",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 3,
-    "familia": "3. COB — Cobertura y Accesibilidad",
-    "codigo": "OPV-COB-004",
-    "nombre": "Municipios sin cobertura",
-    "unidad": "Municipios (Nº)",
-    "formula": "$335 - \\text{Municipios con Cobertura}$",
-    "direccionBase": "Dirección de Gestión Postal / DGO",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 3,
-    "familia": "3. COB — Cobertura y Accesibilidad",
-    "codigo": "OPV-COB-005",
-    "nombre": "Parroquias atendidas",
-    "unidad": "Parroquias (Nº)",
-    "formula": "Conteo de parroquias atendidas directamente o por cobertura de ruta",
-    "direccionBase": "Dirección de Gestión Postal / DGO",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 3,
-    "familia": "3. COB — Cobertura y Accesibilidad",
-    "codigo": "OPV-COB-006",
-    "nombre": "Cobertura urbana",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Población Urbana Cubierta}}{\\text{Población Urbana Total}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Planificación y Presupuesto",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 3,
-    "familia": "3. COB — Cobertura y Accesibilidad",
-    "codigo": "OPV-COB-007",
-    "nombre": "Cobertura rural",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Población Rural Cubierta}}{\\text{Población Rural Total}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Planificación y Presupuesto",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 3,
-    "familia": "3. COB — Cobertura y Accesibilidad",
-    "codigo": "OPV-COB-008",
-    "nombre": "Distancia media al punto postal",
-    "unidad": "Kilómetros (km)",
-    "formula": "Promedio ponderado de distancia entre centros poblados y punto postal",
-    "direccionBase": "Dirección de Planificación / Infraestructura",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 3,
-    "familia": "3. COB — Cobertura y Accesibilidad",
-    "codigo": "OPV-COB-009",
-    "nombre": "Población a $<5$ km de punto",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Población residente a menos de 5 km de un punto}}{\\text{Población Total}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Planificación y Presupuesto",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 3,
-    "familia": "3. COB — Cobertura y Accesibilidad",
-    "codigo": "OPV-COB-010",
-    "nombre": "Índice accesibilidad territorial",
-    "unidad": "Escala 0–100",
-    "formula": "Promedio ponderado entre cobertura poblacional, densidad y distancia",
-    "direccionBase": "Dirección de Planificación / Observatorio",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 4,
-    "familia": "4. TRA — Tráfico Postal",
-    "codigo": "OPV-TRA-001",
-    "nombre": "Objetos postales totales",
-    "unidad": "Objetos (Nº)",
-    "formula": "$\\sum \\text{Todas las categorías de envíos admitidos/procesados}$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 4,
-    "familia": "4. TRA — Tráfico Postal",
-    "codigo": "OPV-TRA-002",
-    "nombre": "Cartas ordinarias",
-    "unidad": "Objetos (Nº)",
-    "formula": "Conteo de correspondencia simple sin número de seguimiento",
-    "direccionBase": "CNC / Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 4,
-    "familia": "4. TRA — Tráfico Postal",
-    "codigo": "OPV-TRA-003",
-    "nombre": "Cartas certificadas/registradas",
-    "unidad": "Objetos (Nº)",
-    "formula": "Conteo de correspondencia con registro individual y acuse",
-    "direccionBase": "CNC / Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 4,
-    "familia": "4. TRA — Tráfico Postal",
-    "codigo": "OPV-TRA-004",
-    "nombre": "Documentos",
-    "unidad": "Objetos (Nº)",
-    "formula": "Conteo de envíos documentales corporativos o administrativos",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 4,
-    "familia": "4. TRA — Tráfico Postal",
-    "codigo": "OPV-TRA-005",
-    "nombre": "Encomiendas postales",
-    "unidad": "Objetos (Nº)",
-    "formula": "Conteo de encomiendas bajo régimen tradicional del servicio postal",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 4,
-    "familia": "4. TRA — Tráfico Postal",
-    "codigo": "OPV-TRA-006",
-    "nombre": "Paquetes",
-    "unidad": "Objetos (Nº)",
-    "formula": "Conteo de paquetes y bultos comerciales procesados",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 4,
-    "familia": "4. TRA — Tráfico Postal",
-    "codigo": "OPV-TRA-007",
-    "nombre": "Envíos express",
-    "unidad": "Objetos (Nº)",
-    "formula": "Conteo de piezas bajo servicio preferencial o EMS/Courier",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 4,
-    "familia": "4. TRA — Tráfico Postal",
-    "codigo": "OPV-TRA-008",
-    "nombre": "Envíos nacionales",
-    "unidad": "Objetos (Nº)",
-    "formula": "Conteo de envíos con origen y destino dentro de Venezuela",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 4,
-    "familia": "4. TRA — Tráfico Postal",
-    "codigo": "OPV-TRA-009",
-    "nombre": "Envíos de importación",
-    "unidad": "Objetos (Nº)",
-    "formula": "Conteo de envíos internacionales recibidos del exterior (AV-7 / CN-31)",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 4,
-    "familia": "4. TRA — Tráfico Postal",
-    "codigo": "OPV-TRA-010",
-    "nombre": "Envíos de exportación",
-    "unidad": "Objetos (Nº)",
-    "formula": "Conteo de envíos despachados hacia otros países (AV-7 / CN-31)",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 5,
-    "familia": "5. PAQ — Paquetería y Última Milla",
-    "codigo": "OPV-PAQ-001",
-    "nombre": "Paquetes nacionales entregados",
-    "unidad": "Paquetes (Nº)",
-    "formula": "Conteo de paquetes nacionales con confirmación final de entrega",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 5,
-    "familia": "5. PAQ — Paquetería y Última Milla",
-    "codigo": "OPV-PAQ-002",
-    "nombre": "Paquetes int. recibidos",
-    "unidad": "Paquetes (Nº)",
-    "formula": "Conteo de paquetes internacionales ingresados en aduana postal",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 5,
-    "familia": "5. PAQ — Paquetería y Última Milla",
-    "codigo": "OPV-PAQ-003",
-    "nombre": "Paquetes int. expedidos",
-    "unidad": "Paquetes (Nº)",
-    "formula": "Conteo de paquetes internacionales despachados a aerolíneas/líneas",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 5,
-    "familia": "5. PAQ — Paquetería y Última Milla",
-    "codigo": "OPV-PAQ-004",
-    "nombre": "Peso total de paquetería",
-    "unidad": "Kilogramos (kg)",
-    "formula": "$\\sum \\text{Peso registrado de todos los paquetes admitidos}$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 5,
-    "familia": "5. PAQ — Paquetería y Última Milla",
-    "codigo": "OPV-PAQ-005",
-    "nombre": "Peso promedio por paquete",
-    "unidad": "kg / paquete",
-    "formula": "$\\frac{\\text{Peso Total de Paquetería (kg)}}{\\text{Número Total de Paquetes}}$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 5,
-    "familia": "5. PAQ — Paquetería y Última Milla",
-    "codigo": "OPV-PAQ-006",
-    "nombre": "Entregas de última milla",
-    "unidad": "Entregas (Nº)",
-    "formula": "Conteo de paquetes asignados a ruta final de distribución a domicilio",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 5,
-    "familia": "5. PAQ — Paquetería y Última Milla",
-    "codigo": "OPV-PAQ-007",
-    "nombre": "Entregas en primer intento",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Entregas Exitosas en 1º Intento}}{\\text{Total Intentos de Entrega}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 5,
-    "familia": "5. PAQ — Paquetería y Última Milla",
-    "codigo": "OPV-PAQ-008",
-    "nombre": "Entregas same-day",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Paquetes Entregados el Mismo Día de Admisión}}{\\text{Total Paquetes Servicio Same-Day}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 5,
-    "familia": "5. PAQ — Paquetería y Última Milla",
-    "codigo": "OPV-PAQ-009",
-    "nombre": "Entregas next-day",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Paquetes Entregados al Día Siguiente de Admisión}}{\\text{Total Paquetes Servicio Next-Day}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 5,
-    "familia": "5. PAQ — Paquetería y Última Milla",
-    "codigo": "OPV-PAQ-010",
-    "nombre": "Tasa devoluciones paquetes",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Paquetes Devueltos a Remitente}}{\\text{Total Paquetes Admitidos}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 6,
-    "familia": "6. ECM — Comercio Electrónico Postal",
-    "codigo": "OPV-ECM-001",
-    "nombre": "Paquetes e-commerce",
-    "unidad": "Paquetes (Nº)",
-    "formula": "Conteo de paquetes identificados con código/etiqueta e-commerce",
-    "direccionBase": "Dirección de Gestión Comercial / DGO",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 6,
-    "familia": "6. ECM — Comercio Electrónico Postal",
-    "codigo": "OPV-ECM-002",
-    "nombre": "Participación e-commerce",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Paquetes E-commerce}}{\\text{Paquetes Totales Movilizados}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Comercial / DGO",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 6,
-    "familia": "6. ECM — Comercio Electrónico Postal",
-    "codigo": "OPV-ECM-003",
-    "nombre": "Crecimiento paquetería e-comm",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Paquetes E-comm}_{t} - \\text{Paquetes E-comm}_{t-12}}{\\text{Paquetes E-comm}_{t-12}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Comercial / Observatorio",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 6,
-    "familia": "6. ECM — Comercio Electrónico Postal",
-    "codigo": "OPV-ECM-004",
-    "nombre": "Comercios e-commerce usuarios",
-    "unidad": "Comercios (Nº)",
-    "formula": "Conteo de tiendas/plataformas integradas comercialmente",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 6,
-    "familia": "6. ECM — Comercio Electrónico Postal",
-    "codigo": "OPV-ECM-005",
-    "nombre": "MIPYMES usuarias postales",
-    "unidad": "MIPYMES (Nº)",
-    "formula": "Conteo de pequeñas y medianas empresas con contrato de envíos",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 6,
-    "familia": "6. ECM — Comercio Electrónico Postal",
-    "codigo": "OPV-ECM-006",
-    "nombre": "Órdenes e-commerce entregadas",
-    "unidad": "Órdenes (Nº)",
-    "formula": "Conteo de órdenes de compra en línea completadas por la red postal",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 6,
-    "familia": "6. ECM — Comercio Electrónico Postal",
-    "codigo": "OPV-ECM-007",
-    "nombre": "Tasa entregas e-comm exitosas",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Órdenes E-comm Entregadas}}{\\text{Total Intentos de Entrega E-comm}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 6,
-    "familia": "6. ECM — Comercio Electrónico Postal",
-    "codigo": "OPV-ECM-008",
-    "nombre": "Tasa devolución e-commerce",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Órdenes E-comm Devueltas}}{\\text{Total Órdenes E-comm Admitidas}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 6,
-    "familia": "6. ECM — Comercio Electrónico Postal",
-    "codigo": "OPV-ECM-009",
-    "nombre": "Tiempo medio entrega e-comm",
-    "unidad": "Días promedio",
-    "formula": "$\\frac{\\sum (\\text{Fecha Entrega Órden} - \\text{Fecha Admisión})}{\\text{Total Órdenes E-comm Entregadas}}$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-{
-    "paso": 6,
-    "familia": "6. ECM — Comercio Electrónico Postal",
-    "codigo": "OPV-ECM-010",
-    "nombre": "Intensidad postal e-commerce",
-    "unidad": "Paquetes / 100 hab",
-    "formula": "$\\left(\\frac{\\text{Paquetes E-commerce Anuales}}{\\text{Población Total}}\\right) \\times 100$",
-    "direccionBase": "Observatorio Estadístico / Comercial",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 7,
-    "familia": "7. CAL — Calidad y Confiabilidad",
-    "codigo": "OPV-CAL-001",
-    "nombre": "Tiempo medio entrega nacional",
-    "unidad": "Días promedio",
-    "formula": "$\\frac{\\sum (\\text{Fecha Entrega} - \\text{Fecha Admisión})}{\\text{Total Envíos Nacionales Entregados}}$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 7,
-    "familia": "7. CAL — Calidad y Confiabilidad",
-    "codigo": "OPV-CAL-002",
-    "nombre": "Tiempo medio local",
-    "unidad": "Días promedio",
-    "formula": "Promedio de días para envíos dentro del mismo municipio/ciudad",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 7,
-    "familia": "7. CAL — Calidad y Confiabilidad",
-    "codigo": "OPV-CAL-003",
-    "nombre": "Tiempo medio interurbano",
-    "unidad": "Días promedio",
-    "formula": "Promedio de días para envíos entre distintos estados/ciudades",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 7,
-    "familia": "7. CAL — Calidad y Confiabilidad",
-    "codigo": "OPV-CAL-004",
-    "nombre": "Tiempo medio internacional",
-    "unidad": "Días promedio",
-    "formula": "Promedio desde llegada a aduana hasta entrega final",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 7,
-    "familia": "7. CAL — Calidad y Confiabilidad",
-    "codigo": "OPV-CAL-005",
-    "nombre": "Entregas en plazo",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos Entregados dentro de Norma (D+n)}}{\\text{Total Envíos Entregados}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 7,
-    "familia": "7. CAL — Calidad y Confiabilidad",
-    "codigo": "OPV-CAL-006",
-    "nombre": "Entregas D+1",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos Entregados en 24 Horas}}{\\text{Total Envíos Admitidos para D+1}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 7,
-    "familia": "7. CAL — Calidad y Confiabilidad",
-    "codigo": "OPV-CAL-007",
-    "nombre": "Entregas D+2",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos Entregados en 48 Horas}}{\\text{Total Envíos Admitidos para D+2}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 7,
-    "familia": "7. CAL — Calidad y Confiabilidad",
-    "codigo": "OPV-CAL-008",
-    "nombre": "Envíos en buen estado",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos Entregados Sin Daño/Expoliación}}{\\text{Total Envíos Entregados}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 7,
-    "familia": "7. CAL — Calidad y Confiabilidad",
-    "codigo": "OPV-CAL-009",
-    "nombre": "Tasa de pérdidas",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos Declarados Perdidos/Extraviados}}{\\text{Total Envíos Admitidos}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 7,
-    "familia": "7. CAL — Calidad y Confiabilidad",
-    "codigo": "OPV-CAL-010",
-    "nombre": "Índice confiabilidad postal",
-    "unidad": "Escala 0–100",
-    "formula": "$0.5 \\cdot (\\text{Entregas en Plazo %}) + 0.3 \\cdot (\\text{Buen Estado %}) + 0.2 \\cdot (100 - \\text{Tasa Pérdidas %})$",
-    "direccionBase": "Observatorio Estadístico / DGO",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 8,
-    "familia": "8. OPE — Operaciones y Productividad",
-    "codigo": "OPV-OPE-001",
-    "nombre": "Objetos por trabajador",
-    "unidad": "Objetos / trabajador",
-    "formula": "$\\frac{\\text{Total Objetos Procesados}}{\\text{Número de Personal Operativo}}$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 8,
-    "familia": "8. OPE — Operaciones y Productividad",
-    "codigo": "OPV-OPE-002",
-    "nombre": "Objetos por oficina",
-    "unidad": "Objetos / oficina",
-    "formula": "$\\frac{\\text{Total Objetos Procesados}}{\\text{Número de Oficinas Operativas}}$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 8,
-    "familia": "8. OPE — Operaciones y Productividad",
-    "codigo": "OPV-OPE-003",
-    "nombre": "Objetos por hora",
-    "unidad": "Objetos / hora",
-    "formula": "$\\frac{\\text{Total Objetos Clasificados}}{\\text{Horas Hombre u Horas Máquina Operativas}}$",
-    "direccionBase": "CNC / Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 8,
-    "familia": "8. OPE — Operaciones y Productividad",
-    "codigo": "OPV-OPE-004",
-    "nombre": "Utilización capacidad instalada",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Volumen Real Procesado}}{\\text{Capacidad Máxima Nominal}}\\right) \\times 100$",
-    "direccionBase": "CNC / Dirección de Gestión Operativa",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 8,
-    "familia": "8. OPE — Operaciones y Productividad",
-    "codigo": "OPV-OPE-005",
-    "nombre": "Clasificación automatizada",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Objetos Clasificados por Máquina/Barcode}}{\\text{Total Objetos Clasificados}}\\right) \\times 100$",
-    "direccionBase": "CNC / Dirección de Tecnología",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 8,
-    "familia": "8. OPE — Operaciones y Productividad",
-    "codigo": "OPV-OPE-006",
-    "nombre": "Envíos trazabilidad completa",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos con todos los Eventos End-to-End}}{\\text{Total Envíos Admitidos}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Tecnología / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 8,
-    "familia": "8. OPE — Operaciones y Productividad",
-    "codigo": "OPV-OPE-007",
-    "nombre": "Tasa incidencias operativas",
-    "unidad": "Incidencias / 10k",
-    "formula": "$\\left(\\frac{\\text{Incidencias u Malos Enrutamientos}}{\\text{Total Envíos Procesados}}\\right) \\times 10.000$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 8,
-    "familia": "8. OPE — Operaciones y Productividad",
-    "codigo": "OPV-OPE-008",
-    "nombre": "Reprocesamiento",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Objetos Re-clasificados por error de lectura}}{\\text{Total Objetos Procesados}}\\right) \\times 100$",
-    "direccionBase": "CNC / Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 8,
-    "familia": "8. OPE — Operaciones y Productividad",
-    "codigo": "OPV-OPE-009",
-    "nombre": "Productividad de rutas",
-    "unidad": "Entregas / ruta",
-    "formula": "$\\frac{\\text{Total Entregas Efectivas}}{\\text{Número de Rutas de Reparto Activas}}$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 8,
-    "familia": "8. OPE — Operaciones y Productividad",
-    "codigo": "OPV-OPE-010",
-    "nombre": "Costo operativo por envío",
-    "unidad": "Bs o USD / envío",
-    "formula": "$\\frac{\\text{Costos Operativos Directos Totales}}{\\text{Total Envíos Procesados}}$",
-    "direccionBase": "Dirección de Administración y Finanzas",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 9,
-    "familia": "9. LOG — Logística y Red",
-    "codigo": "OPV-LOG-001",
-    "nombre": "Rutas postales activas",
-    "unidad": "Rutas (Nº)",
-    "formula": "Conteo de rutas troncales, interurbanas y de distribución",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 9,
-    "familia": "9. LOG — Logística y Red",
-    "codigo": "OPV-LOG-002",
-    "nombre": "Kilómetros de rutas postales",
-    "unidad": "Kilómetros (km)",
-    "formula": "$\\sum \\text{Distancia total en km de las rutas operativas recurrentes}$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 9,
-    "familia": "9. LOG — Logística y Red",
-    "codigo": "OPV-LOG-003",
-    "nombre": "Frecuencia media de despacho",
-    "unidad": "Despachos / semana",
-    "formula": "$\\frac{\\sum \\text{Despachos Salientes por Ruta}}{\\text{Número de Rutas Activas}}$",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 9,
-    "familia": "9. LOG — Logística y Red",
-    "codigo": "OPV-LOG-004",
-    "nombre": "Nodos logísticos conectados",
-    "unidad": "Nodos (Nº)",
-    "formula": "Conteo de centros/plantas interconectados por transporte regular",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 9,
-    "familia": "9. LOG — Logística y Red",
-    "codigo": "OPV-LOG-005",
-    "nombre": "Tiempo transferencia nodos",
-    "unidad": "Horas promedio",
-    "formula": "Promedio de horas transcurridas entre salida de nodo A y entrada a nodo B",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 9,
-    "familia": "9. LOG — Logística y Red",
-    "codigo": "OPV-LOG-006",
-    "nombre": "Capacidad almacenamiento",
-    "unidad": "Metros cúbicos ($m^3$)",
-    "formula": "$\\sum \\text{Volumen de almacenamiento disponible en centros}$",
-    "direccionBase": "Dirección de Infraestructura",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 9,
-    "familia": "9. LOG — Logística y Red",
-    "codigo": "OPV-LOG-007",
-    "nombre": "Ocupación almacenamiento",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Volumen Ocupado Real}}{\\text{Capacidad Almacenamiento Total}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Infraestructura / DGO",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 9,
-    "familia": "9. LOG — Logística y Red",
-    "codigo": "OPV-LOG-008",
-    "nombre": "Kilómetros recorridos / envío",
-    "unidad": "km / envío",
-    "formula": "$\\frac{\\text{Total Kilómetros Recorridos por Flota}}{\\text{Total Envíos Transportados}}$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 9,
-    "familia": "9. LOG — Logística y Red",
-    "codigo": "OPV-LOG-009",
-    "nombre": "Entregas por vehículo",
-    "unidad": "Entregas / vehículo",
-    "formula": "$\\frac{\\text{Total Entregas Realizadas}}{\\text{Número de Vehículos Operativos en Ruta}}$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 9,
-    "familia": "9. LOG — Logística y Red",
-    "codigo": "OPV-LOG-009-A",
-    "nombre": "Entregas por moto propias",
-    "unidad": "Entregas / moto",
-    "formula": "$\\frac{\\text{Total Entregas Realizadas en Moto}}{\\text{Número de Motos Propias Activas}}$",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 9,
-    "familia": "9. LOG — Logística y Red",
-    "codigo": "OPV-LOG-010",
-    "nombre": "Índice eficiencia logística",
-    "unidad": "Escala 0–100",
-    "formula": "Promedio estandarizado entre costo por km, tiempo nodal y ocupación",
-    "direccionBase": "Observatorio Estadístico / DGO",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 10,
-    "familia": "10. FIN — Economía y Finanzas",
-    "codigo": "OPV-FIN-001",
-    "nombre": "Ingresos totales del sector",
-    "unidad": "Bs / USD",
-    "formula": "$\\text{Ingresos IPOSTEL} + \\sum \\text{Ingresos Operadores Privados Reportados}$",
-    "direccionBase": "Dirección de Gestión Postal / Finanzas",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral / Anual"
-  },
-  {
-    "paso": 10,
-    "familia": "10. FIN — Economía y Finanzas",
-    "codigo": "OPV-FIN-002",
-    "nombre": "Ingresos de IPOSTEL",
-    "unidad": "Bs / USD",
-    "formula": "$\\sum \\text{Ventas de Servicios Postales + Tasas Regulatorias Recaudadas}$",
-    "direccionBase": "Dirección de Administración y Finanzas",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 10,
-    "familia": "10. FIN — Economía y Finanzas",
-    "codigo": "OPV-FIN-003",
-    "nombre": "Ingresos de op. privados",
-    "unidad": "Bs / USD",
-    "formula": "$\\sum \\text{Declaraciones Juradas de Ingresos de Operadores Privados}$",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral / Anual"
-  },
-  {
-    "paso": 10,
-    "familia": "10. FIN — Economía y Finanzas",
-    "codigo": "OPV-FIN-004",
-    "nombre": "Ingreso por correspondencia",
-    "unidad": "Bs / USD",
-    "formula": "Facturación total generada por servicio de cartas y documentos",
-    "direccionBase": "Dirección de Administración y Finanzas",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 10,
-    "familia": "10. FIN — Economía y Finanzas",
-    "codigo": "OPV-FIN-005",
-    "nombre": "Ingreso por paquetería",
-    "unidad": "Bs / USD",
-    "formula": "Facturación total generada por paquetes y encomiendas",
-    "direccionBase": "Dirección de Administración y Finanzas",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 10,
-    "familia": "10. FIN — Economía y Finanzas",
-    "codigo": "OPV-FIN-006",
-    "nombre": "Ingreso mensajería express",
-    "unidad": "Bs / USD",
-    "formula": "Facturación total por servicios de mensajería urgente / EMS",
-    "direccionBase": "Dirección de Administración y Finanzas",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 10,
-    "familia": "10. FIN — Economía y Finanzas",
-    "codigo": "OPV-FIN-007",
-    "nombre": "Ingreso medio por envío",
-    "unidad": "Bs o USD / envío",
-    "formula": "$\\frac{\\text{Ingresos Postales Totales}}{\\text{Total Envíos Procesados}}$",
-    "direccionBase": "Dirección de Administración y Finanzas",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 10,
-    "familia": "10. FIN — Economía y Finanzas",
-    "codigo": "OPV-FIN-008",
-    "nombre": "Costos operativos sector",
-    "unidad": "Bs / USD",
-    "formula": "Sumatoria de costos de operación del sector postal registrado",
-    "direccionBase": "Dirección de Administración y Finanzas",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral / Anual"
-  },
-  {
-    "paso": 10,
-    "familia": "10. FIN — Economía y Finanzas",
-    "codigo": "OPV-FIN-009",
-    "nombre": "Inversión anual (CAPEX)",
-    "unidad": "Bs / USD",
-    "formula": "$\\sum \\text{Monto ejecutado en compras de activos, vehículos y tecnología}$",
-    "direccionBase": "Dirección de Administración y Finanzas",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 10,
-    "familia": "10. FIN — Economía y Finanzas",
-    "codigo": "OPV-FIN-010",
-    "nombre": "Valor agregado estimado",
-    "unidad": "Bs / USD",
-    "formula": "Estimación del aporte del sector postal al Producto Interno Bruto",
-    "direccionBase": "Dirección de Planificación y Presupuesto",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 11,
-    "familia": "11. PRE — Tarifas, Precios y Asequibilidad",
-    "codigo": "OPV-PRE-001",
-    "nombre": "Tarifa carta nacional básica",
-    "unidad": "Bs / USD",
-    "formula": "Precio fijado para el envío de una carta ordinaria nacional $<20\\text{g}$",
-    "direccionBase": "Dirección de Gestión Postal / Tarifas",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 11,
-    "familia": "11. PRE — Tarifas, Precios y Asequibilidad",
-    "codigo": "OPV-PRE-002",
-    "nombre": "Tarifa paquete 1 kg nacional",
-    "unidad": "Bs / USD",
-    "formula": "Precio estándar publicado para paquete de 1 kg a nivel nacional",
-    "direccionBase": "Dirección de Gestión Postal / Tarifas",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 11,
-    "familia": "11. PRE — Tarifas, Precios y Asequibilidad",
-    "codigo": "OPV-PRE-003",
-    "nombre": "Tarifa paquete 5 kg nacional",
-    "unidad": "Bs / USD",
-    "formula": "Precio estándar publicado para paquete de 5 kg a nivel nacional",
-    "direccionBase": "Dirección de Gestión Postal / Tarifas",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 11,
-    "familia": "11. PRE — Tarifas, Precios y Asequibilidad",
-    "codigo": "OPV-PRE-004",
-    "nombre": "Tarifa express nacional",
-    "unidad": "Bs / USD",
-    "formula": "Precio promedio de envío express urbano / nacional",
-    "direccionBase": "Dirección de Gestión Postal / Tarifas",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 11,
-    "familia": "11. PRE — Tarifas, Precios y Asequibilidad",
-    "codigo": "OPV-PRE-005",
-    "nombre": "Tarifa int. carta",
-    "unidad": "Bs / USD",
-    "formula": "Precio tarifa postal internacional para carta estándar",
-    "direccionBase": "Dirección de Gestión Postal / Tarifas",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 11,
-    "familia": "11. PRE — Tarifas, Precios y Asequibilidad",
-    "codigo": "OPV-PRE-006",
-    "nombre": "Tarifa int. paquete",
-    "unidad": "Bs / USD",
-    "formula": "Precio tarifa postal internacional para paquete de 1 kg",
-    "direccionBase": "Dirección de Gestión Postal / Tarifas",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 11,
-    "familia": "11. PRE — Tarifas, Precios y Asequibilidad",
-    "codigo": "OPV-PRE-007",
-    "nombre": "Variación tarifas",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Tarifa Promedio}_{t} - \\text{Tarifa Promedio}_{t-12}}{\\text{Tarifa Promedio}_{t-12}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Planificación y Presupuesto",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 11,
-    "familia": "11. PRE — Tarifas, Precios y Asequibilidad",
-    "codigo": "OPV-PRE-008",
-    "nombre": "Índice precios postales",
-    "unidad": "Escala Base 100",
-    "formula": "Índice ponderado del costo de la canasta de servicios postales",
-    "direccionBase": "Observatorio Estadístico / Planificación",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 11,
-    "familia": "11. PRE — Tarifas, Precios y Asequibilidad",
-    "codigo": "OPV-PRE-009",
-    "nombre": "Asequibilidad postal básica",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Tarifa Carta Nacional Básica}}{\\text{Ingreso Medio Mensual o Salario de Referencia}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Planificación y Presupuesto",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 11,
-    "familia": "11. PRE — Tarifas, Precios y Asequibilidad",
-    "codigo": "OPV-PRE-010",
-    "nombre": "Brecha tarifaria",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Tarifa Máxima Privada} - \\text{Tarifa IPOSTEL}}{\\text{Tarifa IPOSTEL}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Postal / Observatorio",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 12,
-    "familia": "12. RRH — Recursos Humanos",
-    "codigo": "OPV-RRH-001",
-    "nombre": "Empleo directo postal",
-    "unidad": "Personas (Nº)",
-    "formula": "$\\sum \\text{Trabajadores de IPOSTEL} + \\sum \\text{Trabajadores de Op. Privados}$",
-    "direccionBase": "Dirección de Gestión Humana / DGSP",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 12,
-    "familia": "12. RRH — Recursos Humanos",
-    "codigo": "OPV-RRH-002",
-    "nombre": "Personal IPOSTEL",
-    "unidad": "Personas (Nº)",
-    "formula": "Conteo total de empleados en nómina activa de IPOSTEL",
-    "direccionBase": "Dirección de Gestión Humana",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 12,
-    "familia": "12. RRH — Recursos Humanos",
-    "codigo": "OPV-RRH-003",
-    "nombre": "Personal privado",
-    "unidad": "Personas (Nº)",
-    "formula": "Conteo de trabajadores declarados por los operadores privados",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 12,
-    "familia": "12. RRH — Recursos Humanos",
-    "codigo": "OPV-RRH-004",
-    "nombre": "Personal operativo",
-    "unidad": "Personas (Nº)",
-    "formula": "Conteo de personal adscrito a funciones operativas y de planta",
-    "direccionBase": "Dirección de Gestión Humana",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 12,
-    "familia": "12. RRH — Recursos Humanos",
-    "codigo": "OPV-RRH-005",
-    "nombre": "Personal administrativo",
-    "unidad": "Personas (Nº)",
-    "formula": "Conteo de personal en áreas de soporte administrativo y gerencial",
-    "direccionBase": "Dirección de Gestión Humana",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 12,
-    "familia": "12. RRH — Recursos Humanos",
-    "codigo": "OPV-RRH-006",
-    "nombre": "Carteros y repartidores",
-    "unidad": "Personas (Nº)",
-    "formula": "Conteo específico de personal dedicado a la distribución final",
-    "direccionBase": "Dirección de Gestión Humana / DGO",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 12,
-    "familia": "12. RRH — Recursos Humanos",
-    "codigo": "OPV-RRH-007",
-    "nombre": "Conductores",
-    "unidad": "Personas (Nº)",
-    "formula": "Conteo de choferes y motorizados operativos de transporte",
-    "direccionBase": "Dirección de Gestión Humana / Transporte",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 12,
-    "familia": "12. RRH — Recursos Humanos",
-    "codigo": "OPV-RRH-008",
-    "nombre": "Empleo femenino",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Número de Mujeres Empleadas}}{\\text{Total Personal Postal}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Humana",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 12,
-    "familia": "12. RRH — Recursos Humanos",
-    "codigo": "OPV-RRH-009",
-    "nombre": "Horas de capacitación",
-    "unidad": "Horas / empleado",
-    "formula": "$\\frac{\\text{Total Horas de Formación Impartidas}}{\\text{Total Trabajadores}}$",
-    "direccionBase": "Dirección de Gestión Humana",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 12,
-    "familia": "12. RRH — Recursos Humanos",
-    "codigo": "OPV-RRH-010",
-    "nombre": "Productividad laboral",
-    "unidad": "Envíos / empleado",
-    "formula": "$\\frac{\\text{Total Envíos Procesados}}{\\text{Total Personal de Nómina}}$",
-    "direccionBase": "Dirección de Gestión Humana / Observatorio",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 13,
-    "familia": "13. USU — Usuarios, PQR y Experiencia",
-    "codigo": "OPV-USU-001",
-    "nombre": "Usuarios personas naturales",
-    "unidad": "Personas (Nº)",
-    "formula": "Conteo/Estimación de usuarios particulares que envían/reciben",
-    "direccionBase": "Dirección de Gestión Postal / Comercial",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 13,
-    "familia": "13. USU — Usuarios, PQR y Experiencia",
-    "codigo": "OPV-USU-002",
-    "nombre": "Usuarios empresariales",
-    "unidad": "Empresas (Nº)",
-    "formula": "Conteo de empresas comerciales con cuenta corporativa activa",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 13,
-    "familia": "13. USU — Usuarios, PQR y Experiencia",
-    "codigo": "OPV-USU-003",
-    "nombre": "Usuarios MIPYME",
-    "unidad": "Empresas (Nº)",
-    "formula": "Conteo de pequeñas y medianas empresas registradas",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 13,
-    "familia": "13. USU — Usuarios, PQR y Experiencia",
-    "codigo": "OPV-USU-004",
-    "nombre": "Nivel de satisfacción",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Usuarios Encuestados Satisfechos}}{\\text{Total Encuestados}}\\right) \\times 100$",
-    "direccionBase": "Oficina de Atención al Ciudadano",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 13,
-    "familia": "13. USU — Usuarios, PQR y Experiencia",
-    "codigo": "OPV-USU-005",
-    "nombre": "PQR recibidas",
-    "unidad": "Reclamos (Nº)",
-    "formula": "Conteo total de Peticiones, Quejas y Reclamos formalizados",
-    "direccionBase": "Oficina de Atención al Ciudadano",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 13,
-    "familia": "13. USU — Usuarios, PQR y Experiencia",
-    "codigo": "OPV-USU-006",
-    "nombre": "Reclamos por 10k envíos",
-    "unidad": "Tasa $\\times 10.000$",
-    "formula": "$\\left(\\frac{\\text{Total PQR Recibidos}}{\\text{Total Envíos Admitidos}}\\right) \\times 10.000$",
-    "direccionBase": "Oficina de Atención al Ciudadano / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 13,
-    "familia": "13. USU — Usuarios, PQR y Experiencia",
-    "codigo": "OPV-USU-007",
-    "nombre": "Tiempo medio resolución",
-    "unidad": "Días promedio",
-    "formula": "$\\frac{\\sum (\\text{Fecha Cierre PQR} - \\text{Fecha Recepción PQR})}{\\text{Total PQR Atendidos}}$",
-    "direccionBase": "Oficina de Atención al Ciudadano",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 13,
-    "familia": "13. USU — Usuarios, PQR y Experiencia",
-    "codigo": "OPV-USU-008",
-    "nombre": "Reclamos resueltos en plazo",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{PQR Resueltos en }<15\\text{ días}}{\\text{Total PQR Resueltos}}\\right) \\times 100$",
-    "direccionBase": "Oficina de Atención al Ciudadano",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 13,
-    "familia": "13. USU — Usuarios, PQR y Experiencia",
-    "codigo": "OPV-USU-009",
-    "nombre": "NPS postal",
-    "unidad": "Puntos (-100 a +100)",
-    "formula": "$% \\text{Promotores} - % \\text{Detractores (Encuesta Estándar NPS)}$",
-    "direccionBase": "Oficina de Gestión Comunicacional",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 13,
-    "familia": "13. USU — Usuarios, PQR y Experiencia",
-    "codigo": "OPV-USU-010",
-    "nombre": "Índice experiencia postal",
-    "unidad": "Escala 0–100",
-    "formula": "Promedio ponderado entre satisfacción, tiempo respuesta y NPS",
-    "direccionBase": "Observatorio Estadístico / Atención Ciudadana",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-{
-    "paso": 14,
-    "familia": "14. DIG — Digitalización y Tecnología",
-    "codigo": "OPV-DIG-001",
-    "nombre": "Operadores con Track & Trace",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Operadores Privados con Sistema Tracking Online}}{\\text{Total Operadores Activos}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Postal / Tecnología",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 14,
-    "familia": "14. DIG — Digitalización y Tecnología",
-    "codigo": "OPV-DIG-002",
-    "nombre": "Envíos trazables",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos con Código de Trazabilidad Activo}}{\\text{Total Envíos Admitidos}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Tecnología / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 14,
-    "familia": "14. DIG — Digitalización y Tecnología",
-    "codigo": "OPV-DIG-003",
-    "nombre": "Oficinas digitalizadas",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Oficinas con Sistema Transaccional Conectado en Línea}}{\\text{Total Oficinas Operativas}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Tecnología / Infraestructura",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 14,
-    "familia": "14. DIG — Digitalización y Tecnología",
-    "codigo": "OPV-DIG-004",
-    "nombre": "Operaciones digitales",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos Pre-registrados Web/App}}{\\text{Total Envíos Admitidos}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Tecnología / DGO",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 14,
-    "familia": "14. DIG — Digitalización y Tecnología",
-    "codigo": "OPV-DIG-005",
-    "nombre": "Usuarios digitales",
-    "unidad": "Usuarios (Nº)",
-    "formula": "Conteo de usuarios registrados en la plataforma web/app",
-    "direccionBase": "Dirección de Tecnología / Comercial",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 14,
-    "familia": "14. DIG — Digitalización y Tecnología",
-    "codigo": "OPV-DIG-006",
-    "nombre": "Pagos electrónicos",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Monto Recaudado por Canales Digitales/Puntos}}{\\text{Monto Recaudado Total}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Administración y Finanzas",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 14,
-    "familia": "14. DIG — Digitalización y Tecnología",
-    "codigo": "OPV-DIG-007",
-    "nombre": "Etiquetas digitales",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos con Etiqueta de Código de Barras/QR Generado}}{\\text{Total Envíos}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Tecnología / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 14,
-    "familia": "14. DIG — Digitalización y Tecnología",
-    "codigo": "OPV-DIG-008",
-    "nombre": "Integraciones API activas",
-    "unidad": "Integraciones (Nº)",
-    "formula": "Conteo de conexiones API operativas con e-commerce/sistemas",
-    "direccionBase": "Dirección de Tecnología e Informática",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 14,
-    "familia": "14. DIG — Digitalización y Tecnología",
-    "codigo": "OPV-DIG-009",
-    "nombre": "Eventos tracking por envío",
-    "unidad": "Eventos / envío",
-    "formula": "$\\frac{\\text{Total Eventos de Lectura de Código registrados}}{\\text{Total Envíos Trazados}}$",
-    "direccionBase": "Dirección de Tecnología e Informática",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 14,
-    "familia": "14. DIG — Digitalización y Tecnología",
-    "codigo": "OPV-DIG-010",
-    "nombre": "Índice madurez digital",
-    "unidad": "Escala 0–100",
-    "formula": "Promedio ponderado de infraestructura IT, trazabilidad y pagos",
-    "direccionBase": "Dirección de Tecnología / Observatorio",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 15,
-    "familia": "15. INT — Internacionalización y Aduanas",
-    "codigo": "OPV-INT-001",
-    "nombre": "Envíos int. entrada",
-    "unidad": "Objetos (Nº)",
-    "formula": "Conteo de piezas postales ingresadas desde el exterior",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 15,
-    "familia": "15. INT — Internacionalización y Aduanas",
-    "codigo": "OPV-INT-002",
-    "nombre": "Envíos int. salida",
-    "unidad": "Objetos (Nº)",
-    "formula": "Conteo de piezas postales enviadas hacia el exterior",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 15,
-    "familia": "15. INT — Internacionalización y Aduanas",
-    "codigo": "OPV-INT-003",
-    "nombre": "Países destino",
-    "unidad": "Países (Nº)",
-    "formula": "Conteo de países hacia los cuales se despachó correo directo",
-    "direccionBase": "Dirección de Relaciones Internacionales",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 15,
-    "familia": "15. INT — Internacionalización y Aduanas",
-    "codigo": "OPV-INT-004",
-    "nombre": "Países origen",
-    "unidad": "Países (Nº)",
-    "formula": "Conteo de países desde los cuales se recibió correo directo",
-    "direccionBase": "Dirección de Relaciones Internacionales",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 15,
-    "familia": "15. INT — Internacionalización y Aduanas",
-    "codigo": "OPV-INT-005",
-    "nombre": "Tiempo despacho aduanero",
-    "unidad": "Horas promedio",
-    "formula": "$\\frac{\\sum (\\text{Hora Liberación Aduana} - \\text{Hora Arribo a OE})}{\\text{Total Envíos Inspeccionados}}$",
-    "direccionBase": "Oficina de Aduanas Postal / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 15,
-    "familia": "15. INT — Internacionalización y Aduanas",
-    "codigo": "OPV-INT-006",
-    "nombre": "Tiempo exportación postal",
-    "unidad": "Horas promedio",
-    "formula": "Promedio desde admisión en oficina nacional hasta salida en vuelo",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 15,
-    "familia": "15. INT — Internacionalización y Aduanas",
-    "codigo": "OPV-INT-007",
-    "nombre": "Tiempo importación postal",
-    "unidad": "Horas promedio",
-    "formula": "Promedio desde arribo de vuelo hasta entrega al destinatario",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 15,
-    "familia": "15. INT — Internacionalización y Aduanas",
-    "codigo": "OPV-INT-008",
-    "nombre": "Tasa retención aduanera",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos Retenidos por Aduana}}{\\text{Total Envíos Internacionales de Entrada}}\\right) \\times 100$",
-    "direccionBase": "Oficina de Aduanas Postal / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 15,
-    "familia": "15. INT — Internacionalización y Aduanas",
-    "codigo": "OPV-INT-009",
-    "nombre": "Valor declarado exportación",
-    "unidad": "USD",
-    "formula": "$\\sum \\text{Valor comercial de bienes declarados en envíos salientes}$",
-    "direccionBase": "Dirección de Gestión Comercial / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 15,
-    "familia": "15. INT — Internacionalización y Aduanas",
-    "codigo": "OPV-INT-010",
-    "nombre": "Índice conectividad int.",
-    "unidad": "Escala 0–100",
-    "formula": "Algoritmo UPU basado en destinos directos y frecuencia de despacho",
-    "direccionBase": "Dirección de Relaciones Internacionales",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 16,
-    "familia": "16. EXP — Exporta Fácil y MIPYMES",
-    "codigo": "OPV-EXP-001",
-    "nombre": "Exportadores registrados",
-    "unidad": "Exportadores (Nº)",
-    "formula": "Conteo de usuarios/empresas registradas en plataforma Exporta Fácil",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 16,
-    "familia": "16. EXP — Exporta Fácil y MIPYMES",
-    "codigo": "OPV-EXP-002",
-    "nombre": "Exportadores activos",
-    "unidad": "Exportadores (Nº)",
-    "formula": "Conteo de exportadores con al menos 1 envío en el mes",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 16,
-    "familia": "16. EXP — Exporta Fácil y MIPYMES",
-    "codigo": "OPV-EXP-003",
-    "nombre": "Operaciones Exporta Fácil",
-    "unidad": "Declaraciones (Nº)",
-    "formula": "Conteo de Declaraciones Simplificadas de Exportación procesadas",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 16,
-    "familia": "16. EXP — Exporta Fácil y MIPYMES",
-    "codigo": "OPV-EXP-004",
-    "nombre": "Valor exportado postalmente",
-    "unidad": "USD",
-    "formula": "$\\sum \\text{Valor FOB en USD de las exportaciones por Exporta Fácil}$",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 16,
-    "familia": "16. EXP — Exporta Fácil y MIPYMES",
-    "codigo": "OPV-EXP-005",
-    "nombre": "Peso exportado postalmente",
-    "unidad": "Kilogramos (kg)",
-    "formula": "$\\sum \\text{Peso total en kg de los envíos de exportación}$",
-    "direccionBase": "Dirección de Gestión Comercial / CNC",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 16,
-    "familia": "16. EXP — Exporta Fácil y MIPYMES",
-    "codigo": "OPV-EXP-006",
-    "nombre": "MIPYMES exportadoras",
-    "unidad": "Empresas (Nº)",
-    "formula": "Conteo de pequeñas y medianas empresas que exportaron",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 16,
-    "familia": "16. EXP — Exporta Fácil y MIPYMES",
-    "codigo": "OPV-EXP-007",
-    "nombre": "Productos exportados",
-    "unidad": "Categorías (Nº)",
-    "formula": "Conteo de partidas arancelarias / tipos de producto exportados",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 16,
-    "familia": "16. EXP — Exporta Fácil y MIPYMES",
-    "codigo": "OPV-EXP-008",
-    "nombre": "Destinos Exporta Fácil",
-    "unidad": "Países (Nº)",
-    "formula": "Conteo de países receptores de envíos Exporta Fácil",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 16,
-    "familia": "16. EXP — Exporta Fácil y MIPYMES",
-    "codigo": "OPV-EXP-009",
-    "nombre": "Exportaciones por estado",
-    "unidad": "USD / Estado",
-    "formula": "Clasificación del valor exportado según el estado de origen",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 16,
-    "familia": "16. EXP — Exporta Fácil y MIPYMES",
-    "codigo": "OPV-EXP-010",
-    "nombre": "Ticket medio exportación",
-    "unidad": "USD / operación",
-    "formula": "$\\frac{\\text{Valor Exportado Total (USD)}}{\\text{Número de Operaciones Exporta Fácil}}$",
-    "direccionBase": "Dirección de Gestión Comercial",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 17,
-    "familia": "17. REG — Regulación y Competencia",
-    "codigo": "OPV-REG-001",
-    "nombre": "Operadores vigentes",
-    "unidad": "Operadores (Nº)",
-    "formula": "Conteo de concesiones / habilitaciones en regla",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 17,
-    "familia": "17. REG — Regulación y Competencia",
-    "codigo": "OPV-REG-002",
-    "nombre": "Fiscalizaciones realizadas",
-    "unidad": "Inspecciones (Nº)",
-    "formula": "Conteo de visitas de inspección técnica a operadores",
-    "direccionBase": "Dirección de Gestión Postal (Fiscalización)",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 17,
-    "familia": "17. REG — Regulación y Competencia",
-    "codigo": "OPV-REG-003",
-    "nombre": "Incumplimientos detectados",
-    "unidad": "Hallazgos (Nº)",
-    "formula": "Conteo de actas administrativas con hallazgos de infracción",
-    "direccionBase": "Dirección de Gestión Postal (Fiscalización)",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 17,
-    "familia": "17. REG — Regulación y Competencia",
-    "codigo": "OPV-REG-004",
-    "nombre": "Sanciones impuestas",
-    "unidad": "Sanciones (Nº)",
-    "formula": "Conteo de resoluciones sancionatorias emitidas",
-    "direccionBase": "Dirección de Gestión Postal / Legales",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 17,
-    "familia": "17. REG — Regulación y Competencia",
-    "codigo": "OPV-REG-005",
-    "nombre": "Tiempo medio habilitación",
-    "unidad": "Días promedio",
-    "formula": "$\\frac{\\sum (\\text{Fecha Otorgamiento Licencia} - \\text{Fecha Solicitud})}{\\text{Total Licencias Emitidas}}$",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 17,
-    "familia": "17. REG — Regulación y Competencia",
-    "codigo": "OPV-REG-006",
-    "nombre": "Participación líder (envíos)",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Envíos del Mayor Operador}}{\\text{Total Envíos del Sector}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 17,
-    "familia": "17. REG — Regulación y Competencia",
-    "codigo": "OPV-REG-007",
-    "nombre": "Participación líder (ingresos)",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Ingresos del Mayor Operador}}{\\text{Total Ingresos del Sector}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Postal",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 17,
-    "familia": "17. REG — Regulación y Competencia",
-    "codigo": "OPV-REG-008",
-    "nombre": "HHI por envíos",
-    "unidad": "Puntos HHI",
-    "formula": "$\\sum (\\text{Cuota % de Envíos de cada operador})^2$",
-    "direccionBase": "Dirección de Gestión Postal / Observatorio",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 17,
-    "familia": "17. REG — Regulación y Competencia",
-    "codigo": "OPV-REG-009",
-    "nombre": "HHI por ingresos",
-    "unidad": "Puntos HHI",
-    "formula": "$\\sum (\\text{Cuota % de Ingresos de cada operador})^2$",
-    "direccionBase": "Dirección de Gestión Postal / Observatorio",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 17,
-    "familia": "17. REG — Regulación y Competencia",
-    "codigo": "OPV-REG-010",
-    "nombre": "Índice competencia postal",
-    "unidad": "Escala 0–100",
-    "formula": "Promedio ponderado entre HHI, número de operadores y barreras",
-    "direccionBase": "Dirección de Gestión Postal / Observatorio",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 18,
-    "familia": "18. SOS — Sostenibilidad Ambiental",
-    "codigo": "OPV-SOS-001",
-    "nombre": "Consumo energético",
-    "unidad": "Kilowatts-hora (kWh)",
-    "formula": "$\\sum \\text{Lectura de contadores eléctricos en instalaciones}$",
-    "direccionBase": "Dirección de Infraestructura",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral / Anual"
-  },
-  {
-    "paso": 18,
-    "familia": "18. SOS — Sostenibilidad Ambiental",
-    "codigo": "OPV-SOS-002",
-    "nombre": "Consumo de combustible",
-    "unidad": "Litros",
-    "formula": "$\\sum \\text{Litros de Gasolina + Diésel consumidos por la flota}$",
-    "direccionBase": "Dirección de Infraestructura / Transporte",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 18,
-    "familia": "18. SOS — Sostenibilidad Ambiental",
-    "codigo": "OPV-SOS-003",
-    "nombre": "Emisiones de CO2e",
-    "unidad": "Toneladas $CO_2 e$",
-    "formula": "$\\text{Litros Combustible} \\times \\text{Factor de Emisión Estándar UPU}$",
-    "direccionBase": "Dirección de Infraestructura",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 18,
-    "familia": "18. SOS — Sostenibilidad Ambiental",
-    "codigo": "OPV-SOS-004",
-    "nombre": "Emisiones por envío",
-    "unidad": "$g CO_2 e$ / envío",
-    "formula": "$\\frac{\\text{Emisiones Totales de } CO_2 e \\text{ (gramos)}}{\\text{Total Envíos Procesados}}$",
-    "direccionBase": "Dirección de Infraestructura / Observatorio",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 18,
-    "familia": "18. SOS — Sostenibilidad Ambiental",
-    "codigo": "OPV-SOS-005",
-    "nombre": "Vehículos de bajas emisiones",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Vehículos Eléctricos/Híbridos/Bicicletas}}{\\text{Flota Vehicular Total}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Infraestructura / Transporte",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 18,
-    "familia": "18. SOS — Sostenibilidad Ambiental",
-    "codigo": "OPV-SOS-006",
-    "nombre": "Energía renovable",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{kWh de Fuente Solar/Eólica}}{\\text{Consumo Energético Total}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Infraestructura",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 18,
-    "familia": "18. SOS — Sostenibilidad Ambiental",
-    "codigo": "OPV-SOS-007",
-    "nombre": "Embalajes reciclables",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Sobres y Cajas Reciclables Vendidas}}{\\text{Total Embalajes Comercializados}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa / Compras",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 18,
-    "familia": "18. SOS — Sostenibilidad Ambiental",
-    "codigo": "OPV-SOS-008",
-    "nombre": "Residuos valorizados",
-    "unidad": "Kilogramos (kg)",
-    "formula": "$\\sum \\text{Peso de papel, cartón y plástico reciclado o reutilizado}$",
-    "direccionBase": "Dirección de Infraestructura",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 18,
-    "familia": "18. SOS — Sostenibilidad Ambiental",
-    "codigo": "OPV-SOS-009",
-    "nombre": "Rutas optimizadas IT",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Rutas Planificadas con Software de Optimización}}{\\text{Total Rutas de Reparto}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa / IT",
-    "perBase": "Trimestral",
-    "periodicidadTexto": "Trimestral"
-  },
-  {
-    "paso": 18,
-    "familia": "18. SOS — Sostenibilidad Ambiental",
-    "codigo": "OPV-SOS-010",
-    "nombre": "Índice sostenibilidad",
-    "unidad": "Escala 0–100",
-    "formula": "Promedio ponderado de emisiones por envío, reciclaje y flota limpia",
-    "direccionBase": "Dirección de Infraestructura / Observatorio",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 19,
-    "familia": "19. RES — Resiliencia y Continuidad",
-    "codigo": "OPV-RES-001",
-    "nombre": "Instalaciones críticas",
-    "unidad": "Nodos (Nº)",
-    "formula": "Conteo de plantas, hubs y centros claves estratégicos",
-    "direccionBase": "Dirección de Infraestructura / Seguridad",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 19,
-    "familia": "19. RES — Resiliencia y Continuidad",
-    "codigo": "OPV-RES-002",
-    "nombre": "Instalaciones con plan",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Nodos Críticos con Plan de Contingencia Aprobado}}{\\text{Total Nodos Críticos}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Seguridad Postal",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 19,
-    "familia": "19. RES — Resiliencia y Continuidad",
-    "codigo": "OPV-RES-003",
-    "nombre": "Disponibilidad sistemas IT",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Tiempo de Operación Sin Caídas de Sistemas}}{\\text{Tiempo Total del Período (24/7)}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Tecnología e Informática",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 19,
-    "familia": "19. RES — Resiliencia y Continuidad",
-    "codigo": "OPV-RES-004",
-    "nombre": "Tiempo medio recuperación",
-    "unidad": "Horas promedio",
-    "formula": "$\\frac{\\sum (\\text{Hora Restablecimiento Servicio} - \\text{Hora Incidencia})}{\\text{Total Fallas de Sistema/Infraestructura}}$",
-    "direccionBase": "Dirección de Tecnología / Seguridad",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 19,
-    "familia": "19. RES — Resiliencia y Continuidad",
-    "codigo": "OPV-RES-005",
-    "nombre": "Rutas alternativas",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Rutas Troncales con Plan de Alternativa Viable}}{\\text{Total Rutas Troncales}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Operativa / Seguridad",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 19,
-    "familia": "19. RES — Resiliencia y Continuidad",
-    "codigo": "OPV-RES-006",
-    "nombre": "Redundancia centros",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Centros de Clasificación con Respaldo Operacional}}{\\text{Total Centros de Clasificación}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Infraestructura / Operaciones",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 19,
-    "familia": "19. RES — Resiliencia y Continuidad",
-    "codigo": "OPV-RES-007",
-    "nombre": "Cobertura energía respaldo",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Oficinas/Centros con Planta Eléctrica o UPS}}{\\text{Total Oficinas/Centros Operativos}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Infraestructura",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 19,
-    "familia": "19. RES — Resiliencia y Continuidad",
-    "codigo": "OPV-RES-008",
-    "nombre": "Simulacros continuidad",
-    "unidad": "Ejercicios (Nº)",
-    "formula": "Conteo de simulacros operativos de contingencia realizados",
-    "direccionBase": "Dirección de Seguridad Postal",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 19,
-    "familia": "19. RES — Resiliencia y Continuidad",
-    "codigo": "OPV-RES-009",
-    "nombre": "Incidentes afectación mayor",
-    "unidad": "Eventos (Nº)",
-    "formula": "Conteo de interrupciones graves de servicio $>4$ horas",
-    "direccionBase": "Dirección de Seguridad Postal",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 19,
-    "familia": "19. RES — Resiliencia y Continuidad",
-    "codigo": "OPV-RES-010",
-    "nombre": "Índice de resiliencia",
-    "unidad": "Escala 0–100",
-    "formula": "Promedio ponderado entre disponibilidad IT, respaldo y planes",
-    "direccionBase": "Dirección de Planificación / Observatorio",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 20,
-    "familia": "20. SPU — Servicio Universal e Inclusión",
-    "codigo": "OPV-SPU-001",
-    "nombre": "Puntos acceso SPU",
-    "unidad": "Puntos (Nº)",
-    "formula": "Conteo de puntos que prestan la canasta del Servicio Postal Universal",
-    "direccionBase": "Dirección de Gestión Postal / DGO",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 20,
-    "familia": "20. SPU — Servicio Universal e Inclusión",
-    "codigo": "OPV-SPU-002",
-    "nombre": "Densidad puntos SPU",
-    "unidad": "Puntos / 100k hab",
-    "formula": "$\\left(\\frac{\\text{Total Puntos SPU}}{\\text{Población Total}}\\right) \\times 100.000$",
-    "direccionBase": "Dirección de Planificación / DGO",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 20,
-    "familia": "20. SPU — Servicio Universal e Inclusión",
-    "codigo": "OPV-SPU-003",
-    "nombre": "Densidad territorial",
-    "unidad": "Puntos / $1.000\\text{ km}^2$",
-    "formula": "$\\left(\\frac{\\text{Total Puntos SPU}}{\\text{Superficie Territorial Nacional (km}^2\\text{)}}\\right) \\times 1.000$",
-    "direccionBase": "Dirección de Planificación / DGO",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 20,
-    "familia": "20. SPU — Servicio Universal e Inclusión",
-    "codigo": "OPV-SPU-004",
-    "nombre": "Frecuencia de recogida",
-    "unidad": "Días / semana",
-    "formula": "Promedio de días a la semana en que se recoge correo en los puntos",
-    "direccionBase": "Dirección de Gestión Operativa / CNC",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 20,
-    "familia": "20. SPU — Servicio Universal e Inclusión",
-    "codigo": "OPV-SPU-005",
-    "nombre": "Frecuencia de entrega",
-    "unidad": "Días / semana",
-    "formula": "Promedio de días a la semana en que se entrega correo a domicilio",
-    "direccionBase": "Dirección de Gestión Operativa",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 20,
-    "familia": "20. SPU — Servicio Universal e Inclusión",
-    "codigo": "OPV-SPU-006",
-    "nombre": "Población rural SPU",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Población Rural con Acceso al SPU}}{\\text{Población Rural Total}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Planificación y Presupuesto",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 20,
-    "familia": "20. SPU — Servicio Universal e Inclusión",
-    "codigo": "OPV-SPU-007",
-    "nombre": "Asequibilidad SPU",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Tarifa Carta SPU}}{\\text{Ingreso Mínimo de Referencia}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Planificación y Presupuesto",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 20,
-    "familia": "20. SPU — Servicio Universal e Inclusión",
-    "codigo": "OPV-SPU-008",
-    "nombre": "Cumplimiento calidad SPU",
-    "unidad": "Porcentaje (%)",
-    "formula": "$\\left(\\frac{\\text{Metas de Calidad SPU Alcanzadas}}{\\text{Total Metas Aplicables}}\\right) \\times 100$",
-    "direccionBase": "Dirección de Gestión Postal / DGO",
-    "perBase": "Semestral",
-    "periodicidadTexto": "Semestral"
-  },
-  {
-    "paso": 20,
-    "familia": "20. SPU — Servicio Universal e Inclusión",
-    "codigo": "OPV-SPU-009",
-    "nombre": "Quejas SPU",
-    "unidad": "Quejas / 10k envíos",
-    "formula": "$\\left(\\frac{\\text{Reclamos Específicos sobre Servicio Universal}}{\\text{Total Envíos SPU Procesados}}\\right) \\times 10.000$",
-    "direccionBase": "Oficina de Atención al Ciudadano",
-    "perBase": "Mensual",
-    "periodicidadTexto": "Mensual"
-  },
-  {
-    "paso": 20,
-    "familia": "20. SPU — Servicio Universal e Inclusión",
-    "codigo": "OPV-SPU-010",
-    "nombre": "Índice inclusión postal",
-    "unidad": "Escala 0–100",
-    "formula": "Promedio ponderado de densidad, frecuencia y asequibilidad SPU",
-    "direccionBase": "Dirección de Planificación / Observatorio",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 21,
-    "familia": "21. IVD — Desarrollo, Innovación y Prospectiva",
-    "codigo": "OPV-IVD-001",
-    "nombre": "IVDP nacional",
-    "unidad": "Escala 0–100",
-    "formula": "Modelo estandarizado UPU (Confiabilidad + Alcance + Relevancia + Resiliencia)",
-    "direccionBase": "Observatorio Estadístico / Planificación",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 21,
-    "familia": "21. IVD — Desarrollo, Innovación y Prospectiva",
-    "codigo": "OPV-IVD-002",
-    "nombre": "IVDP por estado",
-    "unidad": "Escala 0–100 / Estado",
-    "formula": "Aplicación de la fórmula IVDP para cada una de las 24 entidades federales",
-    "direccionBase": "Observatorio Estadístico / Planificación",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 21,
-    "familia": "21. IVD — Desarrollo, Innovación y Prospectiva",
-    "codigo": "OPV-IVD-003",
-    "nombre": "IVDP por municipio",
-    "unidad": "Escala 0–100 / Municipio",
-    "formula": "Aplicación simplificada del IVDP a nivel municipal",
-    "direccionBase": "Observatorio Estadístico / Planificación",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 21,
-    "familia": "21. IVD — Desarrollo, Innovación y Prospectiva",
-    "codigo": "OPV-IVD-004",
-    "nombre": "Componente Confiabilidad",
-    "unidad": "Escala 0–100",
-    "formula": "Subíndice de eficiencia en tiempos, plazo y seguimiento postal",
-    "direccionBase": "Observatorio Estadístico / DGO",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 21,
-    "familia": "21. IVD — Desarrollo, Innovación y Prospectiva",
-    "codigo": "OPV-IVD-005",
-    "nombre": "Componente Alcance",
-    "unidad": "Escala 0–100",
-    "formula": "Subíndice de volúmenes internacionales y redes geográficas",
-    "direccionBase": "Observatorio Estadístico / Planificación",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 21,
-    "familia": "21. IVD — Desarrollo, Innovación y Prospectiva",
-    "codigo": "OPV-IVD-006",
-    "nombre": "Componente Relevancia",
-    "unidad": "Escala 0–100",
-    "formula": "Subíndice de demanda per cápita, e-commerce e intensidad postal",
-    "direccionBase": "Observatorio Estadístico / Comercial",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 21,
-    "familia": "21. IVD — Desarrollo, Innovación y Prospectiva",
-    "codigo": "OPV-IVD-007",
-    "nombre": "Componente Resiliencia",
-    "unidad": "Escala 0–100",
-    "formula": "Subíndice de diversidad de ingresos y capacidad de adaptación",
-    "direccionBase": "Observatorio Estadístico / Seguridad",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 21,
-    "familia": "21. IVD — Desarrollo, Innovación y Prospectiva",
-    "codigo": "OPV-IVD-008",
-    "nombre": "Índice innovación postal",
-    "unidad": "Escala 0–100",
-    "formula": "Evaluación de nuevos productos digitales y automatización",
-    "direccionBase": "Dirección de Planificación / IT",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 21,
-    "familia": "21. IVD — Desarrollo, Innovación y Prospectiva",
-    "codigo": "OPV-IVD-009",
-    "nombre": "Índice preparación e-comm",
-    "unidad": "Escala 0–100",
-    "formula": "Evaluación de la capacidad logística y tecnológica para e-commerce",
-    "direccionBase": "Dirección de Planificación / IT",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  },
-  {
-    "paso": 21,
-    "familia": "21. IVD — Desarrollo, Innovación y Prospectiva",
-    "codigo": "OPV-IVD-010",
-    "nombre": "Índice prospectiva postal",
-    "unidad": "Escala 0–100",
-    "formula": "Evaluación prospectiva de tendencias, innovación y sostenibilidad del sector",
-    "direccionBase": "Observatorio Estadístico / Planificación",
-    "perBase": "Anual",
-    "periodicidadTexto": "Anual"
-  }
-];
+export function obtenerIndicadoresMultidireccion(catalogo = CATALOGO_IPOSTEL) {
+  const kpis = (catalogo.kpisPrioritarios || []).filter(i => i.esMultidireccion);
+  const fam = (catalogo.catalogoPorFamilia || []).filter(i => i.esMultidireccion);
+  return [...kpis, ...fam];
+}
 
-const CATALOGO_INDICADORES = CATALOGO;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
+export function obtenerIndicadoresPorDireccion(direccion, catalogo = CATALOGO_IPOSTEL) {
+  const target = String(direccion || '').trim().toUpperCase();
+  const todos = [...(catalogo.kpisPrioritarios || []), ...(catalogo.catalogoPorFamilia || [])];
+  return todos.filter(i => (i.direccionesReportantes || []).some(d => String(d).toUpperCase() === target));
+}
