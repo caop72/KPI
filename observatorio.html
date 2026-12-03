@@ -63,7 +63,7 @@
       color: #334155;
       font-weight: 600;
       border-radius: 10px;
-      padding: 0.6rem 1.05rem;
+      padding: 0.58rem 1rem;
       border: 1px solid transparent;
     }
 
@@ -116,6 +116,14 @@
     .semaforo-verde { background: #16a34a; box-shadow: 0 0 8px rgba(22, 163, 74, 0.6); }
     .semaforo-amarillo { background: #eab308; box-shadow: 0 0 8px rgba(234, 179, 8, 0.6); }
     .semaforo-rojo { background: #dc2626; box-shadow: 0 0 8px rgba(220, 38, 38, 0.6); }
+    .semaforo-gris { background: #64748b; }
+
+    .cuadrante-card {
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      height: 100%;
+    }
 
     .slide-preview {
       background: #ffffff;
@@ -153,12 +161,12 @@
         <div class="text-uppercase small fw-semibold" style="color: var(--ipostel-cyan); letter-spacing: 2px;">
           Observatorio Estadístico — IPOSTEL
         </div>
-        <h4 class="fw-bold mb-0">Control y Planificación Estratégica Postal</h4>
+        <h4 class="fw-bold mb-0">Control, Gobierno del Dato y Planificación Estratégica</h4>
       </div>
 
       <div class="d-flex flex-wrap align-items-center gap-2">
         <span class="badge bg-info text-dark px-3 py-2 fw-semibold" id="badgeCorteActual">
-          <i class="bi bi-broadcast me-1"></i> Corte Actual Permanente · Ventana Verde: Días 1–5
+          <i class="bi bi-broadcast me-1"></i> Corte Permanente · Ventana Verde: Días 1–5
         </span>
         <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalInformeSlides" onclick="construirInformeSlides()">
           <i class="bi bi-easel2-fill me-1"></i> Generar Informe (Tipo Slides)
@@ -173,7 +181,7 @@
     </div>
   </header>
 
-  <main class="container-fluid px-4 pb-5" style="max-width: 1400px;">
+  <main class="container-fluid px-4 pb-5" style="max-width: 1420px;">
 
     <!-- NAVEGACIÓN PRINCIPAL -->
     <ul class="nav nav-pills bg-white p-2 rounded-3 border mb-4 gap-2 flex-wrap no-print" id="tabsObservatorio" role="tablist">
@@ -187,14 +195,18 @@
           <i class="bi bi-building-check me-1"></i> 2. Diagnóstico por Dirección y Cobertura (226 KPIs)
         </button>
       </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-gobernanza-btn" data-bs-toggle="pill" data-bs-target="#pane-gobernanza" type="button" role="tab" onclick="renderizarGobernanzaYMatriz()">
+          <i class="bi bi-grid-1x2-fill me-1"></i> 3. Desempeño Operativo, Gobierno del Dato y Matriz 2x2
+        </button>
+      </li>
     </ul>
 
     <div class="tab-content">
 
-      <!-- PESTAÑA 1: PRINCIPALES INDICADORES DE IPOSTEL (CORTE ACTUAL + 15 KPIs + DOFA) -->
+      <!-- PESTAÑA 1: PRINCIPALES INDICADORES DE IPOSTEL -->
       <div class="tab-pane fade show active" id="pane-principales" role="tabpanel">
 
-        <!-- KPIs DE CABECERA DEL CORTE ACTUAL -->
         <div class="row g-3 mb-4 no-print">
           <div class="col-6 col-md-3">
             <div class="kpi-mini border-start border-4 border-primary">
@@ -212,21 +224,20 @@
           </div>
           <div class="col-6 col-md-3">
             <div class="kpi-mini border-start border-4 border-danger">
-              <div class="text-muted small fw-semibold">Brechas Críticas (&lt;75%)</div>
+              <div class="text-muted small fw-semibold">Brechas Críticas (&lt;80%)</div>
               <div class="fs-3 fw-bold text-danger" id="statBrechas15">0</div>
               <div class="small text-secondary">Requieren acción estratégica inmediata</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
             <div class="kpi-mini border-start border-4 border-info">
-              <div class="text-muted small fw-semibold">Desempeño Óptimo (≥90%)</div>
+              <div class="text-muted small fw-semibold">Desempeño Óptimo (≥100%)</div>
               <div class="fs-3 fw-bold text-info" id="statOptimos15">0</div>
-              <div class="small text-secondary">Palancas de expansión operativa</div>
+              <div class="small text-secondary">Meta alcanzada o superada</div>
             </div>
           </div>
         </div>
 
-        <!-- FILTROS DEL CORTE ACTUAL -->
         <section class="panel-card p-3 mb-4 no-print">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="fw-bold text-primary mb-0">
@@ -261,12 +272,13 @@
               </select>
             </div>
             <div class="col-md-2">
-              <label for="fPrincipalEst" class="form-label small fw-semibold">Estatus de Meta</label>
+              <label for="fPrincipalEst" class="form-label small fw-semibold">Semáforo RAG</label>
               <select id="fPrincipalEst" class="form-select form-select-sm" onchange="renderizarPrincipalesIpostel()">
                 <option value="TODOS">Todos</option>
-                <option value="OPTIMO">Óptimo (≥ 90%)</option>
-                <option value="ALERTA">Seguimiento (75%–89%)</option>
-                <option value="CRITICO">Crítico (&lt; 75%)</option>
+                <option value="VERDE">Verde (≥ 100%)</option>
+                <option value="AMARILLO">Amarillo (80%–99%)</option>
+                <option value="ROJO">Rojo (&lt; 80%)</option>
+                <option value="GRIS">Gris (Sin dato)</option>
               </select>
             </div>
             <div class="col-md-2">
@@ -276,7 +288,6 @@
           </div>
         </section>
 
-        <!-- GRÁFICO CONJUNTO DE LOS 15 KPIs PRINCIPALES -->
         <section class="panel-card p-4 mb-4 no-print">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
@@ -284,7 +295,7 @@
                 Panorama Cuantitativo — 15 KPIs Principales de IPOSTEL (Corte Actual)
               </h5>
               <div class="small text-muted">
-                Cumplimiento (%) frente a meta por indicador con línea de referencia del 100% para lectura estratégica inmediata.
+                Cumplimiento (%) frente a meta por indicador con línea de meta (100%) y tendencia vs. período anterior.
               </div>
             </div>
             <span class="badge bg-primary px-3 py-2" id="badgeResumen15">15 KPIs en primer plano</span>
@@ -295,14 +306,13 @@
           </div>
         </section>
 
-        <!-- DESCRIPCIÓN KPI POR KPI SEGÚN FILTRO -->
         <section class="panel-card p-4 mb-4 no-print">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
               <h6 class="fw-bold text-primary mb-0">
-                <i class="bi bi-list-check me-1"></i> Lectura KPI por KPI (Repercusión en Planificación y Acciones)
+                <i class="bi bi-list-check me-1"></i> Lectura KPI por KPI (RAG, Tendencia y Planificación)
               </h6>
-              <div class="small text-muted">Detalle cuantitativo y lectura estratégica de cada indicador en el corte actual.</div>
+              <div class="small text-muted">Detalle cuantitativo, tendencia frente al período anterior y repercusión estratégica.</div>
             </div>
             <span class="small text-muted" id="contadorFichasKpi">0 indicadores</span>
           </div>
@@ -310,7 +320,6 @@
           <div class="row g-3" id="contenedorFichas15Kpis"></div>
         </section>
 
-        <!-- ANÁLISIS IA / MATRIZ DOFA (GENERAL + POR CADA KPI) -->
         <section class="panel-card p-4 no-print">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
@@ -335,16 +344,14 @@
       <!-- PESTAÑA 2: DIAGNÓSTICO POR DIRECCIÓN Y COBERTURA (226 KPIs) -->
       <div class="tab-pane fade" id="pane-direcciones" role="tabpanel">
 
-        <!-- REGLA DE VENTANA MENSUAL DE ENTREGA -->
         <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
           <div class="small">
             <i class="bi bi-calendar3-event-fill me-1"></i>
-            <strong>Regla de Semáforo Mensual:</strong> Los <strong>primeros 5 días continuos de cada mes (días 1 al 5)</strong> constituyen la <strong>ventana verde de entrega</strong>. Días <strong>6 al 9</strong> = <strong>retardo leve (amarillo)</strong>; desde el <strong>día 10</strong> o con carga rezagada = <strong>retardo crítico (rojo)</strong>, pese al requerimiento de actualización permanente.
+            <strong>Regla de Ventana Mensual:</strong> Los <strong>primeros 5 días continuos de cada mes (días 1 al 5)</strong> constituyen la <strong>ventana verde de entrega</strong>. Días <strong>6 al 9</strong> = <strong>retardo leve (amarillo)</strong>; desde el <strong>día 10</strong> o con carga rezagada = <strong>retardo crítico (rojo)</strong>.
           </div>
           <span class="badge bg-dark" id="badgeDiaCalendarioVentana">Día del mes: —</span>
         </div>
 
-        <!-- KPIs DE GOBERNANZA DE DIRECCIONES Y 226 KPIs -->
         <div class="row g-3 mb-4 no-print">
           <div class="col-6 col-md-3">
             <div class="kpi-mini border-start border-4 border-primary">
@@ -376,7 +383,6 @@
           </div>
         </div>
 
-        <!-- FILTROS DE DIAGNÓSTICO POR DIRECCIÓN, FAMILIA Y PERÍODO -->
         <section class="panel-card p-3 mb-4 no-print">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="fw-bold text-primary mb-0">
@@ -426,7 +432,6 @@
           </div>
         </section>
 
-        <!-- DIAGRAMA DE ASIGNACIÓN DE LOS 226 KPIs POR DIRECCIÓN + SEMÁFORO DE AVANCE -->
         <div class="row g-4 mb-4 no-print">
           <div class="col-lg-7">
             <div class="panel-card p-4 h-100">
@@ -457,7 +462,6 @@
           </div>
         </div>
 
-        <!-- ALERTA DE KPIs SIN ASIGNACIÓN -->
         <section class="panel-card p-3 mb-4 no-print" id="bloqueSinAsignacion">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="fw-bold text-danger mb-0">
@@ -468,7 +472,6 @@
           <div id="listaKpisSinAsignar" class="small text-muted">Verificando cobertura de los 226 KPIs...</div>
         </section>
 
-        <!-- TABLA DE DIAGNÓSTICO POR DIRECCIÓN -->
         <section class="panel-card p-4 no-print">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
@@ -501,6 +504,211 @@
 
       </div>
 
+      <!-- PESTAÑA 3: DESEMPEÑO OPERATIVO, GOBIERNO DEL DATO Y MATRIZ 2x2 -->
+      <div class="tab-pane fade" id="pane-gobernanza" role="tabpanel">
+
+        <!-- FILTROS DE GOBERNANZA Y SECTORIZACIÓN -->
+        <section class="panel-card p-3 mb-4 no-print">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="fGobFamilia" class="form-label small fw-semibold">Sectorizar por Familia / Dimensión</label>
+              <select id="fGobFamilia" class="form-select form-select-sm" onchange="renderizarGobernanzaYMatriz()">
+                <option value="TODAS">Todas las Familias</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="fGobCuadrante" class="form-label small fw-semibold">Filtrar Cuadrante de Matriz</label>
+              <select id="fGobCuadrante" class="form-select form-select-sm" onchange="renderizarGobernanzaYMatriz()">
+                <option value="TODOS">Todos los Cuadrantes</option>
+                <option value="COMPETENTE">✅ Competente</option>
+                <option value="RIESGO_OCULTO">⚠️ Riesgo oculto</option>
+                <option value="FALLA_OPERATIVA">❌ Falla operativa real</option>
+                <option value="DOBLE_FALLA">🚨 Doble falla</option>
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label for="fGobPerfilDir" class="form-label small fw-semibold">Perfil Individual por Dirección</label>
+              <select id="fGobPerfilDir" class="form-select form-select-sm" onchange="renderizarPerfilDireccion()">
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- MATRIZ DE CRUCE 2x2: DESEMPEÑO OPERATIVO VS. GOBIERNO DEL DATO -->
+        <section class="panel-card p-4 mb-4 no-print">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-1" style="color: var(--ipostel-azul);">
+                Matriz de Diagnóstico: Desempeño Operativo vs. Confiabilidad del Dato (ICD)
+              </h5>
+              <div class="small text-muted">
+                Cruce entre cumplimiento operativo (meta ≥ 80% / con dato) y gobierno del dato (ICD ≥ 75: oportunidad, completitud, validez y trazabilidad).
+              </div>
+            </div>
+            <span class="badge bg-dark" id="badgeAlertaDobleFalla">0 Dobles Fallas</span>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="cuadrante-card" style="background: #f0fdf4; border-left: 5px solid #16a34a;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-bold text-success">✅ COMPETENTE</span>
+                  <span class="badge bg-success" id="cntQuadCompetente">0</span>
+                </div>
+                <div class="small text-muted mb-2">Cumple meta operativa + Dato a tiempo, completo y válido (ejemplo a replicar).</div>
+                <div id="listQuadCompetente" class="small fw-semibold"></div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="cuadrante-card" style="background: #fffbeb; border-left: 5px solid #d97706;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-bold text-warning">⚠️ RIESGO OCULTO</span>
+                  <span class="badge bg-warning text-dark" id="cntQuadRiesgo">0</span>
+                </div>
+                <div class="small text-muted mb-2">Cumple meta operativa + Dato tardío/incompleto/inválido (cifra no verificable).</div>
+                <div id="listQuadRiesgo" class="small fw-semibold"></div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="cuadrante-card" style="background: #eff6ff; border-left: 5px solid #2563eb;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-bold text-primary">❌ FALLA OPERATIVA REAL</span>
+                  <span class="badge bg-primary" id="cntQuadFallaOp">0</span>
+                </div>
+                <div class="small text-muted mb-2">No cumple meta operativa + Dato confiable (actuar sobre el proceso operativo).</div>
+                <div id="listQuadFallaOp" class="small fw-semibold"></div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="cuadrante-card" style="background: #fef2f2; border-left: 5px solid #dc2626;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-bold text-danger">🚨 DOBLE FALLA</span>
+                  <span class="badge bg-danger" id="cntQuadDobleFalla">0</span>
+                </div>
+                <div class="small text-muted mb-2">No cumple meta operativa + Dato deficiente (intervención del Observatorio y alta gerencia).</div>
+                <div id="listQuadDobleFalla" class="small fw-semibold"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TABLERO EJECUTIVO: RANKING DE DIRECCIONES (OPERACIÓN + ICD 30/30/40) -->
+        <section class="panel-card p-4 mb-4 no-print">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h6 class="fw-bold text-primary mb-0">
+                <i class="bi bi-trophy me-1"></i> Tablero Ejecutivo — Ranking de Direcciones (Operación vs. Gobierno del Dato)
+              </h6>
+              <div class="small text-muted">
+                ICD (Indicador de Confiabilidad del Dato) ponderado 30% Oportunidad + 30% Completitud + 40% Validez/Trazabilidad.
+              </div>
+            </div>
+            <span class="badge bg-primary" id="contadorRankingGob">0 direcciones</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th>#</th>
+                  <th>Dirección</th>
+                  <th>RAG KPIs (V/A/R/G)</th>
+                  <th>Tendencia</th>
+                  <th>Oport.</th>
+                  <th>Compl.</th>
+                  <th>Val./Traz.</th>
+                  <th>ICD</th>
+                  <th>Clasificación</th>
+                </tr>
+              </thead>
+              <tbody id="tablaRankingGobernanza"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VISTA POR DIRECCIÓN (PERFIL INDIVIDUAL + COMPROMISOS CORRECTIVOS) -->
+        <section class="panel-card p-4 mb-4 no-print">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h6 class="fw-bold text-primary mb-0">
+                <i class="bi bi-person-badge me-1"></i> Vista por Dirección (Perfil Individual y Compromisos Correctivos)
+              </h6>
+              <div class="small text-muted" id="subtituloPerfilDir">Selecciona una dirección para auditar sus KPIs, evolución y compromisos.</div>
+            </div>
+            <span class="badge bg-info text-dark" id="badgeIcdPerfilDir">ICD: —</span>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-lg-8">
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Código</th>
+                      <th>KPI</th>
+                      <th>RAG</th>
+                      <th>Actual / Meta</th>
+                      <th>Tendencia</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaPerfilKpisDir"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="border rounded-3 p-3 bg-light h-100">
+                <div class="fw-bold small mb-2" style="color: var(--ipostel-azul);">
+                  Observaciones y Compromiso Correctivo
+                </div>
+                <textarea id="txtCompromisoDir" class="form-control form-control-sm mb-2" rows="3" placeholder="Registrar acción correctiva, sustento o fecha compromiso..."></textarea>
+                <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold mb-2" onclick="guardarCompromisoDireccion()">
+                  <i class="bi bi-check2-square me-1"></i> Guardar Compromiso
+                </button>
+                <div id="historialCompromisosDir" class="small text-secondary"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTORIZACIÓN FÍSICA SUGERIDA DE LA APLICACIÓN / MESA -->
+        <section class="panel-card p-4 no-print">
+          <h6 class="fw-bold text-primary mb-3">
+            <i class="bi bi-layout-split me-1"></i> Sectorización Física Sugerida de la Aplicación / Mesa de Trabajo
+          </h6>
+          <div class="row g-3 small">
+            <div class="col-md-3">
+              <div class="p-3 rounded border bg-white h-100">
+                <div class="fw-bold mb-1" style="color: var(--ipostel-azul);">Mesa 1 · Corte Estratégico y DOFA</div>
+                <div class="text-muted">Pantalla principal con los 15 KPIs estratégicos, lectura por indicador y matriz DOFA para planificación.</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 rounded border bg-white h-100">
+                <div class="fw-bold mb-1" style="color: var(--ipostel-azul);">Mesa 2 · Cobertura y Ventana (1–5)</div>
+                <div class="text-muted">Control de los 226 KPIs, detección de indicadores sin asignación y semáforo mensual de entrega.</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 rounded border bg-white h-100">
+                <div class="fw-bold mb-1" style="color: var(--ipostel-azul);">Mesa 3 · Auditoría del Dato (ICD)</div>
+                <div class="text-muted">Revisión de oportunidad, completitud, validez y trazabilidad de cada Dirección y sus compromisos.</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 rounded border bg-white h-100">
+                <div class="fw-bold mb-1" style="color: var(--ipostel-azul);">Mesa 4 · Alta Gerencia y Emisión</div>
+                <div class="text-muted">Cuadrantes de doble falla/riesgo oculto, informe tipo Slides y remisión programada por correo.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
     </div>
   </main>
 
@@ -524,7 +732,7 @@
               </div>
               <div class="col-md-4">
                 <label for="asuntoInforme" class="form-label small fw-bold">Asunto del Informe</label>
-                <input type="text" id="asuntoInforme" class="form-control form-control-sm" value="Informe Ejecutivo — Principales Indicadores IPOSTEL">
+                <input type="text" id="asuntoInforme" class="form-control form-control-sm" value="Informe Ejecutivo — Observatorio IPOSTEL">
               </div>
               <div class="col-md-3 d-flex gap-2">
                 <button type="button" class="btn btn-success btn-sm w-100 fw-semibold" onclick="enviarInformeCorreo()">
@@ -561,7 +769,7 @@
                 <select id="obsAlcanceCorreo" class="form-select form-select-sm">
                   <option value="PRINCIPALES_15_DOFA">15 KPIs Principales + Matriz DOFA</option>
                   <option value="DIAGNOSTICO_DIRECCIONES">Diagnóstico por Dirección y Cobertura (226 KPIs)</option>
-                  <option value="CONSOLIDADO">Consolidado (15 KPIs + DOFA + Direcciones)</option>
+                  <option value="CONSOLIDADO">Consolidado (15 KPIs + DOFA + Direcciones + Matriz 2x2)</option>
                 </select>
               </div>
               <div class="col-md-2">
@@ -591,7 +799,8 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
-    const OBS_PROG_CORREO_KEY = "ipostel_obs_programacion_correo_v2";
+    const OBS_PROG_CORREO_KEY = "ipostel_obs_programacion_correo_v3";
+    const OBS_COMPROMISOS_KEY = "ipostel_obs_compromisos_dir_v1";
     const TOTAL_CATALOGO_REF = 226;
 
     function cerrarSesion() {
@@ -633,14 +842,24 @@
         }
 
         Object.entries(data.estados || {}).forEach(([cod, est]) => {
-          porCodigo[cod] = {
-            ...est,
-            direccionReporte: dirNombre
-          };
+          porCodigo[cod] = { ...est, direccionReporte: dirNombre };
         });
       }
 
       return { porCodigo, porDireccion };
+    }
+
+    function obtenerRagKpi(item) {
+      if (item.sinDato) {
+        return { clave: "GRIS", texto: "Sin dato", badge: "secondary", color: "#64748b" };
+      }
+      if (item.cumplimiento >= 100) {
+        return { clave: "VERDE", texto: "Verde (≥100%)", badge: "success", color: "#16a34a" };
+      }
+      if (item.cumplimiento >= 80) {
+        return { clave: "AMARILLO", texto: "Amarillo (80–99%)", badge: "warning", color: "#d97706" };
+      }
+      return { clave: "ROJO", texto: "Rojo (<80%)", badge: "danger", color: "#dc2626" };
     }
 
     function construirCorteActual() {
@@ -648,20 +867,27 @@
 
       return baseCatalogo.map((item, idx) => {
         const override = porCodigo[item.codigo];
+        const sinDato = Boolean(override && override.sinDato === true);
         const hash = ((idx * 17 + 29) % 42);
         const unidad = item.unidad || "";
         const metaBase = unidad.includes("Porcentaje") || unidad.includes("0–100") ? 100 : (1000 + idx * 125);
         const cumplBase = Math.min(115, Math.max(58, 64 + hash));
+        const cumplAnterior = +Math.max(50, Math.min(115, cumplBase + (((idx % 5) - 2) * 4.5))).toFixed(1);
         const valorBase = +(metaBase * (cumplBase / 100)).toFixed(1);
 
-        const valor = override && override.ultimoValor !== undefined && override.ultimoValor !== ""
-          ? Number(override.ultimoValor)
-          : valorBase;
+        const valor = sinDato
+          ? null
+          : (override && override.ultimoValor !== undefined && override.ultimoValor !== ""
+              ? Number(override.ultimoValor)
+              : valorBase);
         const meta = override && override.meta && Number(override.meta) > 0
           ? Number(override.meta)
           : metaBase;
-        const cumplimiento = meta > 0 ? +((valor / meta) * 100).toFixed(1) : cumplBase;
+        const cumplimiento = sinDato
+          ? 0
+          : (meta > 0 && valor !== null ? +((valor / meta) * 100).toFixed(1) : cumplBase);
 
+        const deltaPeriodo = sinDato ? 0 : +(cumplimiento - cumplAnterior).toFixed(1);
         const direccionAsignada = (override && override.direccionReporte)
           || (item.direccionBase || "").trim()
           || "Sin Asignación";
@@ -669,12 +895,15 @@
         return {
           ...item,
           direccionAsignada,
+          sinDato,
           valor,
           meta,
           cumplimiento,
+          cumplAnterior,
+          deltaPeriodo,
           actualizadoEn: override?.fechaActualizacion || "Corte Base",
           periodoDato: override?.periodoDato || "Vigente",
-          semaforo: override?.semaforo || (cumplimiento >= 90 ? "verde" : (cumplimiento >= 75 ? "amarillo" : "rojo"))
+          tieneSustento: Boolean(override && (override.observaciones || override.fuente || override.sustento))
         };
       });
     }
@@ -683,12 +912,6 @@
     let grafico15Obj = null;
     let graficoAsigObj = null;
     let graficoSemDirObj = null;
-
-    function obtenerEstadoMeta(pct) {
-      if (pct >= 90) return { clave: "OPTIMO", texto: "Óptimo", badge: "success", color: "#16a34a" };
-      if (pct >= 75) return { clave: "ALERTA", texto: "Seguimiento", badge: "warning", color: "#d97706" };
-      return { clave: "CRITICO", texto: "Crítico", badge: "danger", color: "#dc2626" };
-    }
 
     function poblarFiltrosGenerales() {
       const dirs = [...new Set(corteActual.map(x => x.direccionAsignada).filter(Boolean))].sort();
@@ -703,7 +926,7 @@
         sel.value = dirs.includes(prev) ? prev : "TODAS";
       });
 
-      ["fPrincipalFam", "fDiagFam"].forEach(id => {
+      ["fPrincipalFam", "fDiagFam", "fGobFamilia"].forEach(id => {
         const sel = document.getElementById(id);
         if (!sel) return;
         const prev = sel.value || "TODAS";
@@ -711,6 +934,14 @@
           fams.map(f => `<option value="${f}">${f}</option>`).join("");
         sel.value = fams.includes(prev) ? prev : "TODAS";
       });
+
+      const selPerfil = document.getElementById("fGobPerfilDir");
+      if (selPerfil) {
+        const dirsReales = dirs.filter(d => d !== "Sin Asignación");
+        const prev = selPerfil.value;
+        selPerfil.innerHTML = dirsReales.map(d => `<option value="${d}">${d}</option>`).join("");
+        if (prev && dirsReales.includes(prev)) selPerfil.value = prev;
+      }
     }
 
     function filtrarCortePrincipal() {
@@ -724,7 +955,7 @@
         if (dir !== "TODAS" && norm(item.direccionAsignada) !== norm(dir)) return false;
         if (fam !== "TODAS" && norm(item.familia) !== norm(fam)) return false;
         if (per !== "TODAS" && norm(item.perBase || item.periodicidadTexto) !== norm(per)) return false;
-        if (est !== "TODOS" && obtenerEstadoMeta(item.cumplimiento).clave !== est) return false;
+        if (est !== "TODOS" && obtenerRagKpi(item).clave !== est) return false;
         if (txt) {
           const hit = norm(item.codigo).includes(txt) ||
             norm(item.nombre).includes(txt) ||
@@ -746,43 +977,53 @@
     }
 
     function generarDofaParaKpi(kpi) {
-      const est = obtenerEstadoMeta(kpi.cumplimiento);
-      if (est.clave === "OPTIMO") {
+      const rag = obtenerRagKpi(kpi);
+      if (rag.clave === "GRIS") {
         return {
-          fortaleza: `Cumplimiento de ${kpi.cumplimiento}% (${kpi.valor} / ${kpi.meta}) bajo responsabilidad de ${kpi.direccionAsignada}.`,
-          oportunidad: `Escalar prácticas operativas y estandarizar metas superiores en el lapso ${kpi.periodicidadTexto || kpi.perBase || "vigente"}.`,
-          debilidad: `Riesgo de subestimación de meta si la referencia histórica no se revisa periódicamente.`,
-          amenaza: `Presión por mayor demanda postal o cuellos de botella en áreas dependientes.`,
-          estrategia: `Consolidar este KPI como referencia de desempeño y alinear recursos hacia indicadores con brecha.`
+          fortaleza: `Detección temprana de ausencia de dato en ${kpi.codigo} (${kpi.direccionAsignada}).`,
+          oportunidad: `Regularizar la carga oportuna dentro de la ventana de los primeros 5 días del mes.`,
+          debilidad: `Sin dato reportado en el corte actual: impide validar meta operativa.`,
+          amenaza: `Punto ciego en la planificación estratégica y posible caída en la confiabilidad del dato.`,
+          estrategia: `Solicitar carga inmediata a ${kpi.direccionAsignada} y verificar fuente administrativa.`
         };
       }
-      if (est.clave === "ALERTA") {
+      if (rag.clave === "VERDE") {
         return {
-          fortaleza: `Avance intermedio del ${kpi.cumplimiento}% (${kpi.valor} / ${kpi.meta}) con trazabilidad activa en ${kpi.direccionAsignada}.`,
-          oportunidad: `Ajustar programación operativa y seguimiento quincenal para cerrar la brecha hacia el ≥90%.`,
-          debilidad: `Brecha de ${(100 - kpi.cumplimiento).toFixed(1)} puntos porcentuales frente al umbral óptimo.`,
-          amenaza: `Posible deslizamiento a zona crítica si persisten retardos en la carga o ejecución.`,
-          estrategia: `Establecer plan de cierre de brecha con metas parciales y revisión directa con ${kpi.direccionAsignada}.`
+          fortaleza: `Meta alcanzada o superada (${kpi.cumplimiento}% · ${kpi.valor}/${kpi.meta}) en ${kpi.direccionAsignada}.`,
+          oportunidad: `Escalar prácticas operativas y elevar metas para el siguiente ciclo.`,
+          debilidad: `Requiere verificar coherencia con la meta acumulada del período.`,
+          amenaza: `Posible saturación operativa si crece la demanda sin refuerzo proporcional.`,
+          estrategia: `Mantener estándar, documentar el proceso y replicarlo en áreas con brecha.`
+        };
+      }
+      if (rag.clave === "AMARILLO") {
+        return {
+          fortaleza: `Cumplimiento en zona de seguimiento (${kpi.cumplimiento}% · ${kpi.valor}/${kpi.meta}) con tendencia ${kpi.deltaPeriodo >= 0 ? "+" : ""}${kpi.deltaPeriodo} pts vs. período anterior.`,
+          oportunidad: `Cerrar la brecha hacia ≥100% mediante ajustes operativos focalizados.`,
+          debilidad: `Desviación moderada frente a la meta del corte actual.`,
+          amenaza: `Riesgo de pasar a rojo si la tendencia acumulada es negativa.`,
+          estrategia: `Definir plan de cierre de brecha con ${kpi.direccionAsignada} y monitorear tendencia.`
         };
       }
       return {
-        fortaleza: `Visibilidad cuantitativa oportuna de la brecha (${kpi.cumplimiento}% · ${kpi.valor} / ${kpi.meta}) en el corte actual.`,
-        oportunidad: `Rediseñar la asignación de recursos, procesos o soporte operativo en ${kpi.direccionAsignada}.`,
-        debilidad: `Desempeño crítico (${kpi.cumplimiento}%) con impacto directo en la planificación institucional.`,
-        amenaza: `Afectación del servicio postal, cumplimiento de compromisos o indicadores asociados.`,
-        estrategia: `Intervención prioritaria: levantar causas raíz con ${kpi.direccionAsignada}, reasignar apoyo y monitorear en el próximo corte.`
+        fortaleza: `Brecha crítica (${kpi.cumplimiento}% · ${kpi.valor}/${kpi.meta}) visible en el corte actual.`,
+        oportunidad: `Rediseñar procesos o reasignar recursos en ${kpi.direccionAsignada}.`,
+        debilidad: `Cumplimiento inferior al 80% con impacto directo en planificación.`,
+        amenaza: `Deterioro estructural si persiste la desviación negativa frente a períodos previos.`,
+        estrategia: `Intervención prioritaria con ${kpi.direccionAsignada}: diagnóstico de causa raíz y plan correctivo.`
       };
     }
 
     function renderizarPrincipalesIpostel() {
       const filtrados = filtrarCortePrincipal();
       const top15 = filtrados.slice(0, 15);
+      const conDato15 = top15.filter(x => !x.sinDato);
 
-      const prom15 = top15.length
-        ? (top15.reduce((a, b) => a + b.cumplimiento, 0) / top15.length).toFixed(1)
+      const prom15 = conDato15.length
+        ? (conDato15.reduce((a, b) => a + b.cumplimiento, 0) / conDato15.length).toFixed(1)
         : "0.0";
-      const brechas15 = top15.filter(x => x.cumplimiento < 75).length;
-      const optimos15 = top15.filter(x => x.cumplimiento >= 90).length;
+      const brechas15 = top15.filter(x => !x.sinDato && x.cumplimiento < 80).length;
+      const optimos15 = top15.filter(x => !x.sinDato && x.cumplimiento >= 100).length;
 
       document.getElementById("statKpisEnPlano").textContent = top15.length;
       document.getElementById("statProm15Kpis").textContent = `${prom15}%`;
@@ -801,18 +1042,27 @@
             {
               type: "bar",
               label: "Cumplimiento Actual (%)",
-              data: top15.map(x => x.cumplimiento),
-              backgroundColor: top15.map(x => obtenerEstadoMeta(x.cumplimiento).color),
+              data: top15.map(x => x.sinDato ? 0 : x.cumplimiento),
+              backgroundColor: top15.map(x => obtenerRagKpi(x).color),
               borderRadius: 6
             },
             {
               type: "line",
-              label: "Meta Referencial (100%)",
+              label: "Período Anterior (%)",
+              data: top15.map(x => x.cumplAnterior),
+              borderColor: "#8b1538",
+              borderWidth: 2,
+              pointRadius: 3,
+              fill: false
+            },
+            {
+              type: "line",
+              label: "Meta (100%)",
               data: top15.map(() => 100),
               borderColor: "#0d1b5e",
               borderDash: [6, 4],
               borderWidth: 2,
-              pointRadius: 2,
+              pointRadius: 0,
               fill: false
             }
           ]
@@ -820,97 +1070,76 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { position: "top" },
-            tooltip: {
-              callbacks: {
-                afterLabel: (ctx) => {
-                  const item = top15[ctx.dataIndex];
-                  return item ? `KPI: ${item.nombre}\nValor/Meta: ${item.valor} / ${item.meta}` : "";
-                }
-              }
-            }
-          },
-          scales: {
-            y: { beginAtZero: true, max: 130, ticks: { callback: v => v + "%" } }
-          }
+          plugins: { legend: { position: "top" } },
+          scales: { y: { beginAtZero: true, max: 130, ticks: { callback: v => v + "%" } } }
         }
       });
 
       const contFichas = document.getElementById("contenedorFichas15Kpis");
-      if (top15.length === 0) {
-        contFichas.innerHTML = `<div class="col-12 text-center text-muted py-4">No hay indicadores que coincidan con el filtro aplicado.</div>`;
-      } else {
-        contFichas.innerHTML = top15.map(kpi => {
-          const est = obtenerEstadoMeta(kpi.cumplimiento);
-          const dofa = generarDofaParaKpi(kpi);
-          return `
-            <div class="col-md-6 col-xl-4">
-              <div class="kpi-strip-card">
-                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                  <span class="codigo-pill">${kpi.codigo}</span>
-                  <span class="badge bg-${est.badge}">${kpi.cumplimiento}% · ${est.texto}</span>
-                </div>
-                <div class="fw-bold small mb-1" style="color: var(--ipostel-azul);">${kpi.nombre}</div>
-                <div class="small text-muted mb-2">
-                  <strong>Valor / Meta:</strong> ${kpi.valor} / ${kpi.meta} (${kpi.unidad || "—"})<br>
-                  <strong>Dirección:</strong> ${kpi.direccionAsignada} · <strong>Lapso:</strong> ${kpi.periodicidadTexto || kpi.perBase || "—"}
-                </div>
-                <div class="small border-top pt-2 text-secondary">
-                  <strong>Acción estratégica:</strong> ${dofa.estrategia}
+      contFichas.innerHTML = top15.length === 0
+        ? `<div class="col-12 text-center text-muted py-4">No hay indicadores que coincidan con el filtro aplicado.</div>`
+        : top15.map(kpi => {
+            const rag = obtenerRagKpi(kpi);
+            const dofa = generarDofaParaKpi(kpi);
+            const tendTxt = kpi.sinDato
+              ? '<span class="text-secondary">Sin dato</span>'
+              : (kpi.deltaPeriodo >= 0
+                  ? `<span class="text-success fw-semibold">▲ +${kpi.deltaPeriodo} pts vs. ant.</span>`
+                  : `<span class="text-danger fw-semibold">▼ ${kpi.deltaPeriodo} pts vs. ant.</span>`);
+            return `
+              <div class="col-md-6 col-xl-4">
+                <div class="kpi-strip-card">
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                    <span class="codigo-pill">${kpi.codigo}</span>
+                    <span class="badge bg-${rag.badge}">${kpi.sinDato ? "Sin dato" : kpi.cumplimiento + "%"} · ${rag.texto}</span>
+                  </div>
+                  <div class="fw-bold small mb-1" style="color: var(--ipostel-azul);">${kpi.nombre}</div>
+                  <div class="small text-muted mb-2">
+                    <strong>Valor / Meta:</strong> ${kpi.sinDato ? "—" : kpi.valor} / ${kpi.meta} (${kpi.unidad || "—"})<br>
+                    <strong>Dirección:</strong> ${kpi.direccionAsignada} · ${tendTxt}
+                  </div>
+                  <div class="small border-top pt-2 text-secondary">
+                    <strong>Acción estratégica:</strong> ${dofa.estrategia}
+                  </div>
                 </div>
               </div>
-            </div>
-          `;
-        }).join("");
-      }
+            `;
+          }).join("");
 
       const dofaGenDiv = document.getElementById("matrizDofaGeneral");
-      const listaOptimos = top15.filter(x => x.cumplimiento >= 90).map(x => x.codigo);
-      const listaCriticos = top15.filter(x => x.cumplimiento < 75).map(x => x.codigo);
+      const listaVerdes = top15.filter(x => !x.sinDato && x.cumplimiento >= 100).map(x => x.codigo);
+      const listaRojos = top15.filter(x => !x.sinDato && x.cumplimiento < 80).map(x => x.codigo);
 
       dofaGenDiv.innerHTML = `
         <div class="col-md-6 col-lg-3">
           <div class="dofa-box dofa-f">
             <div class="fw-bold text-success small mb-1"><i class="bi bi-shield-check me-1"></i> FORTALEZAS</div>
-            <div class="small text-dark">
-              ${listaOptimos.length
-                ? `Desempeño óptimo (≥90%) en ${listaOptimos.length} KPI(s) del corte actual (${listaOptimos.slice(0, 5).join(", ")}), sosteniendo capacidad operativa clave.`
-                : `Monitoreo activo del corte actual con ${top15.length} indicadores evaluados frente a meta.`}
-            </div>
+            <div class="small text-dark">${listaVerdes.length ? `Meta ≥100% en ${listaVerdes.length} KPI(s): ${listaVerdes.slice(0, 5).join(", ")}.` : `Corte activo con ${top15.length} KPIs bajo seguimiento.`}</div>
           </div>
         </div>
         <div class="col-md-6 col-lg-3">
           <div class="dofa-box dofa-o">
             <div class="fw-bold text-primary small mb-1"><i class="bi bi-lightbulb me-1"></i> OPORTUNIDADES</div>
-            <div class="small text-dark">
-              Replicar buenas prácticas de los indicadores en zona óptima y reorientar recursos de planificación hacia las áreas con margen de mejora.
-            </div>
+            <div class="small text-dark">Replicar prácticas de indicadores en verde y concentrar apoyo gerencial en las brechas detectadas.</div>
           </div>
         </div>
         <div class="col-md-6 col-lg-3">
           <div class="dofa-box dofa-d">
             <div class="fw-bold text-warning small mb-1"><i class="bi bi-exclamation-circle me-1"></i> DEBILIDADES</div>
-            <div class="small text-dark">
-              Promedio consolidado del corte en <strong>${prom15}%</strong>, con ${brechas15} indicador(es) en brecha crítica (&lt;75%) que exigen ajuste operativo.
-            </div>
+            <div class="small text-dark">Promedio en <strong>${prom15}%</strong>, con ${brechas15} KPI(s) en rojo (&lt;80%) y ${top15.filter(x => x.sinDato).length} sin dato.</div>
           </div>
         </div>
         <div class="col-md-6 col-lg-3">
           <div class="dofa-box dofa-a">
             <div class="fw-bold text-danger small mb-1"><i class="bi bi-fire me-1"></i> AMENAZAS</div>
-            <div class="small text-dark">
-              ${listaCriticos.length
-                ? `Riesgo de impacto en metas institucionales por rezago en ${listaCriticos.slice(0, 5).join(", ")} si no se ejecutan correctivos inmediatos.`
-                : `Riesgo de variación por cambios en la demanda postal o demoras en el ingreso oportuno de datos.`}
-            </div>
+            <div class="small text-dark">${listaRojos.length ? `Deterioro de metas si no se corrige el rezago en ${listaRojos.slice(0, 5).join(", ")}.` : `Riesgo por variación operativa o retrasos en carga mensual.`}</div>
           </div>
         </div>
       `;
 
       const acordeon = document.getElementById("acordeonDofaPorKpi");
       acordeon.innerHTML = top15.map((kpi, idx) => {
-        const est = obtenerEstadoMeta(kpi.cumplimiento);
+        const rag = obtenerRagKpi(kpi);
         const dofa = generarDofaParaKpi(kpi);
         const collapseId = `dofaCollapse_${idx}`;
         return `
@@ -919,16 +1148,16 @@
               <button class="accordion-button ${idx === 0 ? "" : "collapsed"} py-2 small fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
                 <span class="codigo-pill me-2">${kpi.codigo}</span>
                 <span class="me-2">${kpi.nombre}</span>
-                <span class="badge bg-${est.badge} ms-auto me-2">${kpi.cumplimiento}%</span>
+                <span class="badge bg-${rag.badge} ms-auto me-2">${kpi.sinDato ? "Sin dato" : kpi.cumplimiento + "%"}</span>
               </button>
             </h2>
             <div id="${collapseId}" class="accordion-collapse collapse ${idx === 0 ? "show" : ""}" data-bs-parent="#acordeonDofaPorKpi">
               <div class="accordion-body bg-light">
                 <div class="row g-2 small mb-2">
-                  <div class="col-md-6"><strong>F (Fortaleza):</strong> ${dofa.fortaleza}</div>
-                  <div class="col-md-6"><strong>O (Oportunidad):</strong> ${dofa.oportunidad}</div>
-                  <div class="col-md-6"><strong>D (Debilidad):</strong> ${dofa.debilidad}</div>
-                  <div class="col-md-6"><strong>A (Amenaza):</strong> ${dofa.amenaza}</div>
+                  <div class="col-md-6"><strong>F:</strong> ${dofa.fortaleza}</div>
+                  <div class="col-md-6"><strong>O:</strong> ${dofa.oportunidad}</div>
+                  <div class="col-md-6"><strong>D:</strong> ${dofa.debilidad}</div>
+                  <div class="col-md-6"><strong>A:</strong> ${dofa.amenaza}</div>
                 </div>
                 <div class="p-2 rounded bg-white border small">
                   <strong class="text-primary">Estrategia recomendada:</strong> ${dofa.estrategia}
@@ -968,9 +1197,7 @@
         if (fFam !== "TODAS" && norm(item.familia) !== norm(fFam)) return false;
         if (fPer !== "TODOS" && norm(item.perBase || item.periodicidadTexto) !== norm(fPer)) return false;
         if (fTxt) {
-          const hit = norm(item.codigo).includes(fTxt) ||
-            norm(item.nombre).includes(fTxt) ||
-            norm(item.direccionAsignada).includes(fTxt);
+          const hit = norm(item.codigo).includes(fTxt) || norm(item.nombre).includes(fTxt) || norm(item.direccionAsignada).includes(fTxt);
           if (!hit) return false;
         }
         return true;
@@ -989,28 +1216,24 @@
         const kpisDir = kpisContexto.filter(k => norm(k.direccionAsignada) === norm(dir));
         const totalAsignadosAll = corteActual.filter(k => norm(k.direccionAsignada) === norm(dir)).length;
         const pctCatalogo = ((totalAsignadosAll / TOTAL_CATALOGO_REF) * 100).toFixed(1);
-
-        const actualizadosCount = kpisDir.filter(k => k.actualizadoEn && k.actualizadoEn !== "Corte Base").length;
-        const avanceCarga = kpisDir.length > 0 ? +((actualizadosCount / kpisDir.length) * 100).toFixed(0) : 0;
-
-        const promCump = kpisDir.length > 0
-          ? +(kpisDir.reduce((a, b) => a + b.cumplimiento, 0) / kpisDir.length).toFixed(1)
+        const conDatoCount = kpisDir.filter(k => !k.sinDato).length;
+        const avanceCarga = kpisDir.length > 0 ? +((conDatoCount / kpisDir.length) * 100).toFixed(0) : 0;
+        const promCump = conDatoCount > 0
+          ? +(kpisDir.filter(k => !k.sinDato).reduce((a, b) => a + b.cumplimiento, 0) / conDatoCount).toFixed(1)
           : 0;
-
         const commitsDir = porDireccion[dir]?.commits?.length || 0;
 
-        // Ventana verde: primeros 5 días continuos del mes (días 1 al 5)
         let semaforo = "verde";
-        let diagnostico = `Dentro de ventana verde (días 1–5) o carga al día (${avanceCarga}%).`;
+        let diagnostico = `Dentro de ventana verde (días 1–5) y carga operativa activa (${avanceCarga}%).`;
         if (totalAsignadosAll === 0) {
           semaforo = "rojo";
           diagnostico = "Sin indicadores asignados: revisar distribución del catálogo.";
         } else if (diaDelMes > 9 || avanceCarga < 40) {
           semaforo = "rojo";
-          diagnostico = `Fuera de ventana de 5 días o rezago de carga (${avanceCarga}%): requiere intervención gerencial.`;
+          diagnostico = `Fuera de ventana de 5 días o rezago de carga (${avanceCarga}%): requiere intervención.`;
         } else if (diaDelMes > 5 || avanceCarga < 80) {
           semaforo = "amarillo";
-          diagnostico = `En tramo de seguimiento (día ${diaDelMes} · carga ${avanceCarga}%): completar entrega antes del cierre.`;
+          diagnostico = `En tramo de seguimiento (día ${diaDelMes} · carga ${avanceCarga}%): completar reporte.`;
         }
 
         return {
@@ -1022,7 +1245,7 @@
           promCump,
           semaforo,
           commitsDir,
-          actualizadosCount,
+          conDatoCount,
           diagnostico
         };
       }).filter(row => {
@@ -1032,22 +1255,18 @@
         return true;
       });
 
-      const dirsRetardo = filasDiag.filter(r => r.semaforo !== "verde").length;
-
       document.getElementById("diagTotalDirecciones").textContent = filasDiag.length;
       document.getElementById("diagKpisCubiertos").textContent = `${cubiertosCount} / ${TOTAL_CATALOGO_REF}`;
       document.getElementById("diagPctCoberturaTotal").textContent = `${pctCobertura}% cubierto en catálogo`;
       document.getElementById("diagKpisSinAsignar").textContent = kpisSinAsignar.length;
-      document.getElementById("diagDirsConRetardo").textContent = dirsRetardo;
+      document.getElementById("diagDirsConRetardo").textContent = filasDiag.filter(r => r.semaforo !== "verde").length;
       document.getElementById("contadorFilasDiagnostico").textContent = `${filasDiag.length} direcciones`;
       document.getElementById("badgeSinAsignar").textContent = `${kpisSinAsignar.length} sin asignar`;
 
       const divSinAsig = document.getElementById("listaKpisSinAsignar");
-      if (kpisSinAsignar.length === 0) {
-        divSinAsig.innerHTML = `<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Cobertura completa: todos los indicadores del catálogo cuentan con dirección asignada.</span>`;
-      } else {
-        divSinAsig.innerHTML = kpisSinAsignar.map(k => `<span class="badge bg-danger me-1 mb-1">${k.codigo} — ${k.nombre}</span>`).join("");
-      }
+      divSinAsig.innerHTML = kpisSinAsignar.length === 0
+        ? `<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Cobertura completa: todos los indicadores del catálogo cuentan con dirección asignada.</span>`
+        : kpisSinAsignar.map(k => `<span class="badge bg-danger me-1 mb-1">${k.codigo} — ${k.nombre}</span>`).join("");
 
       const labelsAsig = [...filasDiag.map(r => r.direccion.replace(/^Dirección de\s+/i, "")), ...(kpisSinAsignar.length > 0 ? ["Sin Asignación"] : [])];
       const dataAsig = [...filasDiag.map(r => r.totalAsignadosAll), ...(kpisSinAsignar.length > 0 ? [kpisSinAsignar.length] : [])];
@@ -1057,21 +1276,8 @@
       if (graficoAsigObj) graficoAsigObj.destroy();
       graficoAsigObj = new Chart(ctxAsig, {
         type: "bar",
-        data: {
-          labels: labelsAsig,
-          datasets: [{
-            label: "KPIs Asignados",
-            data: dataAsig,
-            backgroundColor: coloresAsig,
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } }
-        }
+        data: { labels: labelsAsig, datasets: [{ label: "KPIs Asignados", data: dataAsig, backgroundColor: coloresAsig, borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
       });
 
       const ctxSemDir = document.getElementById("graficoSemaforoDirecciones").getContext("2d");
@@ -1087,41 +1293,189 @@
             borderRadius: 6
           }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } } } }
       });
 
       const tbody = document.getElementById("tablaDiagnosticoDirecciones");
       tbody.innerHTML = filasDiag.length === 0
         ? `<tr><td colspan="8" class="text-center text-muted py-4">No hay direcciones que coincidan con el filtro aplicado.</td></tr>`
         : filasDiag.map(r => {
-            const dotClass = r.semaforo === "verde"
-              ? "semaforo-verde"
-              : (r.semaforo === "amarillo" ? "semaforo-amarillo" : "semaforo-rojo");
-            const semLabel = r.semaforo === "verde"
-              ? "Ventana Verde (1–5)"
-              : (r.semaforo === "amarillo" ? "Retardo leve" : "Retardo crítico");
+            const dotClass = r.semaforo === "verde" ? "semaforo-verde" : (r.semaforo === "amarillo" ? "semaforo-amarillo" : "semaforo-rojo");
+            const semLabel = r.semaforo === "verde" ? "Ventana Verde (1–5)" : (r.semaforo === "amarillo" ? "Retardo leve" : "Retardo crítico");
             return `
               <tr>
                 <td class="fw-bold small" style="color: var(--ipostel-azul);">${r.direccion}</td>
                 <td><span class="badge bg-light text-dark border">${r.totalAsignadosAll} KPIs</span></td>
                 <td class="small">${r.pctCatalogo}%</td>
-                <td class="small fw-semibold">${r.avanceCarga}% (${r.actualizadosCount}/${r.kpisFiltrados})</td>
+                <td class="small fw-semibold">${r.avanceCarga}% (${r.conDatoCount}/${r.kpisFiltrados})</td>
                 <td class="small fw-bold">${r.promCump}%</td>
-                <td>
-                  <span class="d-inline-flex align-items-center gap-1 small fw-semibold">
-                    <span class="semaforo-dot ${dotClass}"></span> ${semLabel}
-                  </span>
-                </td>
+                <td><span class="d-inline-flex align-items-center gap-1 small fw-semibold"><span class="semaforo-dot ${dotClass}"></span> ${semLabel}</span></td>
                 <td class="small">${r.commitsDir} commits</td>
                 <td class="small text-secondary">${r.diagnostico}</td>
               </tr>
             `;
           }).join("");
+    }
+
+    function calcularMetricasGobernanzaDireccion(dir, kpisSector) {
+      const kpisDir = kpisSector.filter(k => norm(k.direccionAsignada) === norm(dir));
+      const vCount = kpisDir.filter(k => !k.sinDato && k.cumplimiento >= 100).length;
+      const aCount = kpisDir.filter(k => !k.sinDato && k.cumplimiento >= 80 && k.cumplimiento < 100).length;
+      const rCount = kpisDir.filter(k => !k.sinDato && k.cumplimiento < 80).length;
+      const gCount = kpisDir.filter(k => k.sinDato).length;
+
+      const conDato = kpisDir.filter(k => !k.sinDato);
+      const promCump = conDato.length ? +(conDato.reduce((a, b) => a + b.cumplimiento, 0) / conDato.length).toFixed(1) : 0;
+      const deltaProm = conDato.length ? +(conDato.reduce((a, b) => a + b.deltaPeriodo, 0) / conDato.length).toFixed(1) : 0;
+
+      const diaDelMes = new Date().getDate();
+      const oportunidad = diaDelMes <= 5 ? 95 : (diaDelMes <= 9 ? 72 : 45);
+      const completitud = kpisDir.length ? +((conDato.length / kpisDir.length) * 100).toFixed(0) : 0;
+      const conSustento = kpisDir.filter(k => k.tieneSustento || !k.sinDato).length;
+      const validezTraz = kpisDir.length ? +((conSustento / kpisDir.length) * 100).toFixed(0) : 0;
+
+      // ICD ponderado 30% Oportunidad + 30% Completitud + 40% Validez/Trazabilidad
+      const icd = +((oportunidad * 0.3) + (completitud * 0.3) + (validezTraz * 0.4)).toFixed(1);
+
+      const cumpleOperacion = conDato.length > 0 && promCump >= 80;
+      const datoConfiable = icd >= 75 && completitud >= 70;
+
+      let cuadrante = "DOBLE_FALLA";
+      let etiquetaCuadrante = "🚨 Doble falla";
+      let badgeCuadrante = "danger";
+
+      if (cumpleOperacion && datoConfiable) {
+        cuadrante = "COMPETENTE";
+        etiquetaCuadrante = "✅ Competente";
+        badgeCuadrante = "success";
+      } else if (cumpleOperacion && !datoConfiable) {
+        cuadrante = "RIESGO_OCULTO";
+        etiquetaCuadrante = "⚠️ Riesgo oculto";
+        badgeCuadrante = "warning";
+      } else if (!cumpleOperacion && datoConfiable) {
+        cuadrante = "FALLA_OPERATIVA";
+        etiquetaCuadrante = "❌ Falla operativa real";
+        badgeCuadrante = "primary";
+      }
+
+      return {
+        direccion: dir,
+        kpisDir,
+        vCount, aCount, rCount, gCount,
+        promCump, deltaProm,
+        oportunidad, completitud, validezTraz,
+        icd, cuadrante, etiquetaCuadrante, badgeCuadrante
+      };
+    }
+
+    function renderizarGobernanzaYMatriz() {
+      const fFam = document.getElementById("fGobFamilia").value;
+      const fCuad = document.getElementById("fGobCuadrante").value;
+
+      const kpisSector = corteActual.filter(k => fFam === "TODAS" || norm(k.familia) === norm(fFam));
+      const dirs = [...new Set(corteActual.map(x => x.direccionAsignada).filter(d => d && d !== "Sin Asignación"))].sort();
+
+      const evaluaciones = dirs.map(d => calcularMetricasGobernanzaDireccion(d, kpisSector));
+
+      const compList = evaluaciones.filter(e => e.cuadrante === "COMPETENTE");
+      const riesList = evaluaciones.filter(e => e.cuadrante === "RIESGO_OCULTO");
+      const fallList = evaluaciones.filter(e => e.cuadrante === "FALLA_OPERATIVA");
+      const doblList = evaluaciones.filter(e => e.cuadrante === "DOBLE_FALLA");
+
+      document.getElementById("cntQuadCompetente").textContent = compList.length;
+      document.getElementById("cntQuadRiesgo").textContent = riesList.length;
+      document.getElementById("cntQuadFallaOp").textContent = fallList.length;
+      document.getElementById("cntQuadDobleFalla").textContent = doblList.length;
+      document.getElementById("badgeAlertaDobleFalla").textContent = `${doblList.length} Dobles Fallas · ${riesList.length} Riesgos Ocultos`;
+
+      document.getElementById("listQuadCompetente").textContent = compList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
+      document.getElementById("listQuadRiesgo").textContent = riesList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
+      document.getElementById("listQuadFallaOp").textContent = fallList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
+      document.getElementById("listQuadDobleFalla").textContent = doblList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
+
+      const filtradas = evaluaciones
+        .filter(e => fCuad === "TODOS" || e.cuadrante === fCuad)
+        .sort((a, b) => ((b.promCump * 0.5) + (b.icd * 0.5)) - ((a.promCump * 0.5) + (a.icd * 0.5)));
+
+      document.getElementById("contadorRankingGob").textContent = `${filtradas.length} direcciones`;
+
+      const tbody = document.getElementById("tablaRankingGobernanza");
+      tbody.innerHTML = filtradas.map((ev, i) => {
+        const tendHtml = ev.deltaProm >= 0
+          ? `<span class="text-success small fw-semibold">▲ +${ev.deltaProm}</span>`
+          : `<span class="text-danger small fw-semibold">▼ ${ev.deltaProm}</span>`;
+        return `
+          <tr>
+            <td class="fw-bold">${i + 1}</td>
+            <td class="fw-bold small" style="color: var(--ipostel-azul);">${ev.direccion}</td>
+            <td class="small">
+              <span class="badge bg-success">${ev.vCount}</span>
+              <span class="badge bg-warning text-dark">${ev.aCount}</span>
+              <span class="badge bg-danger">${ev.rCount}</span>
+              <span class="badge bg-secondary">${ev.gCount}</span>
+            </td>
+            <td>${tendHtml}</td>
+            <td class="small">${ev.oportunidad}%</td>
+            <td class="small">${ev.completitud}%</td>
+            <td class="small">${ev.validezTraz}%</td>
+            <td class="small fw-bold">${ev.icd}</td>
+            <td><span class="badge bg-${ev.badgeCuadrante} ${ev.cuadrante === "RIESGO_OCULTO" ? "text-dark" : ""}">${ev.etiquetaCuadrante}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      renderizarPerfilDireccion();
+    }
+
+    function obtenerCompromisosGuardados() {
+      try { return JSON.parse(localStorage.getItem(OBS_COMPROMISOS_KEY) || "{}"); } catch (_) { return {}; }
+    }
+
+    function guardarCompromisoDireccion() {
+      const dir = document.getElementById("fGobPerfilDir")?.value;
+      const texto = (document.getElementById("txtCompromisoDir")?.value || "").trim();
+      if (!dir || !texto) {
+        Swal.fire("Atención", "Escribe el compromiso o validación antes de guardar.", "warning");
+        return;
+      }
+      const store = obtenerCompromisosGuardados();
+      if (!store[dir]) store[dir] = [];
+      store[dir].unshift({ fecha: new Date().toLocaleString("es-VE"), texto });
+      localStorage.setItem(OBS_COMPROMISOS_KEY, JSON.stringify(store));
+      document.getElementById("txtCompromisoDir").value = "";
+      renderizarPerfilDireccion();
+      Swal.fire("Guardado", "Compromiso registrado en el perfil de la dirección.", "success");
+    }
+
+    function renderizarPerfilDireccion() {
+      const dir = document.getElementById("fGobPerfilDir")?.value;
+      if (!dir) return;
+      const fFam = document.getElementById("fGobFamilia")?.value || "TODAS";
+      const kpisSector = corteActual.filter(k => fFam === "TODAS" || norm(k.familia) === norm(fFam));
+      const met = calcularMetricasGobernanzaDireccion(dir, kpisSector);
+
+      document.getElementById("subtituloPerfilDir").textContent = `${dir} · ${met.etiquetaCuadrante} · Cumplimiento promedio: ${met.promCump}%`;
+      document.getElementById("badgeIcdPerfilDir").textContent = `ICD: ${met.icd} (Op ${met.oportunidad}% · Comp ${met.completitud}% · Val ${met.validezTraz}%)`;
+
+      const tbody = document.getElementById("tablaPerfilKpisDir");
+      tbody.innerHTML = met.kpisDir.slice(0, 12).map(k => {
+        const rag = obtenerRagKpi(k);
+        return `
+          <tr>
+            <td><span class="codigo-pill">${k.codigo}</span></td>
+            <td class="small fw-semibold">${k.nombre}</td>
+            <td><span class="badge bg-${rag.badge}">${rag.texto}</span></td>
+            <td class="small">${k.sinDato ? "—" : k.valor} / ${k.meta}</td>
+            <td class="small">${k.sinDato ? "Sin dato" : (k.deltaPeriodo >= 0 ? "+" + k.deltaPeriodo : k.deltaPeriodo) + " pts"}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5" class="text-center text-muted small">Sin KPIs en esta familia.</td></tr>`;
+
+      const store = obtenerCompromisosGuardados();
+      const hist = store[dir] || [];
+      document.getElementById("historialCompromisosDir").innerHTML = hist.length === 0
+        ? `<div>Sin compromisos registrados aún.</div>`
+        : hist.slice(0, 4).map(h => `<div class="border-top pt-1 mt-1"><strong>${h.fecha}:</strong> ${h.texto}</div>`).join("");
     }
 
     function actualizarBadgeProgramacionObs(cfg) {
@@ -1181,7 +1535,8 @@
     function construirInformeSlides() {
       const top15 = filtrarCortePrincipal().slice(0, 15);
       const fechaHoy = new Date().toLocaleDateString("es-VE", { year: "numeric", month: "long", day: "numeric" });
-      const promedio = top15.length ? (top15.reduce((a, b) => a + b.cumplimiento, 0) / top15.length).toFixed(1) : "0.0";
+      const conDato = top15.filter(x => !x.sinDato);
+      const promedio = conDato.length ? (conDato.reduce((a, b) => a + b.cumplimiento, 0) / conDato.length).toFixed(1) : "0.0";
 
       const slide1 = `
         <div class="slide-preview">
@@ -1200,19 +1555,19 @@
                   <th>Indicador</th>
                   <th>Dirección</th>
                   <th>Valor / Meta</th>
-                  <th>Cumplimiento</th>
+                  <th>Semáforo RAG</th>
                 </tr>
               </thead>
               <tbody>
                 ${top15.map(it => {
-                  const est = obtenerEstadoMeta(it.cumplimiento);
+                  const rag = obtenerRagKpi(it);
                   return `
                     <tr>
                       <td><strong>${it.codigo}</strong></td>
                       <td>${it.nombre}</td>
                       <td>${it.direccionAsignada}</td>
-                      <td>${it.valor} / ${it.meta}</td>
-                      <td><span class="badge bg-${est.badge}">${it.cumplimiento}%</span></td>
+                      <td>${it.sinDato ? "—" : it.valor} / ${it.meta}</td>
+                      <td><span class="badge bg-${rag.badge}">${it.sinDato ? "Sin dato" : it.cumplimiento + "%"}</span></td>
                     </tr>
                   `;
                 }).join("")}
@@ -1230,7 +1585,7 @@
           </div>
           <ul>
             ${top15.slice(0, 8).map(it => `
-              <li class="mb-2"><strong>${it.codigo} (${it.cumplimiento}%):</strong> ${generarDofaParaKpi(it).estrategia}</li>
+              <li class="mb-2"><strong>${it.codigo} (${it.sinDato ? "Sin dato" : it.cumplimiento + "%"}):</strong> ${generarDofaParaKpi(it).estrategia}</li>
             `).join("")}
           </ul>
         </div>
@@ -1252,7 +1607,7 @@
 
       const top15 = filtrarCortePrincipal().slice(0, 15);
       const cuerpo = `Estimados,\n\nInforme (${frecuencia} · ${alcance}) del Observatorio Estadístico IPOSTEL:\n\n` +
-        top15.map(x => `- ${x.codigo} (${x.nombre}): ${x.valor} / ${x.meta} [${x.cumplimiento}%] · Estrategia: ${generarDofaParaKpi(x).estrategia}`).join("\n");
+        top15.map(x => `- ${x.codigo} (${x.nombre}): ${x.sinDato ? "Sin dato" : x.valor + " / " + x.meta + " [" + x.cumplimiento + "%]"} · Estrategia: ${generarDofaParaKpi(x).estrategia}`).join("\n");
 
       fetch(URL_APPS_SCRIPT, {
         method: "POST",
@@ -1274,16 +1629,17 @@
 
     function exportarCsvActual() {
       const lista = filtrarCortePrincipal();
-      const encabezados = ["Codigo", "Indicador", "Familia", "Direccion", "Periodicidad", "Valor", "Meta", "Cumplimiento_%"];
+      const encabezados = ["Codigo", "Indicador", "Familia", "Direccion", "Periodicidad", "Valor", "Meta", "Cumplimiento_%", "RAG"];
       const filas = lista.map(x => [
         `"${String(x.codigo || "").replace(/"/g, '""')}"`,
         `"${String(x.nombre || "").replace(/"/g, '""')}"`,
         `"${String(x.familia || "").replace(/"/g, '""')}"`,
         `"${String(x.direccionAsignada || "").replace(/"/g, '""')}"`,
         `"${String(x.periodicidadTexto || x.perBase || "").replace(/"/g, '""')}"`,
-        x.valor,
+        x.sinDato ? "SIN_DATO" : x.valor,
         x.meta,
-        x.cumplimiento
+        x.sinDato ? "SIN_DATO" : x.cumplimiento,
+        obtenerRagKpi(x).clave
       ].join(","));
 
       const csv = "\uFEFF" + [encabezados.join(","), ...filas].join("\n");
@@ -1291,7 +1647,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "principales_indicadores_ipostel.csv";
+      a.download = "observatorio_ipostel.csv";
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1300,6 +1656,7 @@
       poblarFiltrosGenerales();
       renderizarPrincipalesIpostel();
       renderizarDiagnosticoDirecciones();
+      renderizarGobernanzaYMatriz();
       cargarProgramacionCorreoObs();
     });
   </script>
