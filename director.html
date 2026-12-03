@@ -42,11 +42,13 @@
       box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
     }
 
-    .kpi-mini {
+    .kpi-card-director {
       background: #ffffff;
-      border-radius: 12px;
       border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--ipostel-azul);
+      border-radius: 12px;
       padding: 14px 16px;
+      height: 100%;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
@@ -59,6 +61,14 @@
       padding: 2px 7px;
       border-radius: 6px;
       display: inline-block;
+    }
+
+    .video-box {
+      background: #0b132b;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid #1e293b;
     }
   </style>
 </head>
@@ -91,6 +101,62 @@
 
   <main class="container-fluid px-4 pb-5" style="max-width: 1420px;">
 
+    <!-- MÓDULO INICIAL: VIDEO EXPLICATIVO E INDUCCIÓN -->
+    <section class="panel-card p-4 mb-4" id="moduloVideoInduccion">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <span class="badge bg-primary mb-1">Paso 1 · Inducción Inicial</span>
+          <h5 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
+            <i class="bi bi-play-circle-fill me-1"></i> Video Guía para Direcciones: KPI, Familias, Lapsos y Commits
+          </h5>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="btnToggleVideo" onclick="alternarVisibilidadVideo()">
+            <i class="bi bi-eye-slash me-1"></i> Ocultar guía
+          </button>
+          <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="irABloquesFamilia()">
+            <i class="bi bi-arrow-down-circle me-1"></i> Ir a revisión familia por bloque
+          </button>
+        </div>
+      </div>
+
+      <div id="cuerpoVideoInduccion" class="row g-4 align-items-center">
+        <div class="col-lg-6">
+          <div class="video-box">
+            <!-- Reemplaza el src cuando el video esté listo (ej. videos/induccion_directores.mp4) -->
+            <video id="videoInduccionDirector" class="w-100 rounded-2" controls preload="metadata" style="max-height: 290px; background: #020617;" poster="">
+              <source src="" type="video/mp4">
+              Tu navegador no soporta la reproducción de video HTML5.
+            </video>
+            <div class="d-flex justify-content-between align-items-center mt-2 small text-info">
+              <span><i class="bi bi-film me-1"></i> Video en elaboración — espacio listo para vincular</span>
+              <span class="font-monospace">~3–4 min</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="small text-secondary mb-3">
+            Antes de revisar cada bloque de familia, ten presentes estos puntos clave:
+          </div>
+          <ul class="list-group list-group-flush small">
+            <li class="list-group-item px-0">
+              <strong>15 KPI (Key Performance Indicators):</strong> Indicadores clave de mayor peso estratégico para la gestión institucional; junto a ellos conviven indicadores de seguimiento y operación diaria.
+            </li>
+            <li class="list-group-item px-0">
+              <strong>Familias de indicadores:</strong> Agrupaciones temáticas (hasta 21 familias de 10 indicadores) para revisar la gestión de forma ordenada y no en una lista dispersa.
+            </li>
+            <li class="list-group-item px-0">
+              <strong>Alcance y commit de respaldo:</strong> Puedes incorporar o retirar indicadores de tu Dirección según criterio operativo, dejando un <strong>commit</strong> que justifique el cambio.
+            </li>
+            <li class="list-group-item px-0">
+              <strong>Lapsos de entrega:</strong> El criterio inicial para reportes mensuales es dentro de los <strong>primeros 5 días de cada mes</strong>, ajustable a <em>Diaria, Semanal, Mensual, Trimestral, Semestral o Anual</em> con su respectivo commit.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- SELECTOR DE DIRECCIÓN ACTIVA -->
     <section class="panel-card p-3 mb-4">
       <div class="row g-3 align-items-end">
@@ -119,34 +185,94 @@
     <!-- RESUMEN DE LA DIRECCIÓN -->
     <div class="row g-3 mb-4">
       <div class="col-6 col-md-3">
-        <div class="kpi-mini border-start border-4 border-primary">
-          <div class="text-muted small fw-semibold">KPIs Asignados</div>
+        <div class="kpi-card-director border-start border-4 border-primary">
+          <div class="text-muted small fw-semibold">KPIs en Alcance</div>
           <div class="fs-3 fw-bold text-primary" id="statDirTotalKpis">0</div>
-          <div class="small text-secondary">Bajo responsabilidad de la dirección</div>
+          <div class="small text-secondary">Asignados o incorporados</div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="kpi-mini border-start border-4 border-success">
+        <div class="kpi-card-director border-start border-4 border-success">
           <div class="text-muted small fw-semibold">Reportados en Corte</div>
           <div class="fs-3 fw-bold text-success" id="statDirReportados">0</div>
           <div class="small text-secondary" id="statDirPctCarga">0% de avance de carga</div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="kpi-mini border-start border-4 border-secondary">
+        <div class="kpi-card-director border-start border-4 border-secondary">
           <div class="text-muted small fw-semibold">Pendientes / Sin Dato</div>
           <div class="fs-3 fw-bold text-secondary" id="statDirSinDato">0</div>
           <div class="small text-secondary">Requieren registro o justificación</div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="kpi-mini border-start border-4 border-info">
+        <div class="kpi-card-director border-start border-4 border-info">
           <div class="text-muted small fw-semibold">Cumplimiento Promedio</div>
           <div class="fs-3 fw-bold text-info" id="statDirPromCump">0.0%</div>
-          <div class="small text-secondary" id="statDirCommits">0 registros guardados</div>
+          <div class="small text-secondary" id="statDirCommits">0 commits / registros</div>
         </div>
       </div>
     </div>
+
+    <!-- PASO 2: REVISIÓN FAMILIA POR BLOQUE (ALCANCE + LAPSO + COMMIT) -->
+    <section class="panel-card p-4 mb-4" id="seccionBloquesFamilia">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <span class="badge bg-info text-dark mb-1">Paso 2 · Evaluación Familia por Bloque</span>
+          <h5 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
+            <i class="bi bi-collection me-1"></i> Revisión por Familia: Alcance, Lapso de Entrega y Commit
+          </h5>
+          <div class="small text-muted">
+            Criterio base: reportes mensuales en los primeros 5 días del mes. Ajusta alcance o lapso dejando el commit que respalda el cambio.
+          </div>
+        </div>
+        <span class="badge bg-dark px-3 py-2" id="badgeIndiceBloque">Bloque 0 de 0</span>
+      </div>
+
+      <div class="row g-3 align-items-end mb-3">
+        <div class="col-md-6">
+          <label for="selFamiliaBloque" class="form-label small fw-bold text-primary mb-1">Familia / Bloque Temático</label>
+          <select id="selFamiliaBloque" class="form-select form-select-sm" onchange="renderizarBloqueFamilia()">
+          </select>
+        </div>
+        <div class="col-md-6 d-flex justify-content-md-end gap-2">
+          <button type="button" class="btn btn-outline-primary btn-sm" onclick="navegarBloqueFamilia(-1)">
+            <i class="bi bi-chevron-left me-1"></i> Familia anterior
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="navegarBloqueFamilia(1)">
+            Siguiente familia <i class="bi bi-chevron-right ms-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-2 align-items-end bg-light p-3 rounded-3 border mb-3">
+        <div class="col-md-8">
+          <label for="inCommitAjuste" class="form-label small fw-bold mb-1">
+            <i class="bi bi-git me-1"></i> Commit / Motivo de Respaldo para Ajustes de Alcance o Lapso *
+          </label>
+          <input type="text" id="inCommitAjuste" class="form-control form-control-sm" placeholder="Ej. Se incorpora por control operativo directo / Se cambia lapso a semanal por seguimiento de despacho...">
+        </div>
+        <div class="col-md-4 small text-secondary">
+          Requerido al <strong>incorporar</strong>, <strong>retirar</strong> o <strong>cambiar el lapso</strong> de un indicador en el bloque.
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>Código</th>
+              <th>Indicador</th>
+              <th>Nivel / Tipo</th>
+              <th>En Alcance</th>
+              <th>Lapso / Periodicidad</th>
+              <th>Acción de Alcance</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBloqueFamilia"></tbody>
+        </table>
+      </div>
+    </section>
 
     <!-- FORMULARIO DE CARGA / ACTUALIZACIÓN DE KPI -->
     <section class="panel-card p-4 mb-4">
@@ -217,7 +343,7 @@
           <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
               <h6 class="fw-bold text-primary mb-0">
-                <i class="bi bi-table me-1"></i> Indicadores Asignados a la Dirección
+                <i class="bi bi-table me-1"></i> Indicadores en el Alcance de la Dirección
               </h6>
               <div class="small text-muted">Haz clic en "Editar" para cargar o actualizar un indicador.</div>
             </div>
@@ -230,8 +356,8 @@
                 <tr>
                   <th>Código</th>
                   <th>Indicador</th>
+                  <th>Lapso</th>
                   <th>Valor / Meta</th>
-                  <th>Cumpl.</th>
                   <th>Estado</th>
                   <th>Acción</th>
                 </tr>
@@ -252,7 +378,7 @@
 
         <section class="panel-card p-4">
           <h6 class="fw-bold text-primary mb-2">
-            <i class="bi bi-clock-history me-1"></i> Bitácora Reciente de Carga
+            <i class="bi bi-clock-history me-1"></i> Bitácora de Commits y Carga
           </h6>
           <div id="bitacoraCargaDireccion" class="small text-muted">Sin registros guardados en este corte.</div>
         </section>
@@ -266,6 +392,8 @@
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbx7aDFr2lTIQcLgwyOqGODXQQFzsJhivdL02huOwvX4iC1zSsEGts75QL3rED3BcR3zhw/exec";
     const OBS_COMPROMISOS_KEY = "ipostel_obs_compromisos_dir_v1";
     const OBS_CUSTOM_KPIS_KEY = "ipostel_obs_custom_kpis_v1";
+    const OBS_CUSTOM_FAMILIAS_KEY = "ipostel_obs_custom_familias_v1";
+    const LAPSOS_PERMITIDOS = ["Diaria", "Semanal", "Mensual", "Trimestral", "Semestral", "Anual"];
 
     let direccionActual = "";
 
@@ -306,6 +434,7 @@
         return {
           direccion: data.direccion || dir,
           asumidos: Array.isArray(data.asumidos) ? data.asumidos : [],
+          excluidos: Array.isArray(data.excluidos) ? data.excluidos : [],
           commits: Array.isArray(data.commits) ? data.commits : [],
           estados: (data.estados && typeof data.estados === "object") ? data.estados : {}
         };
@@ -313,6 +442,7 @@
       return {
         direccion: dir,
         asumidos: [],
+        excluidos: [],
         commits: [],
         estados: {}
       };
@@ -323,9 +453,24 @@
       localStorage.setItem(key, JSON.stringify({
         direccion: dir,
         asumidos: estadoObj.asumidos || [],
+        excluidos: estadoObj.excluidos || [],
         commits: estadoObj.commits || [],
         estados: estadoObj.estados || {}
       }));
+    }
+
+    function alternarVisibilidadVideo() {
+      const cuerpo = document.getElementById("cuerpoVideoInduccion");
+      const btn = document.getElementById("btnToggleVideo");
+      const oculto = cuerpo.classList.toggle("d-none");
+      btn.innerHTML = oculto
+        ? `<i class="bi bi-eye me-1"></i> Mostrar guía`
+        : `<i class="bi bi-eye-slash me-1"></i> Ocultar guía`;
+    }
+
+    function irABloquesFamilia() {
+      const sec = document.getElementById("seccionBloquesFamilia");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function obtenerDireccionesDisponibles() {
@@ -376,19 +521,28 @@
       renderizarVistaDireccion();
     }
 
+    function estaEnAlcanceDeDireccion(item, storeDir, dir) {
+      const codigo = item.codigo;
+      if (Array.isArray(storeDir.excluidos) && storeDir.excluidos.includes(codigo)) {
+        return false;
+      }
+      if (Array.isArray(storeDir.asumidos) && storeDir.asumidos.includes(codigo)) {
+        return true;
+      }
+      const est = storeDir.estados[codigo];
+      if (norm(est?.direccionReporte) === norm(dir)) {
+        return true;
+      }
+      return norm(item.direccionBase) === norm(dir);
+    }
+
     function obtenerKpisDeDireccion(dir) {
       if (!dir) return [];
       const catalogo = obtenerCatalogoTotal();
       const storeDir = leerEstadoDireccion(dir);
 
       return catalogo
-        .filter(item => {
-          const est = storeDir.estados[item.codigo];
-          const asignadoPorCatalogo = norm(item.direccionBase) === norm(dir);
-          const asignadoPorReporte = norm(est?.direccionReporte) === norm(dir) || Boolean(est);
-          const asumido = storeDir.asumidos.includes(item.codigo);
-          return asignadoPorCatalogo || asignadoPorReporte || asumido;
-        })
+        .filter(item => estaEnAlcanceDeDireccion(item, storeDir, dir))
         .map(item => {
           const est = storeDir.estados[item.codigo] || {};
           const esCustom = Boolean(item.esPersonalizado);
@@ -422,18 +576,212 @@
             ? +((valor / meta) * 100).toFixed(1)
             : 0;
 
+          const lapsoVigente = est.periodicidadAjustada
+            || item.perBase
+            || item.periodicidadTexto
+            || "Mensual";
+
           return {
             ...item,
             sinDato,
             valor,
             meta,
             cumplimiento,
+            lapsoVigente,
             periodoDato: est.periodoDato || "",
             fuente: est.fuente || "",
             observaciones: est.observaciones || "",
             fechaActualizacion: est.fechaActualizacion || ""
           };
         });
+    }
+
+    function obtenerFamiliasDisponibles() {
+      const catalogo = obtenerCatalogoTotal();
+      const deCatalogo = catalogo.map(x => (x.familia || "").trim()).filter(Boolean);
+      const deCustom = leerJsonStorage(OBS_CUSTOM_FAMILIAS_KEY, []).map(f => `${f.prefijo} — ${f.nombre}`);
+      return [...new Set([...deCatalogo, ...deCustom])];
+    }
+
+    function poblarSelectorFamiliasBloque() {
+      const fams = obtenerFamiliasDisponibles();
+      const sel = document.getElementById("selFamiliaBloque");
+      if (!sel) return;
+      if (!fams.length) {
+        sel.innerHTML = `<option value="">Sin familias configuradas</option>`;
+        document.getElementById("badgeIndiceBloque").textContent = "Bloque 0 de 0";
+        return;
+      }
+      const prev = sel.value;
+      sel.innerHTML = fams.map(f => `<option value="${f}">${f}</option>`).join("");
+      if (prev && fams.includes(prev)) sel.value = prev;
+    }
+
+    function navegarBloqueFamilia(delta) {
+      const sel = document.getElementById("selFamiliaBloque");
+      if (!sel || sel.options.length === 0) return;
+      const nextIdx = (sel.selectedIndex + delta + sel.options.length) % sel.options.length;
+      sel.selectedIndex = nextIdx;
+      renderizarBloqueFamilia();
+    }
+
+    function obtenerCommitRequerido(accionEtiqueta) {
+      const inp = document.getElementById("inCommitAjuste");
+      const texto = (inp?.value || "").trim();
+      if (!texto) {
+        Swal.fire(
+          "Commit requerido",
+          `Escribe un commit o motivo breve de respaldo antes de ${accionEtiqueta}.`,
+          "warning"
+        );
+        inp?.focus();
+        return null;
+      }
+      return texto;
+    }
+
+    function alternarAlcanceKpi(codigo) {
+      if (!direccionActual) return;
+      const store = leerEstadoDireccion(direccionActual);
+      const item = obtenerCatalogoTotal().find(k => k.codigo === codigo);
+      if (!item) return;
+
+      const enAlcanceActual = estaEnAlcanceDeDireccion(item, store, direccionActual);
+      const verbo = enAlcanceActual ? "retirar este indicador del alcance" : "incorporar este indicador al alcance";
+      const commitTexto = obtenerCommitRequerido(verbo);
+      if (!commitTexto) return;
+
+      if (enAlcanceActual) {
+        store.asumidos = (store.asumidos || []).filter(c => c !== codigo);
+        if (!Array.isArray(store.excluidos)) store.excluidos = [];
+        if (!store.excluidos.includes(codigo)) store.excluidos.push(codigo);
+      } else {
+        store.excluidos = (store.excluidos || []).filter(c => c !== codigo);
+        if (!Array.isArray(store.asumidos)) store.asumidos = [];
+        if (!store.asumidos.includes(codigo)) store.asumidos.push(codigo);
+      }
+
+      const fecha = new Date().toLocaleString("es-VE");
+      store.commits.unshift({
+        autor: direccionActual,
+        tipo: enAlcanceActual ? "ALCANCE_RETIRADO" : "ALCANCE_INCORPORADO",
+        codigo,
+        commit: commitTexto,
+        fecha
+      });
+
+      guardarEstadoDireccion(direccionActual, store);
+      document.getElementById("inCommitAjuste").value = "";
+      renderizarVistaDireccion();
+      Swal.fire(
+        enAlcanceActual ? "Indicador retirado" : "Indicador incorporado",
+        `${codigo}: commit registrado en bitácora.`,
+        "success"
+      );
+    }
+
+    function cambiarLapsoKpi(codigo, nuevoLapso) {
+      if (!direccionActual || !nuevoLapso) return;
+      const store = leerEstadoDireccion(direccionActual);
+      const item = obtenerCatalogoTotal().find(k => k.codigo === codigo);
+      if (!item) return;
+
+      const lapsoAnterior = store.estados[codigo]?.periodicidadAjustada
+        || item.perBase
+        || item.periodicidadTexto
+        || "Mensual";
+      if (lapsoAnterior === nuevoLapso) return;
+
+      const commitTexto = obtenerCommitRequerido(`cambiar el lapso a "${nuevoLapso}"`);
+      if (!commitTexto) {
+        renderizarBloqueFamilia();
+        return;
+      }
+
+      store.estados[codigo] = {
+        ...(store.estados[codigo] || {}),
+        direccionReporte: direccionActual,
+        periodicidadAjustada: nuevoLapso
+      };
+
+      const fecha = new Date().toLocaleString("es-VE");
+      store.commits.unshift({
+        autor: direccionActual,
+        tipo: "LAPSO_AJUSTADO",
+        codigo,
+        lapsoAnterior,
+        nuevoLapso,
+        commit: commitTexto,
+        fecha
+      });
+
+      guardarEstadoDireccion(direccionActual, store);
+      document.getElementById("inCommitAjuste").value = "";
+      renderizarVistaDireccion();
+      Swal.fire("Lapso actualizado", `${codigo}: ${lapsoAnterior} → ${nuevoLapso}. Commit guardado.`, "success");
+    }
+
+    function renderizarBloqueFamilia() {
+      const sel = document.getElementById("selFamiliaBloque");
+      const famSel = sel?.value || "";
+      const totalBloques = sel?.options?.length || 0;
+      const idxActual = totalBloques > 0 ? sel.selectedIndex + 1 : 0;
+      document.getElementById("badgeIndiceBloque").textContent = `Bloque ${idxActual} de ${totalBloques}`;
+
+      const tbody = document.getElementById("tbodyBloqueFamilia");
+      if (!direccionActual || !famSel) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">Selecciona una dirección y una familia para revisar el bloque.</td></tr>`;
+        return;
+      }
+
+      const store = leerEstadoDireccion(direccionActual);
+      const itemsFamilia = obtenerCatalogoTotal().filter(k => norm(k.familia) === norm(famSel));
+
+      if (!itemsFamilia.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No hay indicadores registrados en esta familia.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = itemsFamilia.map(item => {
+        const enAlcance = estaEnAlcanceDeDireccion(item, store, direccionActual);
+        const lapsoActual = store.estados[item.codigo]?.periodicidadAjustada
+          || item.perBase
+          || item.periodicidadTexto
+          || "Mensual";
+        const tipoEtiqueta = item.esEstrategico || item.esPrincipal15
+          ? `<span class="badge bg-primary">KPI Principal</span>`
+          : `<span class="badge bg-light text-dark border">Seguimiento</span>`;
+
+        const opcionesLapso = LAPSOS_PERMITIDOS.map(op =>
+          `<option value="${op}" ${norm(lapsoActual) === norm(op) ? "selected" : ""}>${op}</option>`
+        ).join("");
+
+        return `
+          <tr>
+            <td><span class="codigo-pill">${item.codigo}</span></td>
+            <td>
+              <div class="fw-bold small">${item.nombre}</div>
+              <div class="small text-muted">${item.unidad || "Unidad"} · Base inicial: ${item.direccionBase || "Sin Asignación"}</div>
+            </td>
+            <td>${tipoEtiqueta}</td>
+            <td>
+              ${enAlcance
+                ? `<span class="badge bg-success">En alcance</span>`
+                : `<span class="badge bg-secondary">Fuera de alcance</span>`}
+            </td>
+            <td>
+              <select class="form-select form-select-sm" style="max-width: 145px;" onchange="cambiarLapsoKpi('${item.codigo}', this.value)">
+                ${opcionesLapso}
+              </select>
+            </td>
+            <td>
+              <button type="button" class="btn btn-sm ${enAlcance ? "btn-outline-danger" : "btn-outline-success"}" onclick="alternarAlcanceKpi('${item.codigo}')">
+                ${enAlcance ? `<i class="bi bi-dash-circle me-1"></i> Retirar` : `<i class="bi bi-plus-circle me-1"></i> Incorporar`}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function actualizarBadgeVentana() {
@@ -455,7 +803,7 @@
       const sel = document.getElementById("selKpiCarga");
       const prev = sel.value;
       if (!kpisDir.length) {
-        sel.innerHTML = `<option value="">Sin indicadores asignados</option>`;
+        sel.innerHTML = `<option value="">Sin indicadores en el alcance</option>`;
         document.getElementById("badgeDirCodigoActivo").textContent = "Sin KPI";
         return;
       }
@@ -477,7 +825,7 @@
         return;
       }
 
-      badge.textContent = `${item.codigo} · ${item.unidad || "Unidad"}`;
+      badge.textContent = `${item.codigo} · ${item.lapsoVigente} · ${item.unidad || "Unidad"}`;
       document.getElementById("inPeriodoDato").value = item.periodoDato || "";
       document.getElementById("inMetaKpi").value = item.meta > 0 ? item.meta : "";
       document.getElementById("chkSinDatoKpi").checked = Boolean(item.sinDato);
@@ -530,6 +878,7 @@
       }
 
       const store = leerEstadoDireccion(direccionActual);
+      store.excluidos = (store.excluidos || []).filter(c => c !== codigo);
       if (!store.asumidos.includes(codigo)) {
         store.asumidos.push(codigo);
       }
@@ -550,6 +899,7 @@
 
       store.commits.unshift({
         autor: direccionActual,
+        tipo: "CARGA_DATO",
         codigo,
         periodo: periodoDato,
         sinDato,
@@ -573,6 +923,9 @@
 
     function renderizarVistaDireccion() {
       actualizarBadgeVentana();
+      poblarSelectorFamiliasBloque();
+      renderizarBloqueFamilia();
+
       const kpisDir = obtenerKpisDeDireccion(direccionActual);
       poblarSelectorKpisCarga(kpisDir);
 
@@ -592,7 +945,7 @@
       document.getElementById("statDirPctCarga").textContent = `${pctCarga}% de avance de carga`;
       document.getElementById("statDirSinDato").textContent = sinDatoCount;
       document.getElementById("statDirPromCump").textContent = `${promCump}%`;
-      document.getElementById("statDirCommits").textContent = `${store.commits.length} registros guardados`;
+      document.getElementById("statDirCommits").textContent = `${store.commits.length} commits / registros`;
 
       const filtrados = kpisDir.filter(item => {
         if (estFiltro === "CARGADO" && item.sinDato) return false;
@@ -610,7 +963,7 @@
 
       const tbody = document.getElementById("tbodyKpisDireccion");
       tbody.innerHTML = filtrados.length === 0
-        ? `<tr><td colspan="6" class="text-center text-muted py-4">No hay indicadores que coincidan con el filtro.</td></tr>`
+        ? `<tr><td colspan="6" class="text-center text-muted py-4">No hay indicadores en el alcance que coincidan con el filtro.</td></tr>`
         : filtrados.map(item => {
             const badgeEstado = item.sinDato
               ? `<span class="badge bg-secondary">Sin dato</span>`
@@ -618,7 +971,6 @@
             const valMetaTxt = item.sinDato
               ? `— / ${item.meta || "—"}`
               : `${item.valor} / ${item.meta || "—"}`;
-            const cumpTxt = item.sinDato ? "—" : `${item.cumplimiento}%`;
 
             return `
               <tr>
@@ -627,8 +979,8 @@
                   <div class="fw-bold small">${item.nombre}</div>
                   <div class="small text-muted">${item.familia || ""} · ${item.periodoDato || "Sin período"}</div>
                 </td>
+                <td><span class="badge bg-light text-dark border">${item.lapsoVigente}</span></td>
                 <td class="small fw-semibold">${valMetaTxt}</td>
-                <td class="small fw-bold">${cumpTxt}</td>
                 <td>${badgeEstado}</td>
                 <td>
                   <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" onclick="seleccionarKpiParaEditar('${item.codigo}')">
@@ -647,12 +999,24 @@
 
       document.getElementById("bitacoraCargaDireccion").innerHTML = store.commits.length === 0
         ? "Sin registros guardados en este corte."
-        : store.commits.slice(0, 6).map(c => `
-            <div class="border-top pt-2 mt-2 text-dark">
-              <strong>${c.codigo}</strong> (${c.periodo || "—"}) · ${c.sinDato ? "Sin dato" : c.valor}
-              <div class="text-muted" style="font-size: 0.76rem;">${c.fecha}</div>
-            </div>
-          `).join("");
+        : store.commits.slice(0, 8).map(c => {
+            let detalle = "";
+            if (c.tipo === "ALCANCE_INCORPORADO") {
+              detalle = `<span class="text-success fw-semibold">Incorporado al alcance</span> · Commit: "${c.commit}"`;
+            } else if (c.tipo === "ALCANCE_RETIRADO") {
+              detalle = `<span class="text-danger fw-semibold">Retirado del alcance</span> · Commit: "${c.commit}"`;
+            } else if (c.tipo === "LAPSO_AJUSTADO") {
+              detalle = `<span class="text-primary fw-semibold">Lapso ${c.lapsoAnterior} → ${c.nuevoLapso}</span> · Commit: "${c.commit}"`;
+            } else {
+              detalle = `(${c.periodo || "—"}) · ${c.sinDato ? "Sin dato" : c.valor}`;
+            }
+            return `
+              <div class="border-top pt-2 mt-2 text-dark">
+                <strong>${c.codigo}</strong> · ${detalle}
+                <div class="text-muted" style="font-size: 0.76rem;">${c.fecha}</div>
+              </div>
+            `;
+          }).join("");
     }
 
     async function sincronizarAppsScript() {
