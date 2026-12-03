@@ -211,7 +211,7 @@
 
       <div class="d-flex flex-wrap align-items-center gap-2">
         <span class="badge bg-info text-dark px-3 py-2 fw-semibold" id="badgeCorteActual">
-          <i class="bi bi-broadcast me-1"></i> Catálogo: <span id="badgeTotalCatalogo">225</span> KPIs · Ventana Verde: Días 1–5
+          <i class="bi bi-broadcast me-1"></i> Catálogo: <span id="badgeTotalCatalogo">0</span> KPIs · Ventana Verde: Días 1–5
         </span>
         <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalInformeSlides" onclick="prepararFormularioEmision()">
           <i class="bi bi-file-earmark-slides-fill me-1"></i> PDF, Slides y Envío Gmail
@@ -252,7 +252,7 @@
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="tab-pizarra-btn" data-bs-toggle="pill" data-bs-target="#pane-pizarra" type="button" role="tab" onclick="renderizarPizarraYTimelines()">
-          <i class="bi bi-airplane-engines-fill me-1"></i> 5. Pizarra Aeropuerto (225 KPIs) y Líneas de Tiempo
+          <i class="bi bi-airplane-engines-fill me-1"></i> 5. Pizarra Aeropuerto y Líneas de Tiempo
         </button>
       </li>
     </ul>
@@ -266,8 +266,8 @@
           <div class="col-6 col-md-3">
             <div class="kpi-mini border-start border-4 border-primary">
               <div class="text-muted small fw-semibold">KPIs Estratégicos en Plano</div>
-              <div class="fs-3 fw-bold text-primary" id="statKpisEnPlano">15</div>
-              <div class="small text-secondary" id="subStatCatalogoTotal">Corte actual del catálogo (225 total)</div>
+              <div class="fs-3 fw-bold text-primary" id="statKpisEnPlano">0</div>
+              <div class="small text-secondary" id="subStatCatalogoTotal">Corte actual del catálogo (0 total)</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
@@ -353,7 +353,7 @@
                 Cumplimiento (%) frente a meta por indicador con línea de meta (100%) y tendencia vs. período anterior.
               </div>
             </div>
-            <span class="badge bg-primary px-3 py-2" id="badgeResumen15">15 KPIs en primer plano</span>
+            <span class="badge bg-primary px-3 py-2" id="badgeResumen15">0 KPIs en primer plano</span>
           </div>
 
           <div style="height: 320px; position: relative;">
@@ -418,7 +418,7 @@
           <div class="col-6 col-md-3">
             <div class="kpi-mini border-start border-4 border-success">
               <div class="text-muted small fw-semibold">KPIs Cubiertos en Catálogo</div>
-              <div class="fs-3 fw-bold text-success" id="diagKpisCubiertos">0 / 225</div>
+              <div class="fs-3 fw-bold text-success" id="diagKpisCubiertos">0 / 0</div>
               <div class="small text-secondary" id="diagPctCoberturaTotal">0% asignado a direcciones</div>
             </div>
           </div>
@@ -863,7 +863,7 @@
 
       </div>
 
-      <!-- PESTAÑA 5: PIZARRA TIPO AEROPUERTO (225 KPIs) Y LÍNEAS DE TIEMPO -->
+      <!-- PESTAÑA 5: PIZARRA TIPO AEROPUERTO Y LÍNEAS DE TIEMPO -->
       <div class="tab-pane fade" id="pane-pizarra" role="tabpanel">
 
         <!-- COMPARATIVO HISTÓRICO: LÍNEA DE TIEMPO COLECTIVA E INDIVIDUAL -->
@@ -875,9 +875,9 @@
                   <h6 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
                     <i class="bi bi-graph-up me-1"></i> Línea de Tiempo Colectiva (Comportamiento del Conjunto)
                   </h6>
-                  <div class="small text-muted">Evolución histórica del cumplimiento promedio del catálogo y meta de referencia (100%).</div>
+                  <div class="small text-muted">Cumplimiento promedio registrado del catálogo frente a la meta de referencia (100%).</div>
                 </div>
-                <span class="badge bg-primary">6 Cortes</span>
+                <span class="badge bg-primary">Corte Vigente</span>
               </div>
               <div style="height: 270px; position: relative;">
                 <canvas id="graficoTimelineColectivo"></canvas>
@@ -908,7 +908,7 @@
         <section class="panel-card p-3 mb-3 no-print">
           <div class="row g-2 align-items-end">
             <div class="col-md-4">
-              <label for="fPizarraTxt" class="form-label small fw-semibold mb-1">Buscar en los 225 Indicadores</label>
+              <label for="fPizarraTxt" class="form-label small fw-semibold mb-1">Buscar en los Indicadores</label>
               <input type="text" id="fPizarraTxt" class="form-control form-control-sm" placeholder="Código, nombre, dirección o familia..." oninput="renderizarPizarraAeropuerto()">
             </div>
             <div class="col-md-3">
@@ -928,12 +928,12 @@
               </select>
             </div>
             <div class="col-md-2 text-end">
-              <span class="badge bg-dark px-3 py-2 w-100" id="badgePizarraConteo">0 / 225 KPIs</span>
+              <span class="badge bg-dark px-3 py-2 w-100" id="badgePizarraConteo">0 / 0 KPIs</span>
             </div>
           </div>
         </section>
 
-        <!-- PIZARRA TIPO AEROPUERTO: TODOS LOS INDICADORES CON ÚLTIMA ACTUALIZACIÓN, ÚLTIMOS 3 DATOS Y VALOR VIGENTE AL EXTREMO -->
+        <!-- PIZARRA TIPO AEROPUERTO -->
         <section class="pizarra-aeropuerto shadow-lg no-print">
           <div class="px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: #111c3a; border-bottom: 1px solid #243663;">
             <div>
@@ -1154,52 +1154,60 @@
       const catalogo = obtenerCatalogoCombinado();
       const { porCodigo } = leerOverridesLocales();
 
-      return catalogo.map((item, idx) => {
+      return catalogo.map((item) => {
         const override = porCodigo[item.codigo];
         const esCustom = Boolean(item.esPersonalizado);
-        const sinDato = override
-          ? Boolean(override.sinDato === true)
-          : (esCustom ? (item.valorInicial === null || item.valorInicial === "" || item.valorInicial === undefined) : false);
 
-        const hash = ((idx * 17 + 29) % 42);
-        const unidad = item.unidad || "";
-        const metaBase = esCustom && item.metaInicial
-          ? Number(item.metaInicial)
-          : (unidad.includes("Porcentaje") || unidad.includes("0–100") ? 100 : (1000 + idx * 125));
-        const cumplBase = Math.min(115, Math.max(58, 64 + hash));
-        const cumplAnterior = +Math.max(50, Math.min(115, cumplBase + (((idx % 5) - 2) * 4.5))).toFixed(1);
-        const valorBase = esCustom && !sinDato
-          ? Number(item.valorInicial)
-          : +(metaBase * (cumplBase / 100)).toFixed(1);
+        const tieneValorOverride = override
+          && override.sinDato !== true
+          && override.ultimoValor !== undefined
+          && override.ultimoValor !== null
+          && override.ultimoValor !== ""
+          && !Number.isNaN(Number(override.ultimoValor));
 
+        const tieneValorCustom = esCustom
+          && !(override && override.sinDato === true)
+          && item.valorInicial !== undefined
+          && item.valorInicial !== null
+          && item.valorInicial !== ""
+          && !Number.isNaN(Number(item.valorInicial));
+
+        const sinDato = !(tieneValorOverride || tieneValorCustom);
         const valor = sinDato
           ? null
-          : (override && override.ultimoValor !== undefined && override.ultimoValor !== ""
-              ? Number(override.ultimoValor)
-              : valorBase);
-        const meta = override && override.meta && Number(override.meta) > 0
-          ? Number(override.meta)
-          : metaBase;
-        const cumplimiento = sinDato
-          ? 0
-          : (meta > 0 && valor !== null ? +((valor / meta) * 100).toFixed(1) : cumplBase);
+          : (tieneValorOverride ? Number(override.ultimoValor) : Number(item.valorInicial));
 
-        const deltaPeriodo = sinDato ? 0 : +(cumplimiento - cumplAnterior).toFixed(1);
+        const metaRaw = override && override.meta !== undefined && override.meta !== null && override.meta !== ""
+          ? Number(override.meta)
+          : (esCustom && item.metaInicial !== undefined && item.metaInicial !== null && item.metaInicial !== ""
+              ? Number(item.metaInicial)
+              : 0);
+
+        const meta = !Number.isNaN(metaRaw) && metaRaw > 0 ? metaRaw : 0;
+        const cumplimiento = (!sinDato && meta > 0)
+          ? +((valor / meta) * 100).toFixed(1)
+          : 0;
+
+        const cumplAnteriorRaw = override && override.cumplAnterior !== undefined && override.cumplAnterior !== null && override.cumplAnterior !== ""
+          ? Number(override.cumplAnterior)
+          : null;
+        const cumplAnterior = (!sinDato && cumplAnteriorRaw !== null && !Number.isNaN(cumplAnteriorRaw))
+          ? cumplAnteriorRaw
+          : null;
+
+        const deltaPeriodo = (!sinDato && cumplAnterior !== null)
+          ? +(cumplimiento - cumplAnterior).toFixed(1)
+          : 0;
+
         const direccionAsignada = (override && override.direccionReporte)
           || (item.direccionBase || "").trim()
           || "Sin Asignación";
 
-        // Serie histórica de 6 cortes (T-5 ... Vigente)
-        const baseSerie = sinDato ? +(meta * 0.72).toFixed(1) : Number(valor);
-        const serie6 = [
-          +(baseSerie * 0.86).toFixed(1),
-          +(baseSerie * 0.91).toFixed(1),
-          +(baseSerie * 0.89).toFixed(1),
-          +(baseSerie * 0.95).toFixed(1),
-          +(baseSerie * (1 - (deltaPeriodo / 200))).toFixed(1),
-          sinDato ? null : baseSerie
-        ];
+        const serieReal = Array.isArray(override?.serieHistorica) && override.serieHistorica.length === 6
+          ? override.serieHistorica.map(v => (v === null || v === undefined || v === "" || Number.isNaN(Number(v)) ? null : Number(v)))
+          : [null, null, null, null, null, sinDato ? null : valor];
 
+        const serie6 = serieReal;
         const ultimosTres = [
           { periodo: "T-2", valor: serie6[3] },
           { periodo: "T-1", valor: serie6[4] },
@@ -1207,7 +1215,7 @@
         ];
 
         const ultimaActualizacion = override?.fechaActualizacion
-          || (esCustom ? "Hoy · Incorporado" : `Corte 2026-11 · Día ${((idx % 5) + 1)}`);
+          || (sinDato ? "Sin registro" : "Registrado");
 
         return {
           ...item,
@@ -1332,14 +1340,7 @@
         ? +(conDato.reduce((a, b) => a + b.cumplimiento, 0) / conDato.length).toFixed(1)
         : 0;
 
-      const serieColectiva = [
-        +(promVigente * 0.87).toFixed(1),
-        +(promVigente * 0.90).toFixed(1),
-        +(promVigente * 0.88).toFixed(1),
-        +(promVigente * 0.94).toFixed(1),
-        +(promVigente * 0.97).toFixed(1),
-        promVigente
-      ];
+      const serieColectiva = [null, null, null, null, null, promVigente];
 
       graficoTimelineColectivoObj = new Chart(ctx.getContext("2d"), {
         type: "line",
@@ -1354,7 +1355,8 @@
               borderWidth: 3,
               fill: true,
               tension: 0.3,
-              pointRadius: 4
+              pointRadius: 5,
+              spanGaps: false
             },
             {
               label: "Meta Institucional (100%)",
@@ -1402,7 +1404,8 @@
               borderWidth: 3,
               fill: true,
               tension: 0.25,
-              pointRadius: 4
+              pointRadius: 4,
+              spanGaps: false
             },
             {
               label: "Meta",
@@ -1451,7 +1454,7 @@
         : lista.map(item => {
             const rag = obtenerRagKpi(item);
             const ult3Html = item.ultimosTres
-              .map(u => `<span class="ultimos-tres-chip me-1">${u.periodo}: <strong>${u.valor === null ? "—" : u.valor}</strong></span>`)
+              .map(u => `<span class="ultimos-tres-chip me-1">${u.periodo}: <strong>${u.valor === null || u.valor === undefined ? "—" : u.valor}</strong></span>`)
               .join("");
 
             const estiloVigente = rag.clave === "VERDE"
@@ -1695,7 +1698,8 @@
               borderColor: "#8b1538",
               borderWidth: 2,
               pointRadius: 3,
-              fill: false
+              fill: false,
+              spanGaps: false
             },
             {
               type: "line",
