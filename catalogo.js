@@ -240,7 +240,7 @@ window.CATALOGO_IPOSTEL = {
       "reglaConsolidacion": "Medición punta a punta (admisión a entrega) sobre tiempos de tránsito operativos"
     },
     {
-      "codigo": "OPV-EST-12"
+      "codigo": "OPV-EST-12",
       "indicador": "Entregas dentro del plazo",
       "unidad": "%",
       "frecuencia": "Mensual",
