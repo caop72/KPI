@@ -630,38 +630,69 @@
       return ci ? `${nombreCompleto || "Responsable"} (C.I. ${ci})` : nombreCompleto;
     }
 
-    function cargarResponsableDeSesion() {
-      const guardadoObj = leerJsonStorage("ipostel_responsable_carga", null);
-      let primerNombre = (
-        sessionStorage.getItem("primerNombre") ||
-        guardadoObj?.primerNombre ||
-        ""
-      ).trim();
-      let primerApellido = (
-        sessionStorage.getItem("primerApellido") ||
-        guardadoObj?.primerApellido ||
-        ""
-      ).trim();
-      let cedula = (
-        sessionStorage.getItem("cedula") ||
-        guardadoObj?.cedula ||
-        ""
-      ).trim();
+function claveResponsableDireccion(dir = direccionActual) {
+      return `${slugDireccion(dir || "sin_direccion")}_responsable`;
+    }
 
-      if ((!primerNombre || !primerApellido) && sessionStorage.getItem("usuarioNombre")) {
-        const partes = sessionStorage.getItem("usuarioNombre").trim().split(/\s+/);
-        if (!primerNombre && partes[0]) primerNombre = partes[0];
-        if (!primerApellido && partes[1]) primerApellido = partes[1];
+    function cargarResponsableDeSesion() {
+      const claveDir = claveResponsableDireccion(direccionActual);
+      const guardadoDir =
+        leerJsonStorage(claveDir, null) ||
+        (() => {
+          try {
+            const rawSession = sessionStorage.getItem(claveDir);
+            return rawSession ? JSON.parse(rawSession) : null;
+          } catch (_) {
+            return null;
+          }
+        })();
+
+      if (guardadoDir && typeof guardadoDir === "object") {
+        responsableActual = {
+          primerNombre: (guardadoDir.primerNombre || "").trim(),
+          primerApellido: (guardadoDir.primerApellido || "").trim(),
+          cedula: (guardadoDir.cedula || "").trim(),
+          rolCarga: (guardadoDir.rolCarga || "Director").trim()
+        };
+      } else {
+        responsableActual = {
+          primerNombre: "",
+          primerApellido: "",
+          cedula: "",
+          rolCarga: "Director"
+        };
       }
 
-      responsableActual = { primerNombre, primerApellido, cedula };
+      actualizarEtiquetaResponsable();
+    }
+
+    function guardarResponsableDeDireccion(datos) {
+      const claveDir = claveResponsableDireccion(direccionActual);
+      const limpio = {
+        primerNombre: (datos.primerNombre || "").trim(),
+        primerApellido: (datos.primerApellido || "").trim(),
+        cedula: (datos.cedula || "").trim(),
+        rolCarga: (datos.rolCarga || "Director").trim(),
+        direccion: direccionActual,
+        actualizadoEn: new Date().toISOString()
+      };
+      responsableActual = limpio;
+      try {
+        localStorage.setItem(claveDir, JSON.stringify(limpio));
+        sessionStorage.setItem(claveDir, JSON.stringify(limpio));
+      } catch (_) {}
       actualizarEtiquetaResponsable();
     }
 
     function actualizarEtiquetaResponsable() {
       const lbl = document.getElementById("lblResponsableSesion");
       if (lbl) {
-        lbl.textContent = formatearResponsable(responsableActual);
+        const baseTexto = formatearResponsable(responsableActual);
+        const rolTag =
+          baseTexto !== "Pendiente de registro" && responsableActual.rolCarga
+            ? ` · ${responsableActual.rolCarga}`
+            : "";
+        lbl.textContent = `${baseTexto}${rolTag}`;
       }
     }
 
@@ -677,46 +708,50 @@
         title: "Identidad del Responsable de Carga",
         html: `
           <div class="text-start small mb-2 text-secondary">
-            Registra los datos de quien realiza la carga para dejar constancia en el sistema:
+            Registro para <strong>${direccionActual}</strong> (queda trazado quién reporta bajo esta gestión):
           </div>
           <div class="mb-2 text-start">
             <label class="form-label small fw-semibold mb-1">Primer Nombre *</label>
-            <input id="swalPrimerNombre" class="form-control form-control-sm" value="${responsableActual.primerNombre || ""}" placeholder="Ej. María">
+            <input id="swalPrimerNombre" class="form-control form-control-sm" value="${responsableActual.primerNombre || ""}" placeholder="Ej. Marco">
           </div>
           <div class="mb-2 text-start">
             <label class="form-label small fw-semibold mb-1">Primer Apellido *</label>
             <input id="swalPrimerApellido" class="form-control form-control-sm" value="${responsableActual.primerApellido || ""}" placeholder="Ej. Pérez">
           </div>
-          <div class="text-start">
+          <div class="mb-2 text-start">
             <label class="form-label small fw-semibold mb-1">Cédula de Identidad *</label>
-            <input id="swalCedula" class="form-control form-control-sm" value="${responsableActual.cedula || ""}" placeholder="Ej. V-12345678 o 12345678">
+            <input id="swalCedula" class="form-control form-control-sm" value="${responsableActual.cedula || ""}" placeholder="Ej. 12345678">
+          </div>
+          <div class="text-start">
+            <label class="form-label small fw-semibold mb-1">Condición de quien reporta</label>
+            <select id="swalRolCarga" class="form-select form-select-sm">
+              <option value="Director" ${(responsableActual.rolCarga || "Director") === "Director" ? "selected" : ""}>Director / Titular de Gestión</option>
+              <option value="Auxiliar" ${responsableActual.rolCarga === "Auxiliar" ? "selected" : ""}>Auxiliar / Operador autorizado</option>
+            </select>
           </div>
         `,
         focusConfirm: false,
-        allowOutsideClick: false,
-        confirmButtonText: "Guardar identidad",
+        showCancelButton: forzarModal,
+        confirmButtonText: "Guardar para esta Dirección",
+        cancelButtonText: "Cancelar",
         preConfirm: () => {
           const primerNombre = document.getElementById("swalPrimerNombre").value.trim();
           const primerApellido = document.getElementById("swalPrimerApellido").value.trim();
           const cedula = document.getElementById("swalCedula").value.trim();
+          const rolCarga = document.getElementById("swalRolCarga").value;
+
           if (!primerNombre || !primerApellido || !cedula) {
-            Swal.showValidationMessage("Debes completar primer nombre, primer apellido y cédula.");
+            Swal.showValidationMessage("Completa Primer Nombre, Primer Apellido y Cédula.");
             return false;
           }
-          return { primerNombre, primerApellido, cedula };
+          return { primerNombre, primerApellido, cedula, rolCarga };
         }
       });
 
-      if (res.isConfirmed && res.value) {
-        responsableActual = res.value;
-        sessionStorage.setItem("primerNombre", res.value.primerNombre);
-        sessionStorage.setItem("primerApellido", res.value.primerApellido);
-        sessionStorage.setItem("cedula", res.value.cedula);
-        localStorage.setItem("ipostel_responsable_carga", JSON.stringify(res.value));
-        actualizarEtiquetaResponsable();
-        return true;
-      }
-      return false;
+      if (!res.isConfirmed || !res.value) return false;
+
+      guardarResponsableDeDireccion(res.value);
+      return true;
     }
 
     function leerEstadoDireccion(dir) {
