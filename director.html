@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestión de Indicadores por Dirección - IPOSTEL</title>
+  <title>Panel de Direcciones - IPOSTEL</title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="catalogo.js"></script>
 
   <style>
@@ -35,21 +36,39 @@
       box-shadow: 0 4px 16px rgba(13, 27, 94, 0.22);
     }
 
+    .dir-pill-header {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      padding: 6px 14px;
+    }
+
+    .nav-tabs .nav-link {
+      color: #475569;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      padding: 10px 16px;
+    }
+
+    .nav-tabs .nav-link:hover {
+      color: var(--ipostel-azul);
+      background-color: #e9eef7;
+    }
+
+    .nav-tabs .nav-link.active {
+      color: var(--ipostel-azul);
+      background-color: #ffffff;
+      border-color: #dee2e6 #dee2e6 #ffffff;
+      box-shadow: 0 -2px 6px rgba(13, 27, 94, 0.06);
+    }
+
     .panel-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
       box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
-    }
-
-    .kpi-card-director {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid var(--ipostel-azul);
-      border-radius: 12px;
-      padding: 14px 16px;
-      height: 100%;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
     .codigo-pill {
@@ -63,12 +82,31 @@
       display: inline-block;
     }
 
+    .formula-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-left: 4px solid var(--ipostel-azul-2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.88rem;
+      color: #0f172a;
+    }
+
     .video-box {
       background: #0b132b;
       color: #f8fafc;
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
       border: 1px solid #1e293b;
+    }
+
+    .python-stat-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      height: 100%;
     }
   </style>
 </head>
@@ -76,13 +114,18 @@
 
   <div class="flag-bar"></div>
 
-  <header class="top-bar py-3 px-4 mb-4">
-    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <header class="top-bar py-3 px-4 mb-3">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3" style="max-width: 1420px;">
       <div>
         <div class="text-uppercase small fw-semibold" style="color: var(--ipostel-cyan); letter-spacing: 2px;">
           Mesa de Carga y Seguimiento — IPOSTEL
         </div>
-        <h4 class="fw-bold mb-0">Panel de Direcciones — Reporte de Indicadores</h4>
+        <h4 class="fw-bold mb-1">Panel de Direcciones</h4>
+        <div class="dir-pill-header d-inline-flex align-items-center gap-2 small">
+          <i class="bi bi-building-check text-info"></i>
+          <span>Dirección asignada:</span>
+          <strong id="lblDireccionFija">Cargando dirección...</strong>
+        </div>
       </div>
 
       <div class="d-flex flex-wrap align-items-center gap-2">
@@ -101,252 +144,255 @@
 
   <main class="container-fluid px-4 pb-5" style="max-width: 1420px;">
 
-    <!-- MÓDULO OPCIONAL: VIDEO EXPLICATIVO E INDUCCIÓN -->
-    <section class="panel-card p-4 mb-4" id="moduloVideoInduccion">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-          <span class="badge bg-secondary mb-1">Guía Opcional · Inducción</span>
-          <h5 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
-            <i class="bi bi-play-circle-fill me-1"></i> Cómo los Datos Reales Transforman IPOSTEL
-          </h5>
-        </div>
-        <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="btnToggleVideo" onclick="alternarVisibilidadVideo()">
-            <i class="bi bi-eye-slash me-1"></i> Ocultar guía
-          </button>
-          <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="irABloquesFamilia()">
-            <i class="bi bi-arrow-down-circle me-1"></i> Ir directo a revisión por bloque
-          </button>
-        </div>
-      </div>
+    <!-- NAVEGACIÓN POR 4 PESTAÑAS -->
+    <ul class="nav nav-tabs mb-4" id="tabsDirector" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-1-btn" data-bs-toggle="tab" data-bs-target="#pane-1-induccion" type="button" role="tab" onclick="onCambiarPestana('tab1')">
+          <i class="bi bi-1-circle-fill me-1"></i> Inducción (Opcional)
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-2-btn" data-bs-toggle="tab" data-bs-target="#pane-2-seleccion" type="button" role="tab" onclick="onCambiarPestana('tab2')">
+          <i class="bi bi-2-circle-fill me-1"></i> Selección de Indicadores
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-3-btn" data-bs-toggle="tab" data-bs-target="#pane-3-carga" type="button" role="tab" onclick="onCambiarPestana('tab3')">
+          <i class="bi bi-3-circle-fill me-1"></i> Carga de Datos
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-4-btn" data-bs-toggle="tab" data-bs-target="#pane-4-estadisticas" type="button" role="tab" onclick="onCambiarPestana('tab4')">
+          <i class="bi bi-4-circle-fill me-1"></i> Estadísticas (Perfil Python)
+        </button>
+      </li>
+    </ul>
 
-      <div id="cuerpoVideoInduccion" class="row g-4 align-items-center">
-        <div class="col-lg-5">
-          <div class="video-box text-center">
-            <video id="videoInduccionDirector" class="w-100 rounded-2" controls preload="metadata" style="max-height: 360px; background: #020617;">
-              <source src="Cómo_los_datos_reales_transforman_IPOSTEL.mp4" type="video/mp4">
-              Tu navegador no soporta la reproducción de video HTML5.
-            </video>
-            <div class="d-flex justify-content-between align-items-center mt-2 small text-info">
-              <span><i class="bi bi-film me-1"></i> Video introductorio (opcional)</span>
-              <span class="font-monospace">01:12</span>
-            </div>
-          </div>
-        </div>
+    <div class="tab-content" id="tabsDirectorContent">
 
-        <div class="col-lg-7">
-          <div class="small text-secondary mb-3">
-            Este recurso es opcional: puedes verlo al entrar o pasar directo a evaluar tus familias por bloque. Ten en cuenta:
-          </div>
-          <ul class="list-group list-group-flush small">
-            <li class="list-group-item px-0">
-              <strong>15 KPI (Key Performance Indicators):</strong> Indicadores clave de desempeño que muestran el pulso estratégico global de la red postal; junto a ellos conviven indicadores operativos de seguimiento.
-            </li>
-            <li class="list-group-item px-0">
-              <strong>21 familias de 10 indicadores:</strong> Estructura organizada en bloques temáticos para evaluar y depurar indicadores con orden.
-            </li>
-            <li class="list-group-item px-0">
-              <strong>Alcance y commit de respaldo:</strong> Puedes incorporar o retirar indicadores de tu Dirección según criterio operativo, registrando un <strong>commit</strong> que respalde el ajuste.
-            </li>
-            <li class="list-group-item px-0">
-              <strong>Ventana de carga y lapsos de entrega:</strong> El criterio inicial para reportes mensuales es dentro de los <strong>primeros 5 días de cada mes</strong>, con posibilidad de ajustar cada indicador a frecuencia <em>Diaria, Semanal, Mensual, Trimestral, Semestral o Anual</em> mediante commit.
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- SELECTOR DE DIRECCIÓN ACTIVA -->
-    <section class="panel-card p-3 mb-4">
-      <div class="row g-3 align-items-end">
-        <div class="col-md-6">
-          <label for="selDireccionActiva" class="form-label small fw-bold text-primary mb-1">
-            <i class="bi bi-building me-1"></i> Dirección Responsable Activa
-          </label>
-          <select id="selDireccionActiva" class="form-select form-select-sm" onchange="cambiarDireccionActiva()">
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label for="fDirTxt" class="form-label small fw-semibold mb-1">Buscar Indicador</label>
-          <input type="text" id="fDirTxt" class="form-control form-control-sm" placeholder="Código o nombre..." oninput="renderizarVistaDireccion()">
-        </div>
-        <div class="col-md-3">
-          <label for="fDirEstado" class="form-label small fw-semibold mb-1">Estado de Carga</label>
-          <select id="fDirEstado" class="form-select form-select-sm" onchange="renderizarVistaDireccion()">
-            <option value="TODOS">Todos</option>
-            <option value="CARGADO">Con dato registrado</option>
-            <option value="SIN_DATO">Sin dato registrado</option>
-          </select>
-        </div>
-      </div>
-    </section>
-
-    <!-- RESUMEN DE LA DIRECCIÓN -->
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-md-3">
-        <div class="kpi-card-director border-start border-4 border-primary">
-          <div class="text-muted small fw-semibold">KPIs en Alcance</div>
-          <div class="fs-3 fw-bold text-primary" id="statDirTotalKpis">0</div>
-          <div class="small text-secondary">Asignados o incorporados</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="kpi-card-director border-start border-4 border-success">
-          <div class="text-muted small fw-semibold">Reportados en Corte</div>
-          <div class="fs-3 fw-bold text-success" id="statDirReportados">0</div>
-          <div class="small text-secondary" id="statDirPctCarga">0% de avance de carga</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="kpi-card-director border-start border-4 border-secondary">
-          <div class="text-muted small fw-semibold">Pendientes / Sin Dato</div>
-          <div class="fs-3 fw-bold text-secondary" id="statDirSinDato">0</div>
-          <div class="small text-secondary">Requieren registro o justificación</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="kpi-card-director border-start border-4 border-info">
-          <div class="text-muted small fw-semibold">Cumplimiento Promedio</div>
-          <div class="fs-3 fw-bold text-info" id="statDirPromCump">0.0%</div>
-          <div class="small text-secondary" id="statDirCommits">0 commits / registros</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- REVISIÓN FAMILIA POR BLOQUE (ALCANCE + LAPSO + COMMIT) -->
-    <section class="panel-card p-4 mb-4" id="seccionBloquesFamilia">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-          <span class="badge bg-info text-dark mb-1">Revisión Familia por Bloque</span>
-          <h5 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
-            <i class="bi bi-collection me-1"></i> Evaluación por Familia: Alcance, Lapso de Entrega y Commit
-          </h5>
-          <div class="small text-muted">
-            Criterio inicial: carga en los primeros 5 días del mes. Ajusta alcance o lapso dejando el commit de respaldo.
-          </div>
-        </div>
-        <span class="badge bg-dark px-3 py-2" id="badgeIndiceBloque">Bloque 0 de 0</span>
-      </div>
-
-      <div class="row g-3 align-items-end mb-3">
-        <div class="col-md-6">
-          <label for="selFamiliaBloque" class="form-label small fw-bold text-primary mb-1">Familia / Bloque Temático</label>
-          <select id="selFamiliaBloque" class="form-select form-select-sm" onchange="renderizarBloqueFamilia()">
-          </select>
-        </div>
-        <div class="col-md-6 d-flex justify-content-md-end gap-2">
-          <button type="button" class="btn btn-outline-primary btn-sm" onclick="navegarBloqueFamilia(-1)">
-            <i class="bi bi-chevron-left me-1"></i> Familia anterior
-          </button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="navegarBloqueFamilia(1)">
-            Siguiente familia <i class="bi bi-chevron-right ms-1"></i>
-          </button>
-        </div>
-      </div>
-
-      <div class="row g-2 align-items-end bg-light p-3 rounded-3 border mb-3">
-        <div class="col-md-8">
-          <label for="inCommitAjuste" class="form-label small fw-bold mb-1">
-            <i class="bi bi-git me-1"></i> Commit / Motivo de Respaldo para Ajustes de Alcance o Lapso *
-          </label>
-          <input type="text" id="inCommitAjuste" class="form-control form-control-sm" placeholder="Ej. Se incorpora por competencia directa / Se cambia lapso a semanal por control operativo...">
-        </div>
-        <div class="col-md-4 small text-secondary">
-          Obligatorio al <strong>incorporar</strong>, <strong>retirar</strong> o <strong>cambiar el lapso</strong> de un indicador.
-        </div>
-      </div>
-
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead class="table-dark">
-            <tr>
-              <th>Código</th>
-              <th>Indicador</th>
-              <th>Nivel / Tipo</th>
-              <th>En Alcance</th>
-              <th>Lapso / Periodicidad</th>
-              <th>Acción de Alcance</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyBloqueFamilia"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- FORMULARIO DE CARGA / ACTUALIZACIÓN DE KPI -->
-    <section class="panel-card p-4 mb-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-          <h5 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
-            <i class="bi bi-pencil-square me-1"></i> Registrar o Actualizar Valor de Indicador
-          </h5>
-          <div class="small text-muted">
-            Los datos guardados se almacenan por dirección y quedan disponibles para el Observatorio Estadístico.
-          </div>
-        </div>
-        <span class="badge bg-primary" id="badgeDirCodigoActivo">Sin selección</span>
-      </div>
-
-      <form id="formCargaKpi" onsubmit="guardarRegistroKpi(event)">
-        <div class="row g-3">
-          <div class="col-md-5">
-            <label for="selKpiCarga" class="form-label small fw-semibold">Indicador (KPI) *</label>
-            <select id="selKpiCarga" class="form-select form-select-sm" required onchange="cargarDatosEnFormulario()"></select>
-          </div>
-          <div class="col-md-2">
-            <label for="inPeriodoDato" class="form-label small fw-semibold">Período / Corte *</label>
-            <input type="text" id="inPeriodoDato" class="form-control form-control-sm" placeholder="Ej. 2026-12" required>
-          </div>
-          <div class="col-md-2">
-            <label for="inMetaKpi" class="form-label small fw-semibold">Meta *</label>
-            <input type="number" step="any" id="inMetaKpi" class="form-control form-control-sm" required>
-          </div>
-          <div class="col-md-3">
-            <label for="inValorKpi" class="form-label small fw-semibold">Valor Real Reportado</label>
-            <input type="number" step="any" id="inValorKpi" class="form-control form-control-sm" placeholder="Vacío si no hay dato">
-          </div>
-
-          <div class="col-md-4">
-            <label for="inFuenteSustento" class="form-label small fw-semibold">Fuente / Sustento Documental</label>
-            <input type="text" id="inFuenteSustento" class="form-control form-control-sm" placeholder="Sistema, planilla, acta o soporte...">
-          </div>
-          <div class="col-md-5">
-            <label for="inObservacionesKpi" class="form-label small fw-semibold">Observaciones / Justificación</label>
-            <input type="text" id="inObservacionesKpi" class="form-control form-control-sm" placeholder="Notas operativas, variaciones o causas...">
-          </div>
-          <div class="col-md-3 d-flex align-items-end">
-            <div class="form-check mb-1">
-              <input class="form-check-input" type="checkbox" id="chkSinDatoKpi" onchange="toggleSinDatoInput()">
-              <label class="form-check-label small fw-semibold" for="chkSinDatoKpi">
-                Marcar explícitamente como Sin dato
-              </label>
-            </div>
-          </div>
-
-          <div class="col-12 d-flex justify-content-end gap-2">
-            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="limpiarFormularioCarga()">
-              Limpiar
-            </button>
-            <button type="submit" class="btn btn-primary btn-sm fw-semibold px-4">
-              <i class="bi bi-check2-circle me-1"></i> Guardar Registro del Indicador
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-
-    <!-- TABLA DE INDICADORES DE LA DIRECCIÓN + COMPROMISOS -->
-    <div class="row g-4">
-      <div class="col-lg-8">
-        <section class="panel-card p-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
+      <!-- =====================================================================
+           PESTAÑA 1: INDUCCIÓN OPCIONAL (SIN MÉTRICAS NI SELECTORES EXTERNOS)
+           ===================================================================== -->
+      <div class="tab-pane fade show active" id="pane-1-induccion" role="tabpanel">
+        <section class="panel-card p-4" id="moduloVideoInduccion">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-              <h6 class="fw-bold text-primary mb-0">
-                <i class="bi bi-table me-1"></i> Indicadores en el Alcance de la Dirección
-              </h6>
-              <div class="small text-muted">Haz clic en "Editar" para cargar o actualizar un indicador.</div>
+              <span class="badge bg-secondary mb-1">Pestaña 1 · Guía Opcional de Bienvenida</span>
+              <h4 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
+                <i class="bi bi-play-circle-fill me-1"></i> Cómo los Datos Reales Transforman IPOSTEL
+              </h4>
             </div>
-            <span class="badge bg-primary" id="badgeConteoTablaDir">0 KPIs</span>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="btnToggleVideo" onclick="alternarVisibilidadVideo()">
+                <i class="bi bi-eye-slash me-1"></i> Ocultar guía
+              </button>
+              <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="irAPestana('tab-2-btn')">
+                Continuar a Selección de Indicadores <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="cuerpoVideoInduccion" class="row g-4 align-items-center">
+            <div class="col-lg-5">
+              <div class="video-box text-center">
+                <video id="videoInduccionDirector" class="w-100 rounded-2" controls preload="metadata" style="max-height: 360px; background: #020617;">
+                  <source src="Cómo_los_datos_reales_transforman_IPOSTEL.mp4" type="video/mp4">
+                  Tu navegador no soporta la reproducción de video HTML5.
+                </video>
+                <div class="d-flex justify-content-between align-items-center mt-2 small text-info">
+                  <span><i class="bi bi-film me-1"></i> Video introductorio opcional</span>
+                  <span class="font-monospace">01:12</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-7">
+              <p class="text-secondary small mb-3">
+                Este espacio es opcional y está pensado para orientarte cuando ingresas por primera vez. No necesitas conocer valores ni fórmulas todavía; el trabajo avanza en orden por pestañas:
+              </p>
+              <ul class="list-group list-group-flush small">
+                <li class="list-group-item px-0">
+                  <strong>1. Núcleo de 15 KPI y catálogo por familias:</strong> El sistema organiza los indicadores en familias para que revises con calma qué corresponde a tu Dirección.
+                </li>
+                <li class="list-group-item px-0">
+                  <strong>2. Selección con criterio y commit:</strong> En la siguiente pestaña verás los indicadores asociados a tu Dirección según los criterios definidos, podrás incorporar o retirar indicadores o ajustar lapsos dejando un <strong>commit</strong> de respaldo.
+                </li>
+                <li class="list-group-item px-0">
+                  <strong>3. Carga de datos con fórmula visible:</strong> Luego registrarás tus valores mostrando la fórmula de cada indicador.
+                </li>
+                <li class="list-group-item px-0">
+                  <strong>4. Ventana de carga y diagnóstico estadístico:</strong> El criterio inicial de reporte mensual es dentro de los <strong>primeros 5 días de cada mes</strong>, y al final podrás revisar el comportamiento estadístico de tu Dirección.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =====================================================================
+           PESTAÑA 2: SELECCIÓN DE INDICADORES BAJO RESPONSABILIDAD DE LA DIRECCIÓN
+           ===================================================================== -->
+      <div class="tab-pane fade" id="pane-2-seleccion" role="tabpanel">
+        <section class="panel-card p-4 mb-4">
+          <span class="badge bg-info text-dark mb-2">Pestaña 2 · Definición de Alcance y Lapsos</span>
+          <h4 class="fw-bold mb-2" style="color: var(--ipostel-azul)" id="tituloSeleccionDireccion">
+            Selección de los indicadores bajo la responsabilidad de la Dirección...
+          </h4>
+          <div class="alert alert-light border small mb-3">
+            <div class="fw-bold text-primary mb-1">
+              <i class="bi bi-info-circle-fill me-1"></i> Criterio empleado y responsabilidad paralela
+            </div>
+            <p class="mb-1">
+              <strong>Criterio inicial:</strong> Se preseleccionan los indicadores cuya <em>Dirección base</em> coincide con tu Dirección o que fueron incorporados previamente mediante commit, con criterio de reporte mensual dentro de los <strong>primeros 5 días de cada mes</strong> (ajustable a <em>Diaria, Semanal, Mensual, Trimestral, Semestral o Anual</em>).
+            </p>
+            <p class="mb-0 text-secondary">
+              <strong>Responsabilidad paralela:</strong> En la gestión postal es frecuente que existan <strong>otras direcciones con responsabilidad paralela o compartida</strong> sobre un mismo proceso o indicador. Si un indicador aplica o no aplica a tu gestión directa, puedes incorporarlo o retirarlo aquí registrando tu <strong>commit</strong>.
+            </p>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="fw-semibold small text-dark" id="resumenAlcanceTexto">Alcance actual: 0 indicadores</div>
+            <span class="badge bg-dark px-3 py-2" id="badgeIndiceBloque">Bloque 0 de 0</span>
+          </div>
+
+          <div class="row g-3 align-items-end mb-3">
+            <div class="col-md-6">
+              <label for="selFamiliaBloque" class="form-label small fw-bold text-primary mb-1">Familia / Bloque Temático</label>
+              <select id="selFamiliaBloque" class="form-select form-select-sm" onchange="renderizarBloqueFamilia()"></select>
+            </div>
+            <div class="col-md-6 d-flex justify-content-md-end gap-2">
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="navegarBloqueFamilia(-1)">
+                <i class="bi bi-chevron-left me-1"></i> Familia anterior
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="navegarBloqueFamilia(1)">
+                Siguiente familia <i class="bi bi-chevron-right ms-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-2 align-items-end bg-light p-3 rounded-3 border mb-3">
+            <div class="col-md-8">
+              <label for="inCommitAjuste" class="form-label small fw-bold mb-1">
+                <i class="bi bi-git me-1"></i> Commit / Motivo de Respaldo para Ajustes de Alcance o Lapso *
+              </label>
+              <input type="text" id="inCommitAjuste" class="form-control form-control-sm" placeholder="Ej. Se asume por competencia compartida / Se cambia lapso a semanal por seguimiento operativo...">
+            </div>
+            <div class="col-md-4 small text-secondary">
+              Obligatorio al <strong>incorporar</strong>, <strong>retirar</strong> o <strong>cambiar el lapso</strong>.
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th>Código</th>
+                  <th>Indicador y Fórmula</th>
+                  <th>Tipo</th>
+                  <th>En Alcance</th>
+                  <th>Lapso / Periodicidad</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBloqueFamilia"></tbody>
+            </table>
+          </div>
+
+          <div class="d-flex justify-content-end mt-4">
+            <button type="button" class="btn btn-success btn-sm fw-semibold px-4" onclick="irAPestana('tab-3-btn')">
+              Ir a Carga de Datos <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- =====================================================================
+           PESTAÑA 3: CARGA DE DATOS MOSTRANDO LA FÓRMULA DE CADA INDICADOR
+           ===================================================================== -->
+      <div class="tab-pane fade" id="pane-3-carga" role="tabpanel">
+        <section class="panel-card p-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <span class="badge bg-primary mb-1">Pestaña 3 · Registro Operativo</span>
+              <h4 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
+                <i class="bi bi-pencil-square me-1"></i> Carga de Datos por Indicador
+              </h4>
+              <div class="small text-muted">Selecciona un indicador de tu alcance, revisa su fórmula y registra su valor.</div>
+            </div>
+            <span class="badge bg-primary" id="badgeDirCodigoActivo">Sin selección</span>
+          </div>
+
+          <form id="formCargaKpi" onsubmit="guardarRegistroKpi(event)">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="selKpiCarga" class="form-label small fw-semibold">Indicador en el Alcance de la Dirección *</label>
+                <select id="selKpiCarga" class="form-select form-select-sm" required onchange="cargarDatosEnFormulario()"></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Fórmula del Indicador</label>
+                <div class="formula-box" id="boxFormulaIndicador">Selecciona un indicador para visualizar su fórmula.</div>
+              </div>
+
+              <div class="col-md-3">
+                <label for="inPeriodoDato" class="form-label small fw-semibold">Período / Corte *</label>
+                <input type="text" id="inPeriodoDato" class="form-control form-control-sm" placeholder="Ej. 2026-12" required>
+              </div>
+              <div class="col-md-3">
+                <label for="inMetaKpi" class="form-label small fw-semibold">Meta *</label>
+                <input type="number" step="any" id="inMetaKpi" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-md-3">
+                <label for="inValorKpi" class="form-label small fw-semibold">Valor Real Reportado</label>
+                <input type="number" step="any" id="inValorKpi" class="form-control form-control-sm" placeholder="Vacío si no hay dato">
+              </div>
+              <div class="col-md-3 d-flex align-items-end">
+                <div class="form-check mb-1">
+                  <input class="form-check-input" type="checkbox" id="chkSinDatoKpi" onchange="toggleSinDatoInput()">
+                  <label class="form-check-label small fw-semibold" for="chkSinDatoKpi">
+                    Marcar explícitamente como Sin dato
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-md-5">
+                <label for="inFuenteSustento" class="form-label small fw-semibold">Fuente / Sustento Documental</label>
+                <input type="text" id="inFuenteSustento" class="form-control form-control-sm" placeholder="Sistema, planilla, acta o soporte...">
+              </div>
+              <div class="col-md-7">
+                <label for="inObservacionesKpi" class="form-label small fw-semibold">Observaciones / Justificación</label>
+                <input type="text" id="inObservacionesKpi" class="form-control form-control-sm" placeholder="Notas operativas, variaciones o causas...">
+              </div>
+
+              <div class="col-12 d-flex justify-content-between align-items-center pt-2">
+                <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="irAPestana('tab-4-btn')">
+                  Ver Estadísticas (Perfil Python) <i class="bi bi-bar-chart-line ms-1"></i>
+                </button>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="limpiarFormularioCarga()">
+                    Limpiar
+                  </button>
+                  <button type="submit" class="btn btn-primary btn-sm fw-semibold px-4">
+                    <i class="bi bi-check2-circle me-1"></i> Guardar Registro
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel-card p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h6 class="fw-bold text-primary mb-0">
+              <i class="bi bi-list-check me-1"></i> Indicadores en Alcance y Fórmulas Vigentes
+            </h6>
+            <div class="d-flex gap-2">
+              <input type="text" id="fDirTxt" class="form-control form-control-sm" placeholder="Buscar código o nombre..." oninput="renderizarPestanaCarga()">
+              <select id="fDirEstado" class="form-select form-select-sm" style="width: 170px;" onchange="renderizarPestanaCarga()">
+                <option value="TODOS">Todos</option>
+                <option value="CARGADO">Con dato</option>
+                <option value="SIN_DATO">Sin dato</option>
+              </select>
+            </div>
           </div>
 
           <div class="table-responsive">
@@ -355,6 +401,7 @@
                 <tr>
                   <th>Código</th>
                   <th>Indicador</th>
+                  <th>Fórmula</th>
                   <th>Lapso</th>
                   <th>Valor / Meta</th>
                   <th>Estado</th>
@@ -367,23 +414,107 @@
         </section>
       </div>
 
-      <div class="col-lg-4">
+      <!-- =====================================================================
+           PESTAÑA 4: ESTADÍSTICAS (PERFIL PYTHON / DIAGNÓSTICO VISUAL)
+           ===================================================================== -->
+      <div class="tab-pane fade" id="pane-4-estadisticas" role="tabpanel">
         <section class="panel-card p-4 mb-4">
-          <h6 class="fw-bold text-primary mb-2">
-            <i class="bi bi-clipboard-check me-1"></i> Compromisos y Observaciones Registradas
-          </h6>
-          <div id="listaCompromisosDireccion" class="small text-muted">Sin compromisos registrados para esta dirección.</div>
-        </section>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <span class="badge bg-dark mb-1">Pestaña 4 · Perfil Python (numpy / pandas / scipy)</span>
+              <h4 class="fw-bold mb-0" style="color: var(--ipostel-azul);">
+                <i class="bi bi-graph-up-arrow me-1"></i> Diagnóstico Estadístico y Ritmo de Reporte de la Dirección
+              </h4>
+              <div class="small text-muted">
+                Cálculo estadístico con lógica Python sobre los indicadores reportados y bitácora de actividad de la Dirección.
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="renderizarEstadisticasPython()">
+              <i class="bi bi-arrow-clockwise me-1"></i> Recalcular diagnóstico
+            </button>
+          </div>
 
-        <section class="panel-card p-4">
-          <h6 class="fw-bold text-primary mb-2">
-            <i class="bi bi-clock-history me-1"></i> Bitácora de Commits y Carga
-          </h6>
-          <div id="bitacoraCargaDireccion" class="small text-muted">Sin registros guardados en este corte.</div>
+          <!-- RESUMEN ESTADÍSTICO TIPO PYTHON -->
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+              <div class="python-stat-card">
+                <div class="small text-muted fw-semibold">np.mean() · Cumplimiento Medio</div>
+                <div class="fs-4 fw-bold text-primary" id="pyStatMean">0.0%</div>
+                <div class="small text-secondary" id="pyStatCount">n = 0 indicadores con dato</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="python-stat-card">
+                <div class="small text-muted fw-semibold">np.median() / IQR</div>
+                <div class="fs-4 fw-bold text-info" id="pyStatMedian">0.0%</div>
+                <div class="small text-secondary" id="pyStatIqr">IQR: 0.0 pp</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="python-stat-card">
+                <div class="small text-muted fw-semibold">np.std(ddof=1) / CV</div>
+                <div class="fs-4 fw-bold text-warning" id="pyStatStd">0.0 pp</div>
+                <div class="small text-secondary" id="pyStatCv">Coef. variación: 0.0%</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="python-stat-card">
+                <div class="small text-muted fw-semibold">linregress · Pendiente (m)</div>
+                <div class="fs-4 fw-bold text-success" id="pyStatSlope">0.00</div>
+                <div class="small text-secondary" id="pyStatCoverage">Cobertura: 0.0%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GRÁFICO SUPERIOR: SERIE ACUMULADA ESCALONADA Y MESETAS DE INACTIVIDAD -->
+          <div class="border rounded-3 p-3 mb-4 bg-white">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div class="fw-bold small text-uppercase text-dark">
+                Diagnóstico Acumulado de Avance y Mesetas / Retardos de Actividad
+              </div>
+              <div class="d-flex flex-wrap gap-2 small">
+                <span class="badge bg-light text-dark border">● Total acumulado</span>
+                <span class="badge bg-warning text-dark">■ Tramo sin carga / meseta</span>
+                <span class="badge bg-danger bg-opacity-25 text-danger border border-danger">■ Tramo de bajo ritmo</span>
+              </div>
+            </div>
+            <div style="height: 290px;">
+              <canvas id="chartAcumuladoPython"></canvas>
+            </div>
+            <div class="small text-secondary mt-2" id="diagnosticoMesetasTexto">
+              Analizando mesetas y tramos sin actividad...
+            </div>
+          </div>
+
+          <!-- GRÁFICO INFERIOR: RITMO DE REGISTROS / APORTES POR CORTE -->
+          <div class="border rounded-3 p-3 mb-4 bg-white">
+            <div class="fw-bold small text-uppercase text-dark mb-2">
+              Ritmo de Registros y Commits por Corte / Secuencia
+            </div>
+            <div style="height: 200px;">
+              <canvas id="chartRitmoPython"></canvas>
+            </div>
+          </div>
+
+          <!-- BITÁCORA DE COMMITS Y COMPROMISOS -->
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="border rounded-3 p-3 h-100">
+                <h6 class="fw-bold text-primary mb-2"><i class="bi bi-clock-history me-1"></i> Últimos Commits y Registros</h6>
+                <div id="bitacoraCargaDireccion" class="small text-muted">Sin actividad registrada aún.</div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="border rounded-3 p-3 h-100">
+                <h6 class="fw-bold text-primary mb-2"><i class="bi bi-clipboard-check me-1"></i> Compromisos y Observaciones</h6>
+                <div id="listaCompromisosDireccion" class="small text-muted">Sin compromisos registrados para esta dirección.</div>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
-    </div>
 
+    </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -395,6 +526,8 @@
     const LAPSOS_PERMITIDOS = ["Diaria", "Semanal", "Mensual", "Trimestral", "Semestral", "Anual"];
 
     let direccionActual = "";
+    let chartAcumuladoInstance = null;
+    let chartRitmoInstance = null;
 
     function cerrarSesion() {
       sessionStorage.clear();
@@ -424,6 +557,26 @@
       const base = (typeof CATALOGO !== "undefined" && Array.isArray(CATALOGO)) ? CATALOGO : [];
       const custom = leerJsonStorage(OBS_CUSTOM_KPIS_KEY, []);
       return [...base, ...custom];
+    }
+
+    function resolverDireccionSesion() {
+      const sesionDir = (
+        sessionStorage.getItem("direccion") ||
+        sessionStorage.getItem("unidad") ||
+        sessionStorage.getItem("direccionAsignada") ||
+        ""
+      ).trim();
+
+      if (sesionDir && sesionDir !== "Sin Asignación") {
+        return sesionDir;
+      }
+
+      const catalogo = obtenerCatalogoTotal();
+      const primeraDir = catalogo
+        .map(k => (k.direccionBase || "").trim())
+        .find(d => d && d !== "Sin Asignación");
+
+      return primeraDir || "Dirección Asignada";
     }
 
     function leerEstadoDireccion(dir) {
@@ -458,6 +611,28 @@
       }));
     }
 
+    function irAPestana(btnId) {
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        const tab = bootstrap.Tab.getOrCreateInstance(btn);
+        tab.show();
+      }
+    }
+
+    function onCambiarPestana(pestana) {
+      if (pestana !== "tab1") {
+        const video = document.getElementById("videoInduccionDirector");
+        if (video && !video.paused) video.pause();
+      }
+      if (pestana === "tab2") {
+        renderizarPestanaSeleccion();
+      } else if (pestana === "tab3") {
+        renderizarPestanaCarga();
+      } else if (pestana === "tab4") {
+        renderizarEstadisticasPython();
+      }
+    }
+
     function alternarVisibilidadVideo() {
       const cuerpo = document.getElementById("cuerpoVideoInduccion");
       const btn = document.getElementById("btnToggleVideo");
@@ -471,61 +646,15 @@
         : `<i class="bi bi-eye-slash me-1"></i> Ocultar guía`;
     }
 
-    function irABloquesFamilia() {
-      const video = document.getElementById("videoInduccionDirector");
-      if (video && !video.paused) {
-        video.pause();
-      }
-      const sec = document.getElementById("seccionBloquesFamilia");
-      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function obtenerDireccionesDisponibles() {
-      const catalogo = obtenerCatalogoTotal();
-      const setDirs = new Set(
-        catalogo
-          .map(k => (k.direccionBase || "").trim())
-          .filter(d => d && d !== "Sin Asignación")
+    function obtenerFormulaIndicador(item) {
+      return (
+        item.formula ||
+        item.formulaTexto ||
+        item.expresionFormula ||
+        item.calculo ||
+        item.algoritmo ||
+        `(${item.unidad || "Valor real"} / Meta) × 100`
       );
-
-      const sesionDir = (sessionStorage.getItem("direccion") || sessionStorage.getItem("unidad") || "").trim();
-      if (sesionDir && sesionDir !== "Sin Asignación") {
-        setDirs.add(sesionDir);
-      }
-
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k || !k.startsWith("ipostel_dir_")) continue;
-        const d = leerJsonStorage(k, null);
-        const nombre = (d && (d.direccion || (d.commits && d.commits[0]?.autor))) || "";
-        if (nombre && nombre !== "Sin Asignación") setDirs.add(nombre);
-      }
-
-      return [...setDirs].sort();
-    }
-
-    function poblarSelectorDirecciones() {
-      const dirs = obtenerDireccionesDisponibles();
-      const sel = document.getElementById("selDireccionActiva");
-      if (!dirs.length) {
-        sel.innerHTML = `<option value="">Sin direcciones configuradas</option>`;
-        direccionActual = "";
-        return;
-      }
-
-      const sesionDir = (sessionStorage.getItem("direccion") || sessionStorage.getItem("unidad") || "").trim();
-      const inicial = direccionActual && dirs.includes(direccionActual)
-        ? direccionActual
-        : (sesionDir && dirs.includes(sesionDir) ? sesionDir : dirs[0]);
-
-      direccionActual = inicial;
-      sel.innerHTML = dirs.map(d => `<option value="${d}">${d}</option>`).join("");
-      sel.value = direccionActual;
-    }
-
-    function cambiarDireccionActiva() {
-      direccionActual = document.getElementById("selDireccionActiva").value || "";
-      renderizarVistaDireccion();
     }
 
     function estaEnAlcanceDeDireccion(item, storeDir, dir) {
@@ -590,6 +719,7 @@
 
           return {
             ...item,
+            formulaVisible: obtenerFormulaIndicador(item),
             sinDato,
             valor,
             meta,
@@ -603,6 +733,9 @@
         });
     }
 
+    // =========================================================================
+    // PESTAÑA 2: SELECCIÓN POR BLOQUE DE FAMILIA
+    // =========================================================================
     function obtenerFamiliasDisponibles() {
       const catalogo = obtenerCatalogoTotal();
       const deCatalogo = catalogo.map(x => (x.familia || "").trim()).filter(Boolean);
@@ -679,7 +812,7 @@
 
       guardarEstadoDireccion(direccionActual, store);
       document.getElementById("inCommitAjuste").value = "";
-      renderizarVistaDireccion();
+      renderizarPestanaSeleccion();
       Swal.fire(
         enAlcanceActual ? "Indicador retirado" : "Indicador incorporado",
         `${codigo}: commit registrado en bitácora.`,
@@ -724,7 +857,7 @@
 
       guardarEstadoDireccion(direccionActual, store);
       document.getElementById("inCommitAjuste").value = "";
-      renderizarVistaDireccion();
+      renderizarPestanaSeleccion();
       Swal.fire("Lapso actualizado", `${codigo}: ${lapsoAnterior} → ${nuevoLapso}. Commit guardado.`, "success");
     }
 
@@ -737,7 +870,7 @@
 
       const tbody = document.getElementById("tbodyBloqueFamilia");
       if (!direccionActual || !famSel) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">Selecciona una dirección y una familia para revisar el bloque.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">Selecciona una familia para revisar el bloque.</td></tr>`;
         return;
       }
 
@@ -758,6 +891,7 @@
         const tipoEtiqueta = item.esEstrategico || item.esPrincipal15
           ? `<span class="badge bg-primary">KPI Principal</span>`
           : `<span class="badge bg-light text-dark border">Seguimiento</span>`;
+        const formulaTxt = obtenerFormulaIndicador(item);
 
         const opcionesLapso = LAPSOS_PERMITIDOS.map(op =>
           `<option value="${op}" ${norm(lapsoActual) === norm(op) ? "selected" : ""}>${op}</option>`
@@ -769,6 +903,7 @@
             <td>
               <div class="fw-bold small">${item.nombre}</div>
               <div class="small text-muted">${item.unidad || "Unidad"} · Base inicial: ${item.direccionBase || "Sin Asignación"}</div>
+              <div class="small font-monospace text-primary mt-1">Fórmula: ${formulaTxt}</div>
             </td>
             <td>${tipoEtiqueta}</td>
             <td>
@@ -791,27 +926,26 @@
       }).join("");
     }
 
-    function actualizarBadgeVentana() {
-      const dia = new Date().getDate();
-      const badge = document.getElementById("badgeVentanaCarga");
-      if (dia <= 5) {
-        badge.className = "badge bg-success px-3 py-2 fw-semibold";
-        badge.innerHTML = `<i class="bi bi-calendar-check me-1"></i> Día ${dia} · Ventana Verde (Días 1–5)`;
-      } else if (dia <= 9) {
-        badge.className = "badge bg-warning text-dark px-3 py-2 fw-semibold";
-        badge.innerHTML = `<i class="bi bi-exclamation-triangle me-1"></i> Día ${dia} · Tramo Amarillo (Días 6–9)`;
-      } else {
-        badge.className = "badge bg-danger px-3 py-2 fw-semibold";
-        badge.innerHTML = `<i class="bi bi-exclamation-octagon me-1"></i> Día ${dia} · Fuera de Ventana Verde`;
-      }
+    function renderizarPestanaSeleccion() {
+      document.getElementById("tituloSeleccionDireccion").textContent =
+        `Selección de los indicadores bajo la responsabilidad de la ${direccionActual}`;
+      const kpisDir = obtenerKpisDeDireccion(direccionActual);
+      document.getElementById("resumenAlcanceTexto").textContent =
+        `Alcance vigente de ${direccionActual}: ${kpisDir.length} indicador(es)`;
+      poblarSelectorFamiliasBloque();
+      renderizarBloqueFamilia();
     }
 
+    // =========================================================================
+    // PESTAÑA 3: CARGA DE DATOS CON FÓRMULA
+    // =========================================================================
     function poblarSelectorKpisCarga(kpisDir) {
       const sel = document.getElementById("selKpiCarga");
       const prev = sel.value;
       if (!kpisDir.length) {
         sel.innerHTML = `<option value="">Sin indicadores en el alcance</option>`;
         document.getElementById("badgeDirCodigoActivo").textContent = "Sin KPI";
+        document.getElementById("boxFormulaIndicador").textContent = "No hay indicadores en el alcance actual.";
         return;
       }
       sel.innerHTML = kpisDir.map(k => `<option value="${k.codigo}">${k.codigo} — ${k.nombre}</option>`).join("");
@@ -826,13 +960,16 @@
       const kpisDir = obtenerKpisDeDireccion(direccionActual);
       const item = kpisDir.find(k => k.codigo === codigo);
       const badge = document.getElementById("badgeDirCodigoActivo");
+      const boxFormula = document.getElementById("boxFormulaIndicador");
 
       if (!item) {
         badge.textContent = "Sin selección";
+        boxFormula.textContent = "Selecciona un indicador para visualizar su fórmula.";
         return;
       }
 
       badge.textContent = `${item.codigo} · ${item.lapsoVigente} · ${item.unidad || "Unidad"}`;
+      boxFormula.textContent = item.formulaVisible;
       document.getElementById("inPeriodoDato").value = item.periodoDato || "";
       document.getElementById("inMetaKpi").value = item.meta > 0 ? item.meta : "";
       document.getElementById("chkSinDatoKpi").checked = Boolean(item.sinDato);
@@ -861,10 +998,7 @@
 
     function guardarRegistroKpi(e) {
       e.preventDefault();
-      if (!direccionActual) {
-        Swal.fire("Atención", "Selecciona una dirección responsable.", "warning");
-        return;
-      }
+      if (!direccionActual) return;
 
       const codigo = document.getElementById("selKpiCarga").value;
       if (!codigo) {
@@ -896,7 +1030,7 @@
         direccionReporte: direccionActual,
         periodoDato,
         meta: !Number.isNaN(metaVal) && metaVal > 0 ? metaVal : 0,
-        sinDato: sinDato,
+        sinDato,
         ultimoValor: sinDato ? null : Number(valRaw),
         fuente,
         observaciones,
@@ -915,7 +1049,7 @@
       });
 
       guardarEstadoDireccion(direccionActual, store);
-      renderizarVistaDireccion();
+      renderizarPestanaCarga();
       Swal.fire("Guardado", `Registro de ${codigo} actualizado para ${direccionActual}.`, "success");
     }
 
@@ -928,31 +1062,12 @@
       }
     }
 
-    function renderizarVistaDireccion() {
-      actualizarBadgeVentana();
-      poblarSelectorFamiliasBloque();
-      renderizarBloqueFamilia();
-
+    function renderizarPestanaCarga() {
       const kpisDir = obtenerKpisDeDireccion(direccionActual);
       poblarSelectorKpisCarga(kpisDir);
 
       const txt = norm(document.getElementById("fDirTxt").value);
       const estFiltro = document.getElementById("fDirEstado").value;
-      const store = leerEstadoDireccion(direccionActual);
-
-      const reportados = kpisDir.filter(k => !k.sinDato);
-      const sinDatoCount = kpisDir.filter(k => k.sinDato).length;
-      const pctCarga = kpisDir.length ? Math.round((reportados.length / kpisDir.length) * 100) : 0;
-      const promCump = reportados.length
-        ? (reportados.reduce((acc, item) => acc + item.cumplimiento, 0) / reportados.length).toFixed(1)
-        : "0.0";
-
-      document.getElementById("statDirTotalKpis").textContent = kpisDir.length;
-      document.getElementById("statDirReportados").textContent = reportados.length;
-      document.getElementById("statDirPctCarga").textContent = `${pctCarga}% de avance de carga`;
-      document.getElementById("statDirSinDato").textContent = sinDatoCount;
-      document.getElementById("statDirPromCump").textContent = `${promCump}%`;
-      document.getElementById("statDirCommits").textContent = `${store.commits.length} commits / registros`;
 
       const filtrados = kpisDir.filter(item => {
         if (estFiltro === "CARGADO" && item.sinDato) return false;
@@ -960,17 +1075,15 @@
         if (txt) {
           const hit = norm(item.codigo).includes(txt) ||
             norm(item.nombre).includes(txt) ||
-            norm(item.familia).includes(txt);
+            norm(item.formulaVisible).includes(txt);
           if (!hit) return false;
         }
         return true;
       });
 
-      document.getElementById("badgeConteoTablaDir").textContent = `${filtrados.length} KPIs`;
-
       const tbody = document.getElementById("tbodyKpisDireccion");
       tbody.innerHTML = filtrados.length === 0
-        ? `<tr><td colspan="6" class="text-center text-muted py-4">No hay indicadores en el alcance que coincidan con el filtro.</td></tr>`
+        ? `<tr><td colspan="7" class="text-center text-muted py-4">No hay indicadores que coincidan con el filtro.</td></tr>`
         : filtrados.map(item => {
             const badgeEstado = item.sinDato
               ? `<span class="badge bg-secondary">Sin dato</span>`
@@ -984,8 +1097,9 @@
                 <td><span class="codigo-pill">${item.codigo}</span></td>
                 <td>
                   <div class="fw-bold small">${item.nombre}</div>
-                  <div class="small text-muted">${item.familia || ""} · ${item.periodoDato || "Sin período"}</div>
+                  <div class="small text-muted">${item.familia || ""}</div>
                 </td>
+                <td><code class="small text-dark">${item.formulaVisible}</code></td>
                 <td><span class="badge bg-light text-dark border">${item.lapsoVigente}</span></td>
                 <td class="small fw-semibold">${valMetaTxt}</td>
                 <td>${badgeEstado}</td>
@@ -997,6 +1111,165 @@
               </tr>
             `;
           }).join("");
+    }
+
+    // =========================================================================
+    // PESTAÑA 4: ESTADÍSTICAS ESTILO PYTHON (NUMPY / SCIPY / MATPLOTLIB)
+    // =========================================================================
+    const pyStats = {
+      percentile(sortedAsc, q) {
+        if (!sortedAsc.length) return 0;
+        const pos = (sortedAsc.length - 1) * q;
+        const base = Math.floor(pos);
+        const rest = pos - base;
+        if (sortedAsc[base + 1] !== undefined) {
+          return sortedAsc[base] + rest * (sortedAsc[base + 1] - sortedAsc[base]);
+        }
+        return sortedAsc[base];
+      },
+      mean(arr) {
+        if (!arr.length) return 0;
+        return arr.reduce((a, b) => a + b, 0) / arr.length;
+      },
+      stdSample(arr, m) {
+        if (arr.length < 2) return 0;
+        const sumSq = arr.reduce((acc, v) => acc + Math.pow(v - m, 2), 0);
+        return Math.sqrt(sumSq / (arr.length - 1));
+      },
+      linregressSlope(ys) {
+        const n = ys.length;
+        if (n < 2) return 0;
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+        for (let i = 0; i < n; i++) {
+          sumX += i;
+          sumY += ys[i];
+          sumXY += i * ys[i];
+          sumXX += i * i;
+        }
+        const den = n * sumXX - sumX * sumX;
+        return den === 0 ? 0 : (n * sumXY - sumX * sumY) / den;
+      }
+    };
+
+    function renderizarEstadisticasPython() {
+      const kpisDir = obtenerKpisDeDireccion(direccionActual);
+      const store = leerEstadoDireccion(direccionActual);
+      const reportados = kpisDir.filter(k => !k.sinDato);
+      const valores = reportados.map(k => k.cumplimiento);
+      const sorted = [...valores].sort((a, b) => a - b);
+
+      const meanVal = pyStats.mean(valores);
+      const medianVal = pyStats.percentile(sorted, 0.5);
+      const q1 = pyStats.percentile(sorted, 0.25);
+      const q3 = pyStats.percentile(sorted, 0.75);
+      const iqrVal = q3 - q1;
+      const stdVal = pyStats.stdSample(valores, meanVal);
+      const cvVal = meanVal > 0 ? (stdVal / meanVal) * 100 : 0;
+      const slopeVal = pyStats.linregressSlope(valores);
+      const coberturaPct = kpisDir.length ? (reportados.length / kpisDir.length) * 100 : 0;
+
+      document.getElementById("pyStatMean").textContent = `${meanVal.toFixed(1)}%`;
+      document.getElementById("pyStatCount").textContent = `n = ${reportados.length} de ${kpisDir.length} con dato`;
+      document.getElementById("pyStatMedian").textContent = `${medianVal.toFixed(1)}%`;
+      document.getElementById("pyStatIqr").textContent = `IQR: ${iqrVal.toFixed(1)} pp (Q1 ${q1.toFixed(1)}% · Q3 ${q3.toFixed(1)}%)`;
+      document.getElementById("pyStatStd").textContent = `${stdVal.toFixed(1)} pp`;
+      document.getElementById("pyStatCv").textContent = `Coef. variación: ${cvVal.toFixed(1)}%`;
+      document.getElementById("pyStatSlope").textContent = `${slopeVal >= 0 ? "+" : ""}${slopeVal.toFixed(2)}`;
+      document.getElementById("pyStatCoverage").textContent = `Cobertura: ${coberturaPct.toFixed(1)}%`;
+
+      // Serie secuencial para diagnóstico acumulado y ritmo
+      const serieFuente = kpisDir.length ? kpisDir : [{ codigo: "S/D", cumplimiento: 0, sinDato: true }];
+      const labels = serieFuente.map((k, idx) => `${k.codigo} (#${idx + 1})`);
+      const ritmoPuntos = serieFuente.map(k => (k.sinDato ? 0 : k.cumplimiento));
+
+      let acum = 0;
+      const serieAcumulada = ritmoPuntos.map(v => {
+        acum += v;
+        return +acum.toFixed(1);
+      });
+
+      let mesetasCero = 0;
+      let tramosBajos = 0;
+      const regimenesPlugin = {
+        id: "regimenesFondo",
+        beforeDraw(chart) {
+          const { ctx, chartArea, scales } = chart;
+          if (!chartArea || !scales.x) return;
+          const xScale = scales.x;
+          const total = labels.length;
+          for (let i = 0; i < total; i++) {
+            const esSinDato = Boolean(serieFuente[i]?.sinDato);
+            const esBajo = !esSinDato && ritmoPuntos[i] < 50;
+            if (!esSinDato && !esBajo) continue;
+            const left = i === 0 ? chartArea.left : (xScale.getPixelForValue(i - 1) + xScale.getPixelForValue(i)) / 2;
+            const right = i === total - 1 ? chartArea.right : (xScale.getPixelForValue(i) + xScale.getPixelForValue(i + 1)) / 2;
+            ctx.save();
+            ctx.fillStyle = esSinDato ? "rgba(250, 204, 21, 0.16)" : "rgba(239, 68, 68, 0.12)";
+            ctx.fillRect(left, chartArea.top, Math.max(2, right - left), chartArea.bottom - chartArea.top);
+            ctx.restore();
+          }
+        }
+      };
+
+      serieFuente.forEach((k, idx) => {
+        if (k.sinDato) mesetasCero++;
+        else if (ritmoPuntos[idx] < 50) tramosBajos++;
+      });
+
+      document.getElementById("diagnosticoMesetasTexto").textContent =
+        `Diagnóstico de tramos: ${mesetasCero} punto(s) en meseta/sin dato y ${tramosBajos} punto(s) con cumplimiento < 50% sobre ${serieFuente.length} indicador(es) evaluados.`;
+
+      if (chartAcumuladoInstance) chartAcumuladoInstance.destroy();
+      const ctxAcum = document.getElementById("chartAcumuladoPython").getContext("2d");
+      chartAcumuladoInstance = new Chart(ctxAcum, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Cumplimiento acumulado (% pts)",
+            data: serieAcumulada,
+            stepped: true,
+            borderColor: "#311b92",
+            backgroundColor: "rgba(49, 27, 146, 0.12)",
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointBackgroundColor: "#311b92"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: true } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: "Acumulado" } },
+            x: { grid: { display: true } }
+          }
+        },
+        plugins: [regimenesPlugin]
+      });
+
+      if (chartRitmoInstance) chartRitmoInstance.destroy();
+      const ctxRitmo = document.getElementById("chartRitmoPython").getContext("2d");
+      chartRitmoInstance = new Chart(ctxRitmo, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Cumplimiento por indicador (%)",
+            data: ritmoPuntos,
+            backgroundColor: ritmoPuntos.map(v => v >= 75 ? "#198754" : (v >= 50 ? "#0d6efd" : "#dc3545")),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: "% Cumplimiento" } }
+          }
+        }
+      });
 
       const compStore = leerJsonStorage(OBS_COMPROMISOS_KEY, {});
       const compsDir = compStore[direccionActual] || [];
@@ -1005,7 +1278,7 @@
         : compsDir.map(c => `<div class="border-top pt-2 mt-2 text-dark"><strong>${c.fecha}:</strong> ${c.texto}</div>`).join("");
 
       document.getElementById("bitacoraCargaDireccion").innerHTML = store.commits.length === 0
-        ? "Sin registros guardados en este corte."
+        ? "Sin actividad registrada aún."
         : store.commits.slice(0, 8).map(c => {
             let detalle = "";
             if (c.tipo === "ALCANCE_INCORPORADO") {
@@ -1024,6 +1297,24 @@
               </div>
             `;
           }).join("");
+    }
+
+    // =========================================================================
+    // VENTANA DE CARGA Y SINCRONIZACIÓN
+    // =========================================================================
+    function actualizarBadgeVentana() {
+      const dia = new Date().getDate();
+      const badge = document.getElementById("badgeVentanaCarga");
+      if (dia <= 5) {
+        badge.className = "badge bg-success px-3 py-2 fw-semibold";
+        badge.innerHTML = `<i class="bi bi-calendar-check me-1"></i> Día ${dia} · Ventana Verde (Días 1–5)`;
+      } else if (dia <= 9) {
+        badge.className = "badge bg-warning text-dark px-3 py-2 fw-semibold";
+        badge.innerHTML = `<i class="bi bi-exclamation-triangle me-1"></i> Día ${dia} · Tramo Amarillo (Días 6–9)`;
+      } else {
+        badge.className = "badge bg-danger px-3 py-2 fw-semibold";
+        badge.innerHTML = `<i class="bi bi-exclamation-octagon me-1"></i> Día ${dia} · Fuera de Ventana Verde`;
+      }
     }
 
     async function sincronizarAppsScript() {
@@ -1051,8 +1342,11 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      poblarSelectorDirecciones();
-      renderizarVistaDireccion();
+      direccionActual = resolverDireccionSesion();
+      document.getElementById("lblDireccionFija").textContent = direccionActual;
+      actualizarBadgeVentana();
+      renderizarPestanaSeleccion();
+      renderizarPestanaCarga();
     });
   </script>
 </body>
