@@ -811,9 +811,10 @@ function claveResponsableDireccion(dir = direccionActual) {
       }
 
       // Revisar otras direcciones guardadas localmente en el navegador
+      // Revisar otras direcciones guardadas localmente en el navegador
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!k || !k.startsWith("ipostel_dir_") || k === slugDireccion(direccionActual)) continue;
+        if (!k || !k.startsWith("ipostel_dir_") || k.endsWith("_responsable") || k === slugDireccion(direccionActual)) continue;
         const otroStore = leerJsonStorage(k, null);
         if (!otroStore || typeof otroStore !== "object") continue;
         const otroDir = otroStore.direccion || "";
