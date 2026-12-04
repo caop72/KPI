@@ -4648,4 +4648,3 @@ const CATALOGO = [
     fuenteRespaldo: "Memorando DGC/N°588/2026 (02/12/2026)"
   }
 ];
-];
