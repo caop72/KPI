@@ -314,7 +314,7 @@
               <thead class="table-dark">
                 <tr>
                   <th>Código</th>
-                  <th>Indicador y Fórmula</th>
+                  <th>Indicador, Fórmula y Direcciones Vinculadas</th>
                   <th>Tipo</th>
                   <th>En Alcance</th>
                   <th>Lapso / Periodicidad</th>
@@ -365,6 +365,9 @@
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Fórmula del Indicador</label>
                 <div class="formula-box" id="boxFormulaIndicador">Selecciona un indicador para visualizar su fórmula.</div>
+                <div class="small text-secondary mt-1" id="boxDireccionesVinculadas">
+                  <i class="bi bi-diagram-3 me-1"></i> Otras direcciones vinculadas a este indicador: <strong>Solo tu dirección registrada hasta ahora</strong>.
+                </div>
               </div>
 
               <div class="col-md-3">
@@ -564,6 +567,7 @@
 
     let direccionActual = "";
     let responsableActual = { primerNombre: "", primerApellido: "", cedula: "" };
+    let codireccionesRemotas = {};
     let chartAcumuladoInstance = null;
     let chartRitmoInstance = null;
 
@@ -644,7 +648,6 @@
         ""
       ).trim();
 
-      // Si viene un nombre completo en sesión sin separar, tomamos primer nombre y primer apellido
       if ((!primerNombre || !primerApellido) && sessionStorage.getItem("usuarioNombre")) {
         const partes = sessionStorage.getItem("usuarioNombre").trim().split(/\s+/);
         if (!primerNombre && partes[0]) primerNombre = partes[0];
@@ -746,6 +749,56 @@
         commits: estadoObj.commits || [],
         estados: estadoObj.estados || {}
       }));
+    }
+
+    function obtenerDireccionesVinculadasAIndicador(codigo, itemCatalogo) {
+      const setDirs = new Map();
+      const addDir = (d) => {
+        const limp = (d || "").toString().trim();
+        if (!limp || limp === "Sin Asignación") return;
+        if (norm(limp) === norm(direccionActual)) return;
+        const clave = norm(limp);
+        if (!setDirs.has(clave)) setDirs.set(clave, limp);
+      };
+
+      if (itemCatalogo) {
+        addDir(itemCatalogo.direccionBase);
+        const paralelas = itemCatalogo.direccionesParalelas || itemCatalogo.responsablesCompartidos || [];
+        if (Array.isArray(paralelas)) {
+          paralelas.forEach(addDir);
+        } else if (typeof paralelas === "string") {
+          paralelas.split(/[|,;]+/).forEach(addDir);
+        }
+      }
+
+      if (Array.isArray(codireccionesRemotas[codigo])) {
+        codireccionesRemotas[codigo].forEach(addDir);
+      }
+
+      // Revisar otras direcciones guardadas localmente en el navegador
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith("ipostel_dir_") || k === slugDireccion(direccionActual)) continue;
+        const otroStore = leerJsonStorage(k, null);
+        if (!otroStore || typeof otroStore !== "object") continue;
+        const otroDir = otroStore.direccion || "";
+        const excluidosOtro = Array.isArray(otroStore.excluidos) ? otroStore.excluidos : [];
+        if (excluidosOtro.includes(codigo)) continue;
+        const asumidosOtro = Array.isArray(otroStore.asumidos) ? otroStore.asumidos : [];
+        const tieneEstadoOtro = Boolean(otroStore.estados && otroStore.estados[codigo]);
+        if (asumidosOtro.includes(codigo) || tieneEstadoOtro) {
+          addDir(otroDir);
+        }
+      }
+
+      return Array.from(setDirs.values());
+    }
+
+    function formatearTextoDireccionesVinculadas(otrasDirs) {
+      if (!otrasDirs || !otrasDirs.length) {
+        return `Solo tu dirección registrada hasta ahora`;
+      }
+      return otrasDirs.join(", ");
     }
 
     function irAPestana(btnId) {
@@ -872,12 +925,13 @@
             || item.periodicidadTexto
             || "Mensual";
 
-          // Semáforo en verde cuando hay un valor cargado (no sinDato)
           const semaforoVerde = !sinDato && valor !== null;
+          const otrasDirecciones = obtenerDireccionesVinculadasAIndicador(item.codigo, item);
 
           return {
             ...item,
             formulaVisible: obtenerFormulaIndicador(item),
+            otrasDirecciones,
             sinDato,
             semaforoVerde,
             valor,
@@ -1057,6 +1111,8 @@
           ? `<span class="badge bg-primary">KPI Principal</span>`
           : `<span class="badge bg-light text-dark border">Seguimiento</span>`;
         const formulaTxt = obtenerFormulaIndicador(item);
+        const otrasDirs = obtenerDireccionesVinculadasAIndicador(item.codigo, item);
+        const dirsTexto = formatearTextoDireccionesVinculadas(otrasDirs);
 
         const opcionesLapso = LAPSOS_PERMITIDOS.map(op =>
           `<option value="${op}" ${norm(lapsoActual) === norm(op) ? "selected" : ""}>${op}</option>`
@@ -1069,6 +1125,9 @@
               <div class="fw-bold small">${item.nombre}</div>
               <div class="small text-muted">${item.unidad || "Unidad"} · Base inicial: ${item.direccionBase || "Sin Asignación"}</div>
               <div class="small font-monospace text-primary mt-1">Fórmula: ${formulaTxt}</div>
+              <div class="small text-secondary mt-1">
+                <i class="bi bi-diagram-3 me-1"></i>Otras direcciones vinculadas a este indicador: <strong>${dirsTexto}</strong>
+              </div>
             </td>
             <td>${tipoEtiqueta}</td>
             <td>
@@ -1148,6 +1207,8 @@
         sel.innerHTML = `<option value="">Sin indicadores en el alcance</option>`;
         document.getElementById("badgeDirCodigoActivo").textContent = "Sin KPI";
         document.getElementById("boxFormulaIndicador").textContent = "No hay indicadores en el alcance actual.";
+        document.getElementById("boxDireccionesVinculadas").innerHTML =
+          `<i class="bi bi-diagram-3 me-1"></i> Otras direcciones vinculadas a este indicador: <strong>Solo tu dirección registrada hasta ahora</strong>.`;
         actualizarSemaforoFormulario(null);
         return;
       }
@@ -1164,6 +1225,7 @@
       const item = kpisDir.find(k => k.codigo === codigo);
       const badge = document.getElementById("badgeDirCodigoActivo");
       const boxFormula = document.getElementById("boxFormulaIndicador");
+      const boxDirs = document.getElementById("boxDireccionesVinculadas");
       const inpMeta = document.getElementById("inMetaKpi");
       const lblMeta = document.getElementById("lblMetaKpi");
       const ayudaMeta = document.getElementById("ayudaMetaRegla");
@@ -1171,12 +1233,14 @@
       if (!item) {
         badge.textContent = "Sin selección";
         boxFormula.textContent = "Selecciona un indicador para visualizar su fórmula.";
+        boxDirs.innerHTML = `<i class="bi bi-diagram-3 me-1"></i> Otras direcciones vinculadas a este indicador: <strong>Solo tu dirección registrada hasta ahora</strong>.`;
         actualizarSemaforoFormulario(null);
         return;
       }
 
       badge.textContent = `${item.codigo} · ${item.lapsoVigente} · ${item.unidad || "Unidad"}`;
       boxFormula.textContent = item.formulaVisible;
+      boxDirs.innerHTML = `<i class="bi bi-diagram-3 me-1"></i> Otras direcciones vinculadas a este indicador: <strong>${formatearTextoDireccionesVinculadas(item.otrasDirecciones)}</strong>.`;
       configurarSelectorPeriodoPorLapso(item.lapsoVigente, item.periodoDato);
 
       inpMeta.value = item.meta > 0 ? item.meta : "";
@@ -1596,6 +1660,11 @@
         });
         const data = await resp.json();
         if (data && data.exito) {
+          if (data.codirecciones && typeof data.codirecciones === "object") {
+            codireccionesRemotas = { ...codireccionesRemotas, ...data.codirecciones };
+            renderizarBloqueFamilia();
+            cargarDatosEnFormulario();
+          }
           Swal.fire("Sincronizado", data.mensaje || "Datos enviados a Apps Script.", "success");
         } else {
           throw new Error((data && data.mensaje) || "Respuesta no confirmada.");
