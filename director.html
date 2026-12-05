@@ -1132,82 +1132,105 @@
       Swal.fire("Lapso actualizado", `${codigo}: ${lapsoAnterior} → ${nuevoLapso}. Commit guardado.`, "success");
     }
 
-    function renderizarBloqueFamilia() {
-      const sel = document.getElementById("selFamiliaBloque");
-      const famSel = sel?.value || "";
-      const totalBloques = sel?.options?.length || 0;
-      const idxActual = totalBloques > 0 ? sel.selectedIndex + 1 : 0;
-      const esVistaAlcance = famSel === VALOR_TODOS_ALCANCE;
-
-      document.getElementById("badgeIndiceBloque").textContent = esVistaAlcance
-        ? `Alcance completo (${idxActual}/${totalBloques})`
-        : `Bloque ${idxActual} de ${totalBloques}`;
-
-      const tbody = document.getElementById("tbodyBloqueFamilia");
-      if (!direccionActual || !famSel) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">Selecciona una familia para revisar el bloque.</td></tr>`;
-        return;
-      }
-
-      const store = leerEstadoDireccion(direccionActual);
-      const itemsMostrar = esVistaAlcance
-        ? obtenerKpisDeDireccion(direccionActual)
-        : obtenerCatalogoTotal().filter(k => norm(k.familia) === norm(famSel));
-
-      if (!itemsMostrar.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No hay indicadores registrados en esta vista.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = itemsMostrar.map(item => {
-        const enAlcance = esVistaAlcance ? true : estaEnAlcanceDeDireccion(item, store, direccionActual);
-        const lapsoActual = item.lapsoVigente
-          || store.estados[item.codigo]?.periodicidadAjustada
-          || item.perBase
-          || item.periodicidadTexto
-          || "Mensual";
-        const tipoEtiqueta = item.esEstrategico || item.esPrincipal15
-          ? `<span class="badge bg-primary">KPI Principal</span>`
-          : `<span class="badge bg-light text-dark border">Seguimiento</span>`;
-        const formulaTxt = item.formulaVisible || obtenerFormulaIndicador(item);
-        const otrasDirs = item.otrasDirecciones || obtenerDireccionesVinculadasAIndicador(item.codigo, item);
-        const dirsTexto = formatearTextoDireccionesVinculadas(otrasDirs);
-
-        const opcionesLapso = LAPSOS_PERMITIDOS.map(op =>
-          `<option value="${op}" ${norm(lapsoActual) === norm(op) ? "selected" : ""}>${op}</option>`
-        ).join("");
-
-        return `
-          <tr>
-            <td><span class="codigo-pill">${item.codigo}</span></td>
-            <td>
-              <div class="fw-bold small">${item.nombre}</div>
-              <div class="small text-muted">${item.unidad || "Unidad"} · ${item.familia ? `${item.familia} · ` : ""}Base inicial: ${item.direccionBase || "Sin Asignación"}</div>
-              <div class="small font-monospace text-primary mt-1">Fórmula: ${formulaTxt}</div>
-              <div class="small text-secondary mt-1">
-                <i class="bi bi-diagram-3 me-1"></i>Otras direcciones vinculadas a este indicador: <strong>${dirsTexto}</strong>
-              </div>
-            </td>
-            <td>${tipoEtiqueta}</td>
-            <td>
-              ${enAlcance
-                ? `<span class="badge bg-success">En alcance</span>`
-                : `<span class="badge bg-secondary">Fuera de alcance</span>`}
-            </td>
-            <td>
-              <select class="form-select form-select-sm" style="max-width: 145px;" onchange="cambiarLapsoKpi('${item.codigo}', this.value)">
-                ${opcionesLapso}
-              </select>
-            </td>
-            <td>
-              <button type="button" class="btn btn-sm ${enAlcance ? "btn-outline-danger" : "btn-outline-success"}" onclick="alternarAlcanceKpi('${item.codigo}')">
-                ${enAlcance ? `<i class="bi bi-dash-circle me-1"></i> Retirar` : `<i class="bi bi-plus-circle me-1"></i> Incorporar`}
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join("");
+function actualizarContadorMostrados(cantidadMostrados, etiquetaModo = "indicador(es) en vista") {
+  let el = document.getElementById("contadorIndicadoresMostrados");
+  if (!el) {
+    const tbody = document.getElementById("tbodyBloqueFamilia");
+    const tabla = tbody?.closest("table");
+    if (tabla && tabla.parentNode) {
+      el = document.createElement("div");
+      el.id = "contadorIndicadoresMostrados";
+      el.className = "small fw-semibold text-secondary mb-2";
+      tabla.parentNode.insertBefore(el, tabla);
     }
+  }
+  if (el) {
+    el.textContent = `Mostrando en pantalla: ${cantidadMostrados} ${etiquetaModo}`;
+  }
+}
+
+function renderizarBloqueFamilia() {
+  const sel = document.getElementById("selFamiliaBloque");
+  const famSel = sel?.value || "";
+  const totalBloques = sel?.options?.length || 0;
+  const idxActual = totalBloques > 0 ? sel.selectedIndex + 1 : 0;
+  const esVistaAlcance = famSel === VALOR_TODOS_ALCANCE;
+
+  document.getElementById("badgeIndiceBloque").textContent = esVistaAlcance
+    ? `Alcance completo (${idxActual}/${totalBloques})`
+    : `Bloque ${idxActual} de ${totalBloques}`;
+
+  const tbody = document.getElementById("tbodyBloqueFamilia");
+  if (!direccionActual || !famSel) {
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">Selecciona una familia para revisar el bloque.</td></tr>`;
+    actualizarContadorMostrados(0, "indicador(es) en vista");
+    return;
+  }
+
+  const store = leerEstadoDireccion(direccionActual);
+  const itemsMostrar = esVistaAlcance
+    ? obtenerKpisDeDireccion(direccionActual)
+    : obtenerCatalogoTotal().filter(k => norm(k.familia) === norm(famSel));
+
+  actualizarContadorMostrados(
+    itemsMostrar.length,
+    esVistaAlcance ? "indicador(es) en tu alcance" : `indicador(es) en "${famSel}"`
+  );
+
+  if (!itemsMostrar.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No hay indicadores registrados en esta vista.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = itemsMostrar.map(item => {
+    const enAlcance = esVistaAlcance ? true : estaEnAlcanceDeDireccion(item, store, direccionActual);
+    const lapsoActual = item.lapsoVigente
+      || store.estados[item.codigo]?.periodicidadAjustada
+      || item.perBase
+      || item.periodicidadTexto
+      || "Mensual";
+    const tipoEtiqueta = item.esEstrategico || item.esPrincipal15
+      ? `<span class="badge bg-primary">KPI Principal</span>`
+      : `<span class="badge bg-light text-dark border">Seguimiento</span>`;
+    const formulaTxt = item.formulaVisible || obtenerFormulaIndicador(item);
+    const otrasDirs = item.otrasDirecciones || obtenerDireccionesVinculadasAIndicador(item.codigo, item);
+    const dirsTexto = formatearTextoDireccionesVinculadas(otrasDirs);
+
+    const opcionesLapso = LAPSOS_PERMITIDOS.map(op =>
+      `<option value="${op}" ${norm(lapsoActual) === norm(op) ? "selected" : ""}>${op}</option>`
+    ).join("");
+
+    return `
+      <tr>
+        <td><span class="codigo-pill">${item.codigo}</span></td>
+        <td>
+          <div class="fw-bold small">${item.nombre}</div>
+          <div class="small text-muted">${item.unidad || "Unidad"} · ${item.familia ? `${item.familia} · ` : ""}Base inicial: ${item.direccionBase || "Sin Asignación"}</div>
+          <div class="small font-monospace text-primary mt-1">Fórmula: ${formulaTxt}</div>
+          <div class="small text-secondary mt-1">
+            <i class="bi bi-diagram-3 me-1"></i>Otras direcciones vinculadas a este indicador: <strong>${dirsTexto}</strong>
+          </div>
+        </td>
+        <td>${tipoEtiqueta}</td>
+        <td>
+          ${enAlcance
+            ? `<span class="badge bg-success">En alcance</span>`
+            : `<span class="badge bg-secondary">Fuera de alcance</span>`}
+        </td>
+        <td>
+          <select class="form-select form-select-sm" style="max-width: 145px;" onchange="cambiarLapsoKpi('${item.codigo}', this.value)">
+            ${opcionesLapso}
+          </select>
+        </td>
+        <td>
+          <button type="button" class="btn btn-sm ${enAlcance ? "btn-outline-danger" : "btn-outline-success"}" onclick="alternarAlcanceKpi('${item.codigo}')">
+            ${enAlcance ? `<i class="bi bi-dash-circle me-1"></i> Retirar` : `<i class="bi bi-plus-circle me-1"></i> Incorporar`}
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
 
     function renderizarPestanaSeleccion() {
       document.getElementById("tituloSeleccionDireccion").textContent =
