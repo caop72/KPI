@@ -1826,7 +1826,7 @@
       renderizarDiagnosticoDirecciones();
     }
 
-    function renderizarDiagnosticoDirecciones() {
+function renderizarDiagnosticoDirecciones() {
       const { porDireccion } = leerOverridesLocales();
       const totalCatalogo = corteActual.length || 1;
       const fDir = document.getElementById("fDiagDir").value;
@@ -1852,23 +1852,30 @@
         return true;
       });
 
+      const esDireccionValida = valor => {
+        const texto = String(valor || "").trim();
+        if (!texto || texto === "Sin Asignación") return false;
+        if (/^ipostel_dir_/i.test(texto) || texto.includes("/")) return false;
+        return true;
+      };
+
       const mapaCanonicoDirs = new Map();
-[
-  ...corteActual.map(x => x.direccionAsignada).filter(d => d && d !== "Sin Asignación"),
-  ...Object.keys(porDireccion)
-].forEach(rawDir => {
-  const limpia = String(rawDir || "").trim().replace(/\s+/g, " ");
-  const clave = norm(limpia);
-  if (clave && !mapaCanonicoDirs.has(clave)) {
-    mapaCanonicoDirs.set(clave, limpia);
-  }
-});
+      [
+        ...corteActual.map(x => x.direccionAsignada).filter(esDireccionValida),
+        ...Object.keys(porDireccion).filter(esDireccionValida)
+      ].forEach(rawDir => {
+        const limpia = String(rawDir || "").trim().replace(/\s+/g, " ");
+        const clave = norm(limpia);
+        if (clave && !mapaCanonicoDirs.has(clave)) {
+          mapaCanonicoDirs.set(clave, limpia);
+        }
+      });
 
-const nombresDirs = [...mapaCanonicoDirs.values()].sort((a, b) =>
-  a.localeCompare(b, "es", { sensitivity: "base" })
-);
+      const nombresDirs = [...mapaCanonicoDirs.values()].sort((a, b) =>
+        a.localeCompare(b, "es", { sensitivity: "base" })
+      );
 
-      const kpisSinAsignar = corteActual.filter(x => !x.direccionAsignada || x.direccionAsignada === "Sin Asignación");
+      const kpisSinAsignar = corteActual.filter(x => !esDireccionValida(x.direccionAsignada));
       const cubiertosCount = Math.max(0, corteActual.length - kpisSinAsignar.length);
       const pctCobertura = ((cubiertosCount / totalCatalogo) * 100).toFixed(1);
 
@@ -1976,7 +1983,7 @@ const nombresDirs = [...mapaCanonicoDirs.values()].sort((a, b) =>
             `;
           }).join("");
     }
-
+    
     /* ================= PESTAÑA 3: GOBIERNO DEL DATO Y MATRIZ 2x2 ================= */
     function calcularMetricasGobernanzaDireccion(dir, kpisSector) {
       const kpisDir = kpisSector.filter(k => norm(k.direccionAsignada) === norm(dir));
