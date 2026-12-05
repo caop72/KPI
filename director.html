@@ -283,16 +283,19 @@
           </div>
 
           <div class="row g-3 align-items-end mb-3">
-            <div class="col-md-6">
-              <label for="selFamiliaBloque" class="form-label small fw-bold text-primary mb-1">Familia / Bloque Temático</label>
+            <div class="col-md-5">
+              <label for="selFamiliaBloque" class="form-label small fw-bold text-primary mb-1">Vista / Familia Temática</label>
               <select id="selFamiliaBloque" class="form-select form-select-sm" onchange="renderizarBloqueFamilia()"></select>
             </div>
-            <div class="col-md-6 d-flex justify-content-md-end gap-2">
+            <div class="col-md-7 d-flex flex-wrap justify-content-md-end gap-2">
+              <button type="button" class="btn btn-outline-success btn-sm fw-semibold" onclick="verTodosEnAlcance()">
+                <i class="bi bi-check2-all me-1"></i> Todos mis indicadores en alcance
+              </button>
               <button type="button" class="btn btn-outline-primary btn-sm" onclick="navegarBloqueFamilia(-1)">
-                <i class="bi bi-chevron-left me-1"></i> Familia anterior
+                <i class="bi bi-chevron-left me-1"></i> Anterior
               </button>
               <button type="button" class="btn btn-primary btn-sm" onclick="navegarBloqueFamilia(1)">
-                Siguiente familia <i class="bi bi-chevron-right ms-1"></i>
+                Siguiente <i class="bi bi-chevron-right ms-1"></i>
               </button>
             </div>
           </div>
@@ -564,9 +567,10 @@
     const OBS_CUSTOM_KPIS_KEY = "ipostel_obs_custom_kpis_v1";
     const OBS_CUSTOM_FAMILIAS_KEY = "ipostel_obs_custom_familias_v1";
     const LAPSOS_PERMITIDOS = ["Diaria", "Semanal", "Mensual", "Trimestral", "Semestral", "Anual"];
+    const VALOR_TODOS_ALCANCE = "__TODOS_ALCANCE__";
 
     let direccionActual = "";
-    let responsableActual = { primerNombre: "", primerApellido: "", cedula: "" };
+    let responsableActual = { primerNombre: "", primerApellido: "", cedula: "", rolCarga: "Director" };
     let codireccionesRemotas = {};
     let chartAcumuladoInstance = null;
     let chartRitmoInstance = null;
@@ -613,14 +617,9 @@
         return sesionDir;
       }
 
-      const catalogo = obtenerCatalogoTotal();
-      const primeraDir = catalogo
-        .map(k => (k.direccionBase || "").trim())
-        .find(d => d && d !== "Sin Asignación");
-
-      return primeraDir || "Dirección Asignada";
+      return "Dirección Asignada";
     }
-    
+
     function formatearResponsable(resp) {
       const pn = (resp?.primerNombre || "").trim();
       const pa = (resp?.primerApellido || "").trim();
@@ -630,7 +629,7 @@
       return ci ? `${nombreCompleto || "Responsable"} (C.I. ${ci})` : nombreCompleto;
     }
 
-function claveResponsableDireccion(dir = direccionActual) {
+    function claveResponsableDireccion(dir = direccionActual) {
       return `${slugDireccion(dir || "sin_direccion")}_responsable`;
     }
 
@@ -810,8 +809,6 @@ function claveResponsableDireccion(dir = direccionActual) {
         codireccionesRemotas[codigo].forEach(addDir);
       }
 
-      // Revisar otras direcciones guardadas localmente en el navegador
-      // Revisar otras direcciones guardadas localmente en el navegador
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k || !k.startsWith("ipostel_dir_") || k.endsWith("_responsable") || k === slugDireccion(direccionActual)) continue;
@@ -987,7 +984,7 @@ function claveResponsableDireccion(dir = direccionActual) {
     }
 
     // =========================================================================
-    // PESTAÑA 2: SELECCIÓN POR BLOQUE DE FAMILIA
+    // PESTAÑA 2: SELECCIÓN POR ALCANCE COMPLETO O BLOQUE DE FAMILIA
     // =========================================================================
     function obtenerFamiliasDisponibles() {
       const catalogo = obtenerCatalogoTotal();
@@ -996,18 +993,37 @@ function claveResponsableDireccion(dir = direccionActual) {
       return [...new Set([...deCatalogo, ...deCustom])];
     }
 
+    function verTodosEnAlcance() {
+      const sel = document.getElementById("selFamiliaBloque");
+      if (!sel) return;
+      sel.value = VALOR_TODOS_ALCANCE;
+      renderizarBloqueFamilia();
+    }
+
     function poblarSelectorFamiliasBloque() {
       const fams = obtenerFamiliasDisponibles();
       const sel = document.getElementById("selFamiliaBloque");
       if (!sel) return;
-      if (!fams.length) {
+
+      const kpisAlcance = obtenerKpisDeDireccion(direccionActual);
+
+      if (!fams.length && !kpisAlcance.length) {
         sel.innerHTML = `<option value="">Sin familias configuradas</option>`;
         document.getElementById("badgeIndiceBloque").textContent = "Bloque 0 de 0";
         return;
       }
+
       const prev = sel.value;
-      sel.innerHTML = fams.map(f => `<option value="${f}">${f}</option>`).join("");
-      if (prev && fams.includes(prev)) sel.value = prev;
+      const opcionAlcance = `<option value="${VALOR_TODOS_ALCANCE}">★ Todos mis indicadores en alcance (${kpisAlcance.length})</option>`;
+      const opcionesFams = fams.map(f => `<option value="${f}">${f}</option>`).join("");
+
+      sel.innerHTML = opcionAlcance + opcionesFams;
+
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = VALOR_TODOS_ALCANCE;
+      }
     }
 
     function navegarBloqueFamilia(delta) {
@@ -1121,7 +1137,11 @@ function claveResponsableDireccion(dir = direccionActual) {
       const famSel = sel?.value || "";
       const totalBloques = sel?.options?.length || 0;
       const idxActual = totalBloques > 0 ? sel.selectedIndex + 1 : 0;
-      document.getElementById("badgeIndiceBloque").textContent = `Bloque ${idxActual} de ${totalBloques}`;
+      const esVistaAlcance = famSel === VALOR_TODOS_ALCANCE;
+
+      document.getElementById("badgeIndiceBloque").textContent = esVistaAlcance
+        ? `Alcance completo (${idxActual}/${totalBloques})`
+        : `Bloque ${idxActual} de ${totalBloques}`;
 
       const tbody = document.getElementById("tbodyBloqueFamilia");
       if (!direccionActual || !famSel) {
@@ -1130,24 +1150,27 @@ function claveResponsableDireccion(dir = direccionActual) {
       }
 
       const store = leerEstadoDireccion(direccionActual);
-      const itemsFamilia = obtenerCatalogoTotal().filter(k => norm(k.familia) === norm(famSel));
+      const itemsMostrar = esVistaAlcance
+        ? obtenerKpisDeDireccion(direccionActual)
+        : obtenerCatalogoTotal().filter(k => norm(k.familia) === norm(famSel));
 
-      if (!itemsFamilia.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No hay indicadores registrados en esta familia.</td></tr>`;
+      if (!itemsMostrar.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No hay indicadores registrados en esta vista.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = itemsFamilia.map(item => {
-        const enAlcance = estaEnAlcanceDeDireccion(item, store, direccionActual);
-        const lapsoActual = store.estados[item.codigo]?.periodicidadAjustada
+      tbody.innerHTML = itemsMostrar.map(item => {
+        const enAlcance = esVistaAlcance ? true : estaEnAlcanceDeDireccion(item, store, direccionActual);
+        const lapsoActual = item.lapsoVigente
+          || store.estados[item.codigo]?.periodicidadAjustada
           || item.perBase
           || item.periodicidadTexto
           || "Mensual";
         const tipoEtiqueta = item.esEstrategico || item.esPrincipal15
           ? `<span class="badge bg-primary">KPI Principal</span>`
           : `<span class="badge bg-light text-dark border">Seguimiento</span>`;
-        const formulaTxt = obtenerFormulaIndicador(item);
-        const otrasDirs = obtenerDireccionesVinculadasAIndicador(item.codigo, item);
+        const formulaTxt = item.formulaVisible || obtenerFormulaIndicador(item);
+        const otrasDirs = item.otrasDirecciones || obtenerDireccionesVinculadasAIndicador(item.codigo, item);
         const dirsTexto = formatearTextoDireccionesVinculadas(otrasDirs);
 
         const opcionesLapso = LAPSOS_PERMITIDOS.map(op =>
@@ -1159,7 +1182,7 @@ function claveResponsableDireccion(dir = direccionActual) {
             <td><span class="codigo-pill">${item.codigo}</span></td>
             <td>
               <div class="fw-bold small">${item.nombre}</div>
-              <div class="small text-muted">${item.unidad || "Unidad"} · Base inicial: ${item.direccionBase || "Sin Asignación"}</div>
+              <div class="small text-muted">${item.unidad || "Unidad"} · ${item.familia ? `${item.familia} · ` : ""}Base inicial: ${item.direccionBase || "Sin Asignación"}</div>
               <div class="small font-monospace text-primary mt-1">Fórmula: ${formulaTxt}</div>
               <div class="small text-secondary mt-1">
                 <i class="bi bi-diagram-3 me-1"></i>Otras direcciones vinculadas a este indicador: <strong>${dirsTexto}</strong>
