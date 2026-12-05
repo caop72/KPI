@@ -497,13 +497,22 @@ function SEGURIDAD_CAOP_olvideClave(event) {
   });
 }
 
-function SEGURIDAD_CAOP_redirigir(rol, usuario, correo) {
+function SEGURIDAD_CAOP_redirigir(rol, usuario, correo, direccion = '') {
   const u = (usuario || '').trim();
   const r = (rol || u).trim();
+  const dir = (
+    direccion ||
+    (r.toUpperCase().includes('DIRECCIÓN') || r.toUpperCase().includes('DIRECCION') ? r : '') ||
+    (u.toUpperCase().includes('DIRECCIÓN') || u.toUpperCase().includes('DIRECCION') ? u : '')
+  ).trim();
+
   sessionStorage.setItem('usuario', u);
   sessionStorage.setItem('usuarioLogueado', u);
   sessionStorage.setItem('rol', r);
   sessionStorage.setItem('correo', (correo || '').trim());
+  if (dir) {
+    sessionStorage.setItem('direccion', dir);
+  }
   sessionStorage.setItem('urlAppsScript', URL_APPS_SCRIPT);
   sessionStorage.setItem('observatorioVistaCompleta', (r === 'Observatorio' || u === 'Observatorio') ? 'true' : 'false');
 
