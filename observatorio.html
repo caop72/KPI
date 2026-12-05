@@ -1828,12 +1828,15 @@
 
 function renderizarDiagnosticoDirecciones() {
       const { porDireccion } = leerOverridesLocales();
-      const totalCatalogo = corteActual.length || 1;
-      const fDir = document.getElementById("fDiagDir").value;
-      const fFam = document.getElementById("fDiagFam").value;
-      const fPer = document.getElementById("fDiagPeriodo").value;
-      const fSem = document.getElementById("fDiagSemaforo").value;
-      const fTxt = norm(document.getElementById("fDiagTxt").value);
+      const catalogoEf = typeof obtenerCatalogoEfectivo === "function"
+        ? obtenerCatalogoEfectivo()
+        : (typeof CATALOGO !== "undefined" ? CATALOGO : []);
+      const totalCatalogo = corteActual.length || catalogoEf.length || 1;
+      const fDir = document.getElementById("fDiagDir")?.value || "TODAS";
+      const fFam = document.getElementById("fDiagFam")?.value || "TODAS";
+      const fPer = document.getElementById("fDiagPeriodo")?.value || "TODOS";
+      const fSem = document.getElementById("fDiagSemaforo")?.value || "TODOS";
+      const fTxt = norm(document.getElementById("fDiagTxt")?.value || "");
 
       const diaDelMes = new Date().getDate();
       const badgeDia = document.getElementById("badgeDiaCalendarioVentana");
@@ -1859,8 +1862,13 @@ function renderizarDiagnosticoDirecciones() {
         return true;
       };
 
+      const baseDirs = typeof DIRECCIONES_OFICIALES_IPOSTEL !== "undefined"
+        ? DIRECCIONES_OFICIALES_IPOSTEL
+        : [];
+
       const mapaCanonicoDirs = new Map();
       [
+        ...baseDirs,
         ...corteActual.map(x => x.direccionAsignada).filter(esDireccionValida),
         ...Object.keys(porDireccion).filter(esDireccionValida)
       ].forEach(rawDir => {
@@ -1874,6 +1882,13 @@ function renderizarDiagnosticoDirecciones() {
       const nombresDirs = [...mapaCanonicoDirs.values()].sort((a, b) =>
         a.localeCompare(b, "es", { sensitivity: "base" })
       );
+
+      if (typeof sincronizarSelectDireccionesDiagnostico === "function") {
+        sincronizarSelectDireccionesDiagnostico(nombresDirs);
+      }
+      if (typeof sincronizarSelectFamiliasDiagnostico === "function") {
+        sincronizarSelectFamiliasDiagnostico(catalogoEf);
+      }
 
       const kpisSinAsignar = corteActual.filter(x => !esDireccionValida(x.direccionAsignada));
       const cubiertosCount = Math.max(0, corteActual.length - kpisSinAsignar.length);
@@ -1894,7 +1909,9 @@ function renderizarDiagnosticoDirecciones() {
         let diagnostico = `Dentro de ventana verde (días 1–5) y carga operativa activa (${avanceCarga}%).`;
         if (totalAsignadosAll === 0) {
           semaforo = "rojo";
-          diagnostico = "Sin indicadores asignados: revisar distribución del catálogo.";
+          diagnostico = norm(dir) === norm("CONSULTORÍA JURÍDICA")
+            ? "Sin KPIs base asignados (figura como corresponsal en catálogo); asignar KPI propio si aplica."
+            : "Sin indicadores asignados: revisar distribución del catálogo.";
         } else if (diaDelMes > 9 || avanceCarga < 40) {
           semaforo = "rojo";
           diagnostico = `Fuera de ventana de 5 días o rezago de carga (${avanceCarga}%): requiere intervención.`;
@@ -1982,8 +1999,11 @@ function renderizarDiagnosticoDirecciones() {
               </tr>
             `;
           }).join("");
-    }
-    
+
+      if (typeof renderizarGestorCatalogoEnVivo === "function") {
+        renderizarGestorCatalogoEnVivo(catalogoEf);
+      }
+    }    
     /* ================= PESTAÑA 3: GOBIERNO DEL DATO Y MATRIZ 2x2 ================= */
     function calcularMetricasGobernanzaDireccion(dir, kpisSector) {
       const kpisDir = kpisSector.filter(k => norm(k.direccionAsignada) === norm(dir));
