@@ -42,12 +42,14 @@ const CATALOGO = [
     "responsablePrincipal": "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
     "corresponsables": [
       "DIRECCIÓN DE GESTIÓN OPERATIVA",
-      "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL / SECTOR POSTAL"
+      "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
     ],
     "direccionesReportantes": [
       "DIRECCIÓN DE PLANIFICACIÓN Y PRESUPUESTO",
       "DIRECCIÓN DE GESTIÓN OPERATIVA",
-      "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL / SECTOR POSTAL"
+      "DIRECCIÓN DEL CENTRO NACIONAL DE CONTROL",
+      "DIRECCIÓN DE GESTIÓN DEL SECTOR POSTAL"
     ],
     "reglaConsolidacion": "Cálculo Interanual sobre serie consolidada (IPOSTEL + Privados)"
   },
