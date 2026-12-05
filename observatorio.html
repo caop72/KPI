@@ -1852,10 +1852,21 @@
         return true;
       });
 
-      const nombresDirs = [...new Set([
-        ...corteActual.map(x => x.direccionAsignada).filter(d => d && d !== "Sin Asignación"),
-        ...Object.keys(porDireccion)
-      ])].sort();
+      const mapaCanonicoDirs = new Map();
+[
+  ...corteActual.map(x => x.direccionAsignada).filter(d => d && d !== "Sin Asignación"),
+  ...Object.keys(porDireccion)
+].forEach(rawDir => {
+  const limpia = String(rawDir || "").trim().replace(/\s+/g, " ");
+  const clave = norm(limpia);
+  if (clave && !mapaCanonicoDirs.has(clave)) {
+    mapaCanonicoDirs.set(clave, limpia);
+  }
+});
+
+const nombresDirs = [...mapaCanonicoDirs.values()].sort((a, b) =>
+  a.localeCompare(b, "es", { sensitivity: "base" })
+);
 
       const kpisSinAsignar = corteActual.filter(x => !x.direccionAsignada || x.direccionAsignada === "Sin Asignación");
       const cubiertosCount = Math.max(0, corteActual.length - kpisSinAsignar.length);
