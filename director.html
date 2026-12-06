@@ -605,19 +605,21 @@
       return [...base, ...custom];
     }
 
-    function resolverDireccionSesion() {
+   function resolverDireccionSesion() {
       const sesionDir = (
         sessionStorage.getItem("direccion") ||
         sessionStorage.getItem("unidad") ||
         sessionStorage.getItem("direccionAsignada") ||
+        sessionStorage.getItem("perfil") ||
+        sessionStorage.getItem("area") ||
         ""
       ).trim();
 
-      if (sesionDir && sesionDir !== "Sin Asignación") {
-        return sesionDir;
+      if (!sesionDir || sesionDir === "Sin Asignación" || sesionDir === "Dirección Asignada") {
+        return "Dirección Asignada";
       }
 
-      return "Dirección Asignada";
+      return sesionDir;
     }
 
     function formatearResponsable(resp) {
