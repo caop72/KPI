@@ -4638,5 +4638,233 @@ const CATALOGO = [
     "formula": "Ingresos Filatelia + Ingresos Distribución Nacional + Ingresos IPOSPLUS + Facturación Corporativa + Servicios Digitales + Ingresos Imprenta Postal",
     "esEstrategico": false,
     "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+  },
+  // =========================================================================
+  // #region CONSULTORÍA JURÍDICA
+  // =========================================================================
+  {
+    codigo: "JUR-001",
+    nombre: "Tasa de cumplimiento regulatorio (UPU y ente nacional)",
+    familia: "Cumplimiento Normativo y Regulación Postal",
+    direccionBase: "CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "%",
+    esEstrategico: true
+  },
+  {
+    codigo: "JUR-002",
+    nombre: "Porcentaje de auditorías regulatorias aprobadas sin hallazgos",
+    familia: "Cumplimiento Normativo y Regulación Postal",
+    direccionBase: "CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    perBase: "Trimestral",
+    periodicidadTexto: "Trimestral",
+    unidad: "%",
+    esEstrategico: false
+  },
+  {
+    codigo: "JUR-003",
+    nombre: "Tiempo medio de ciclo de revisión de contratos",
+    familia: "Gestión Contractual y Adquisiciones",
+    direccionBase: "CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "Días",
+    esEstrategico: false
+  },
+  {
+    codigo: "JUR-004",
+    nombre: "Tasa de renovaciones contractuales a tiempo",
+    familia: "Gestión Contractual y Adquisiciones",
+    direccionBase: "CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "%",
+    esEstrategico: true
+  },
+  {
+    codigo: "JUR-005",
+    nombre: "Tasa de resolución extrajudicial de conflictos",
+    familia: "Litigios, Reclamaciones e Indemnizaciones",
+    direccionBase: "CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "%",
+    esEstrategico: false
+  },
+  {
+    codigo: "JUR-006",
+    nombre: "Tasa de éxito en litigios (judiciales y administrativos)",
+    familia: "Litigios, Reclamaciones e Indemnizaciones",
+    direccionBase: "CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    perBase: "Trimestral",
+    periodicidadTexto: "Trimestral",
+    unidad: "%",
+    esEstrategico: true
+  },
+  {
+    codigo: "JUR-007",
+    nombre: "Índice de recuperación de cartera y daños",
+    familia: "Litigios, Reclamaciones e Indemnizaciones",
+    direccionBase: "CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    perBase: "Trimestral",
+    periodicidadTexto: "Trimestral",
+    unidad: "%",
+    esEstrategico: false
+  },
+  {
+    codigo: "JUR-008",
+    nombre: "Tasa de cumplimiento de acuerdos de nivel de servicio (SLA)",
+    familia: "Operación Interna y Eficiencia de la Consultoría",
+    direccionBase: "CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "%",
+    esEstrategico: false
+  },
+  {
+    codigo: "JUR-009",
+    nombre: "Porcentaje de mitigación de riesgos legales críticos",
+    familia: "Gestión Presupuestaria, Riesgos y Propiedad Intelectual",
+    direccionBase: "CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    perBase: "Trimestral",
+    periodicidadTexto: "Trimestral",
+    unidad: "%",
+    esEstrategico: true
+  },
+  {
+    codigo: "JUR-010",
+    nombre: "Tasa de protección de activos intangibles",
+    familia: "Gestión Presupuestaria, Riesgos y Propiedad Intelectual",
+    direccionBase: "CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    perBase: "Semestral",
+    periodicidadTexto: "Semestral",
+    unidad: "%",
+    esEstrategico: false
+  },
+  // #endregion
+
+  // =========================================================================
+  // #region DIRECCIÓN DE GESTIÓN COMUNICACIONAL
+  // =========================================================================
+  {
+    codigo: "COM-001",
+    nombre: "Tasa de cumplimiento del plan de medios y contenidos",
+    familia: "Promoción de Servicios, Filatelia y Presupuesto",
+    direccionBase: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    responsablePrincipal: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "%",
+    esEstrategico: true
+  },
+  {
+    codigo: "COM-002",
+    nombre: "Tasa de cobertura en medios clave",
+    familia: "Reputación, Marca y Medios (PR)",
+    direccionBase: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    responsablePrincipal: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "%",
+    esEstrategico: false
+  },
+  {
+    codigo: "COM-003",
+    nombre: "Índice de sentimiento de marca",
+    familia: "Reputación, Marca y Medios (PR)",
+    direccionBase: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    responsablePrincipal: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "%",
+    esEstrategico: true
+  },
+  {
+    codigo: "COM-004",
+    nombre: "Tiempo de primera respuesta ante crisis",
+    familia: "Comunicación de Crisis y Continuidad Operativa",
+    direccionBase: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    responsablePrincipal: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "Horas",
+    esEstrategico: true
+  },
+  {
+    codigo: "COM-005",
+    nombre: "Tasa de reducción de consultas por desinformación",
+    familia: "Comunicación de Crisis y Continuidad Operativa",
+    direccionBase: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    responsablePrincipal: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "%",
+    esEstrategico: false
+  },
+  {
+    codigo: "COM-006",
+    nombre: "Tasa de interacción (Engagement Rate)",
+    familia: "Ecosistema Digital y Redes Sociales",
+    direccionBase: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    responsablePrincipal: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "%",
+    esEstrategico: false
+  },
+  {
+    codigo: "COM-007",
+    nombre: "Tiempo promedio de respuesta en canales sociales",
+    familia: "Ecosistema Digital y Redes Sociales",
+    direccionBase: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    responsablePrincipal: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "Minutos",
+    esEstrategico: false
+  },
+  {
+    codigo: "COM-008",
+    nombre: "Tráfico web referido desde campañas",
+    familia: "Ecosistema Digital y Redes Sociales",
+    direccionBase: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    responsablePrincipal: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "N°",
+    esEstrategico: false
+  },
+  {
+    codigo: "COM-009",
+    nombre: "Tasa de apertura de comunicaciones internas",
+    familia: "Comunicación Interna y Cultura Organizacional",
+    direccionBase: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    responsablePrincipal: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    perBase: "Mensual",
+    periodicidadTexto: "Mensual",
+    unidad: "%",
+    esEstrategico: false
+  },
+  {
+    codigo: "COM-010",
+    nombre: "Alcance e impacto de lanzamientos filatélicos",
+    familia: "Promoción de Servicios, Filatelia y Presupuesto",
+    direccionBase: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    responsablePrincipal: "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    perBase: "Trimestral",
+    periodicidadTexto: "Trimestral",
+    unidad: "N°",
+    esEstrategico: false
   }
 ];
