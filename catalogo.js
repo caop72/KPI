@@ -4639,121 +4639,190 @@ const CATALOGO = [
     "esEstrategico": false,
     "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
   },
-  // =========================================================================
+// =========================================================================
   // #region CONSULTORÍA JURÍDICA
   // =========================================================================
   {
-    codigo: "JUR-001",
+    paso: 1,
+    codigo: "OPV-JUR-001",
     nombre: "Tasa de cumplimiento regulatorio (UPU y ente nacional)",
     familia: "Cumplimiento Normativo y Regulación Postal",
-    direccionBase: "CONSULTORÍA JURÍDICA",
-    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    direccionBase: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    corresponsables: [],
+    direccionesReportantes: [
+      "DIRECCIÓN DE CONSULTORÍA JURÍDICA"
+    ],
+    esMultidireccion: false,
     perBase: "Mensual",
     periodicidadTexto: "Mensual",
     unidad: "%",
+    reglaConsolidacion: "Reporte directo de consultoría jurídica",
     esEstrategico: true
   },
   {
-    codigo: "JUR-002",
+    paso: 1,
+    codigo: "OPV-JUR-002",
     nombre: "Porcentaje de auditorías regulatorias aprobadas sin hallazgos",
     familia: "Cumplimiento Normativo y Regulación Postal",
-    direccionBase: "CONSULTORÍA JURÍDICA",
-    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    direccionBase: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    corresponsables: [],
+    direccionesReportantes: [
+      "DIRECCIÓN DE CONSULTORÍA JURÍDICA"
+    ],
+    esMultidireccion: false,
     perBase: "Trimestral",
     periodicidadTexto: "Trimestral",
     unidad: "%",
+    reglaConsolidacion: "Reporte directo de consultoría jurídica",
     esEstrategico: false
   },
   {
-    codigo: "JUR-003",
+    paso: 1,
+    codigo: "OPV-JUR-003",
     nombre: "Tiempo medio de ciclo de revisión de contratos",
     familia: "Gestión Contractual y Adquisiciones",
-    direccionBase: "CONSULTORÍA JURÍDICA",
-    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    direccionBase: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    corresponsables: [],
+    direccionesReportantes: [
+      "DIRECCIÓN DE CONSULTORÍA JURÍDICA"
+    ],
+    esMultidireccion: false,
     perBase: "Mensual",
     periodicidadTexto: "Mensual",
     unidad: "Días",
+    reglaConsolidacion: "Reporte directo de consultoría jurídica",
     esEstrategico: false
   },
   {
-    codigo: "JUR-004",
+    paso: 1,
+    codigo: "OPV-JUR-004",
     nombre: "Tasa de renovaciones contractuales a tiempo",
     familia: "Gestión Contractual y Adquisiciones",
-    direccionBase: "CONSULTORÍA JURÍDICA",
-    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    direccionBase: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    corresponsables: [],
+    direccionesReportantes: [
+      "DIRECCIÓN DE CONSULTORÍA JURÍDICA"
+    ],
+    esMultidireccion: false,
     perBase: "Mensual",
     periodicidadTexto: "Mensual",
     unidad: "%",
+    reglaConsolidacion: "Reporte directo de consultoría jurídica",
     esEstrategico: true
   },
   {
-    codigo: "JUR-005",
+    paso: 1,
+    codigo: "OPV-JUR-005",
     nombre: "Tasa de resolución extrajudicial de conflictos",
     familia: "Litigios, Reclamaciones e Indemnizaciones",
-    direccionBase: "CONSULTORÍA JURÍDICA",
-    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    direccionBase: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    corresponsables: [],
+    direccionesReportantes: [
+      "DIRECCIÓN DE CONSULTORÍA JURÍDICA"
+    ],
+    esMultidireccion: false,
     perBase: "Mensual",
     periodicidadTexto: "Mensual",
     unidad: "%",
+    reglaConsolidacion: "Reporte directo de consultoría jurídica",
     esEstrategico: false
   },
   {
-    codigo: "JUR-006",
+    paso: 1,
+    codigo: "OPV-JUR-006",
     nombre: "Tasa de éxito en litigios (judiciales y administrativos)",
     familia: "Litigios, Reclamaciones e Indemnizaciones",
-    direccionBase: "CONSULTORÍA JURÍDICA",
-    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    direccionBase: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    corresponsables: [],
+    direccionesReportantes: [
+      "DIRECCIÓN DE CONSULTORÍA JURÍDICA"
+    ],
+    esMultidireccion: false,
     perBase: "Trimestral",
     periodicidadTexto: "Trimestral",
     unidad: "%",
+    reglaConsolidacion: "Reporte directo de consultoría jurídica",
     esEstrategico: true
   },
   {
-    codigo: "JUR-007",
+    paso: 1,
+    codigo: "OPV-JUR-007",
     nombre: "Índice de recuperación de cartera y daños",
     familia: "Litigios, Reclamaciones e Indemnizaciones",
-    direccionBase: "CONSULTORÍA JURÍDICA",
-    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    direccionBase: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    corresponsables: [],
+    direccionesReportantes: [
+      "DIRECCIÓN DE CONSULTORÍA JURÍDICA"
+    ],
+    esMultidireccion: false,
     perBase: "Trimestral",
     periodicidadTexto: "Trimestral",
     unidad: "%",
+    reglaConsolidacion: "Reporte directo de consultoría jurídica",
     esEstrategico: false
   },
   {
-    codigo: "JUR-008",
+    paso: 1,
+    codigo: "OPV-JUR-008",
     nombre: "Tasa de cumplimiento de acuerdos de nivel de servicio (SLA)",
     familia: "Operación Interna y Eficiencia de la Consultoría",
-    direccionBase: "CONSULTORÍA JURÍDICA",
-    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    direccionBase: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    corresponsables: [],
+    direccionesReportantes: [
+      "DIRECCIÓN DE CONSULTORÍA JURÍDICA"
+    ],
+    esMultidireccion: false,
     perBase: "Mensual",
     periodicidadTexto: "Mensual",
     unidad: "%",
+    reglaConsolidacion: "Reporte directo de consultoría jurídica",
     esEstrategico: false
   },
   {
-    codigo: "JUR-009",
+    paso: 1,
+    codigo: "OPV-JUR-009",
     nombre: "Porcentaje de mitigación de riesgos legales críticos",
     familia: "Gestión Presupuestaria, Riesgos y Propiedad Intelectual",
-    direccionBase: "CONSULTORÍA JURÍDICA",
-    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    direccionBase: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    corresponsables: [],
+    direccionesReportantes: [
+      "DIRECCIÓN DE CONSULTORÍA JURÍDICA"
+    ],
+    esMultidireccion: false,
     perBase: "Trimestral",
     periodicidadTexto: "Trimestral",
     unidad: "%",
+    reglaConsolidacion: "Reporte directo de consultoría jurídica",
     esEstrategico: true
   },
   {
-    codigo: "JUR-010",
+    paso: 1,
+    codigo: "OPV-JUR-010",
     nombre: "Tasa de protección de activos intangibles",
     familia: "Gestión Presupuestaria, Riesgos y Propiedad Intelectual",
-    direccionBase: "CONSULTORÍA JURÍDICA",
-    responsablePrincipal: "CONSULTORÍA JURÍDICA",
+    direccionBase: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    responsablePrincipal: "DIRECCIÓN DE CONSULTORÍA JURÍDICA",
+    corresponsables: [],
+    direccionesReportantes: [
+      "DIRECCIÓN DE CONSULTORÍA JURÍDICA"
+    ],
+    esMultidireccion: false,
     perBase: "Semestral",
     periodicidadTexto: "Semestral",
     unidad: "%",
+    reglaConsolidacion: "Reporte directo de consultoría jurídica",
     esEstrategico: false
   },
-  // #endregion
-
+  
   // =========================================================================
   // #region DIRECCIÓN DE GESTIÓN COMUNICACIONAL
   // =========================================================================
