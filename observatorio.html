@@ -1346,21 +1346,21 @@
     }
 
     function obtenerDireccionesCanonicas() {
-      const mapa = new Map();
-      const rawBaseDirs = (typeof window !== "undefined") ? window.DIRECCIONES_OFICIALES_IPOSTEL : null;
-      const baseDirs = Array.isArray(rawBaseDirs) ? rawBaseDirs : [];
+  const mapa = new Map();
+  const rawBaseDirs = (typeof window !== "undefined") ? window.DIRECCIONES_OFICIALES_IPOSTEL : null;
+  const baseDirs = Array.isArray(rawBaseDirs) ? rawBaseDirs : [];
 
-      [...baseDirs, ...corteActual.map(x => x.direccionAsignada)].forEach(raw => {
-        const limpia = String(raw || "").trim().replace(/\s+/g, " ");
-        if (!limpia || limpia === "Sin Asignación") return;
-        const clave = norm(limpia);
-        if (!mapa.has(clave)) {
-          mapa.set(clave, limpia);
-        }
-      });
-
-      return [...mapa.values()].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+  [...baseDirs, ...corteActual.map(x => x.direccionAsignada)].forEach(raw => {
+    const limpia = String(raw || "").trim().replace(/\s+/g, " ").toUpperCase();
+    if (!limpia || limpia === "SIN ASIGNACIÓN") return;
+    const clave = norm(limpia);
+    if (!mapa.has(clave)) {
+      mapa.set(clave, limpia);
     }
+  });
+
+  return [...mapa.values()].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+}
 
     function poblarFiltrosGenerales() {
       const dirs = obtenerDireccionesCanonicas();
@@ -2166,137 +2166,136 @@ function renderizarDiagnosticoDirecciones() {
     // SECCIÓN 5 — PESTAÑA 3: GOBIERNO DEL DATO Y MATRIZ 2x2
     // =========================================================================
     function esDireccionOficialValida(valor) {
-      const texto = String(valor || "").trim().replace(/\s+/g, " ");
-      if (!texto || texto === "Sin Asignación") return false;
-      if (/^ipostel_dir_/i.test(texto) || texto.includes("/")) return false;
-      const n = norm(texto);
-      if (n.includes("despacho") || n.includes("auditoria")) return false;
-      return true;
-    }
+  const texto = String(valor || "").trim().replace(/\s+/g, " ").toUpperCase();
+  if (!texto || texto === "SIN ASIGNACIÓN") return false;
+  if (/^IPOSTEL_DIR_/i.test(texto) || texto.includes("/")) return false;
+  const n = norm(texto);
+  if (n.includes("despacho") || n.includes("auditoria")) return false;
+  return true;
+}
 
     function obtenerEvaluacionesConDireccionesOficiales(fFam) {
-      const rawBaseDirsGob = (typeof window !== "undefined") ? window.DIRECCIONES_OFICIALES_IPOSTEL : null;
-      const baseDirs = Array.isArray(rawBaseDirsGob)
-        ? rawBaseDirsGob.filter(esDireccionOficialValida)
-        : [];
+  const rawBaseDirsGob = (typeof window !== "undefined") ? window.DIRECCIONES_OFICIALES_IPOSTEL : null;
+  const baseDirs = Array.isArray(rawBaseDirsGob)
+    ? rawBaseDirsGob.filter(esDireccionOficialValida).map(d => String(d).trim().replace(/\s+/g, " ").toUpperCase()) // ←
+    : [];
 
-      const rawEvaluaciones = typeof obtenerEvaluacionesGobernanza === "function"
-        ? (obtenerEvaluacionesGobernanza(fFam) || [])
-        : [];
+  const rawEvaluaciones = typeof obtenerEvaluacionesGobernanza === "function"
+    ? (obtenerEvaluacionesGobernanza(fFam) || [])
+    : [];
 
-      const mapaEvaluaciones = new Map();
-      rawEvaluaciones.forEach(ev => {
-        const dirLimpia = String(ev?.direccion || "").trim().replace(/\s+/g, " ");
-        if (!esDireccionOficialValida(dirLimpia)) return;
-        const clave = norm(dirLimpia);
-        if (!mapaEvaluaciones.has(clave)) {
-          mapaEvaluaciones.set(clave, { ...ev, direccion: dirLimpia });
-        }
-      });
-
-      const todasLasClaves = new Set([
-        ...baseDirs.map(d => norm(d)),
-        ...mapaEvaluaciones.keys()
-      ]);
-
-      const mapaCanonico = new Map();
-      baseDirs.forEach(d => mapaCanonico.set(norm(d), d.trim().replace(/\s+/g, " ")));
-      mapaEvaluaciones.forEach((ev, clave) => {
-        if (!mapaCanonico.has(clave)) mapaCanonico.set(clave, ev.direccion);
-      });
-
-      return [...todasLasClaves].map(clave => {
-        const existente = mapaEvaluaciones.get(clave);
-        if (existente) return existente;
-
-        const nombreDir = mapaCanonico.get(clave);
-        return {
-          direccion: nombreDir,
-          promCump: 0,
-          deltaProm: 0,
-          vCount: 0,
-          aCount: 0,
-          rCount: 0,
-          gCount: 0,
-          oportunidad: 0,
-          completitud: 0,
-          validezTraz: 0,
-          icd: 0,
-          cuadrante: "DOBLE_FALLA",
-          etiquetaCuadrante: "Doble falla",
-          badgeCuadrante: "danger"
-        };
-      });
+  const mapaEvaluaciones = new Map();
+  rawEvaluaciones.forEach(ev => {
+    const dirLimpia = String(ev?.direccion || "").trim().replace(/\s+/g, " ").toUpperCase(); // ←
+    if (!esDireccionOficialValida(dirLimpia)) return;
+    const clave = norm(dirLimpia);
+    if (!mapaEvaluaciones.has(clave)) {
+      mapaEvaluaciones.set(clave, { ...ev, direccion: dirLimpia });
     }
+  });
 
+  const todasLasClaves = new Set([
+    ...baseDirs.map(d => norm(d)),
+    ...mapaEvaluaciones.keys()
+  ]);
+
+  const mapaCanonico = new Map();
+  baseDirs.forEach(d => mapaCanonico.set(norm(d), d.trim().replace(/\s+/g, " ").toUpperCase()));
+  mapaEvaluaciones.forEach((ev, clave) => {
+    if (!mapaCanonico.has(clave)) mapaCanonico.set(clave, ev.direccion);
+  });
+
+  return [...todasLasClaves].map(clave => {
+    const existente = mapaEvaluaciones.get(clave);
+    if (existente) return existente;
+
+    const nombreDir = mapaCanonico.get(clave);
+    return {
+      direccion: nombreDir,
+      promCump: 0,
+      deltaProm: 0,
+      vCount: 0,
+      aCount: 0,
+      rCount: 0,
+      gCount: 0,
+      oportunidad: 0,
+      completitud: 0,
+      validezTraz: 0,
+      icd: 0,
+      cuadrante: "DOBLE_FALLA",
+      etiquetaCuadrante: "Doble falla",
+      badgeCuadrante: "danger"
+    };
+  });
+}
     function renderizarGobernanzaYMatriz() {
-      const fFam = document.getElementById("fGobFamilia")?.value || "TODAS";
-      const fCuad = document.getElementById("fGobCuadrante")?.value || "TODOS";
-      const mapaUnico = new Map();
-      obtenerEvaluacionesConDireccionesOficiales(fFam).forEach(ev => {
-        const limpia = String(ev?.direccion || "").trim().replace(/\s+/g, " ");
-        const clave = norm(limpia);
-        if (clave && !mapaUnico.has(clave)) {
-          mapaUnico.set(clave, { ...ev, direccion: limpia });
-        }
-      });
-      const evaluaciones = [...mapaUnico.values()];
-
-      const compList = evaluaciones.filter(e => e.cuadrante === "COMPETENTE");
-      const riesList = evaluaciones.filter(e => e.cuadrante === "RIESGO_OCULTO");
-      const fallList = evaluaciones.filter(e => e.cuadrante === "FALLA_OPERATIVA");
-      const doblList = evaluaciones.filter(e => e.cuadrante === "DOBLE_FALLA");
-
-      document.getElementById("cntQuadCompetente").textContent = compList.length;
-      document.getElementById("cntQuadRiesgo").textContent = riesList.length;
-      document.getElementById("cntQuadFallaOp").textContent = fallList.length;
-      document.getElementById("cntQuadDobleFalla").textContent = doblList.length;
-      document.getElementById("badgeAlertaDobleFalla").textContent = `${doblList.length} Dobles Fallas · ${riesList.length} Riesgos Ocultos`;
-
-      document.getElementById("listQuadCompetente").textContent = compList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
-      document.getElementById("listQuadRiesgo").textContent = riesList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
-      document.getElementById("listQuadFallaOp").textContent = fallList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
-      document.getElementById("listQuadDobleFalla").textContent = doblList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
-
-      const filtradas = evaluaciones
-        .filter(e => fCuad === "TODOS" || e.cuadrante === fCuad)
-        .sort((a, b) => (((b.promCump || 0) * 0.5) + ((b.icd || 0) * 0.5)) - (((a.promCump || 0) * 0.5) + ((a.icd || 0) * 0.5)));
-
-      const contadorRanking = document.getElementById("contadorRankingGob");
-      if (contadorRanking) {
-        contadorRanking.textContent = `${filtradas.length} direcciones`;
-      }
-
-      const tbody = document.getElementById("tablaRankingGobernanza");
-      tbody.innerHTML = filtradas.map((ev, i) => {
-        const delta = Number(ev.deltaProm || 0);
-        const tendHtml = delta >= 0
-          ? `<span class="text-success small fw-semibold">▲ +${delta}</span>`
-          : `<span class="text-danger small fw-semibold">▼ ${delta}</span>`;
-        return `
-          <tr>
-            <td class="fw-bold">${i + 1}</td>
-            <td class="fw-bold small" style="color: var(--ipostel-azul);">${ev.direccion}</td>
-            <td class="small">
-              <span class="badge bg-success">${ev.vCount || 0}</span>
-              <span class="badge bg-warning text-dark">${ev.aCount || 0}</span>
-              <span class="badge bg-danger">${ev.rCount || 0}</span>
-              <span class="badge bg-secondary">${ev.gCount || 0}</span>
-            </td>
-            <td>${tendHtml}</td>
-            <td class="small">${ev.oportunidad || 0}%</td>
-            <td class="small">${ev.completitud || 0}%</td>
-            <td class="small">${ev.validezTraz || 0}%</td>
-            <td class="small fw-bold">${ev.icd || 0}</td>
-            <td><span class="badge bg-${ev.badgeCuadrante || "danger"} ${ev.cuadrante === "RIESGO_OCULTO" ? "text-dark" : ""}">${ev.etiquetaCuadrante || "Doble falla"}</span></td>
-          </tr>
-        `;
-      }).join("");
-
-      if (typeof renderizarPerfilDireccion === "function") {
-        renderizarPerfilDireccion();
-      }
+  const fFam = document.getElementById("fGobFamilia")?.value || "TODAS";
+  const fCuad = document.getElementById("fGobCuadrante")?.value || "TODOS";
+  const mapaUnico = new Map();
+  obtenerEvaluacionesConDireccionesOficiales(fFam).forEach(ev => {
+    const limpia = String(ev?.direccion || "").trim().replace(/\s+/g, " ").toUpperCase(); // ←
+    const clave = norm(limpia);
+    if (clave && !mapaUnico.has(clave)) {
+      mapaUnico.set(clave, { ...ev, direccion: limpia });
     }
+  });
+  const evaluaciones = [...mapaUnico.values()];
+
+  const compList = evaluaciones.filter(e => e.cuadrante === "COMPETENTE");
+  const riesList = evaluaciones.filter(e => e.cuadrante === "RIESGO_OCULTO");
+  const fallList = evaluaciones.filter(e => e.cuadrante === "FALLA_OPERATIVA");
+  const doblList = evaluaciones.filter(e => e.cuadrante === "DOBLE_FALLA");
+
+  document.getElementById("cntQuadCompetente").textContent = compList.length;
+  document.getElementById("cntQuadRiesgo").textContent = riesList.length;
+  document.getElementById("cntQuadFallaOp").textContent = fallList.length;
+  document.getElementById("cntQuadDobleFalla").textContent = doblList.length;
+  document.getElementById("badgeAlertaDobleFalla").textContent = `${doblList.length} Dobles Fallas · ${riesList.length} Riesgos Ocultos`;
+
+  document.getElementById("listQuadCompetente").textContent = compList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
+  document.getElementById("listQuadRiesgo").textContent = riesList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
+  document.getElementById("listQuadFallaOp").textContent = fallList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
+  document.getElementById("listQuadDobleFalla").textContent = doblList.map(x => x.direccion).join(" · ") || "Ninguna en corte actual";
+
+  const filtradas = evaluaciones
+    .filter(e => fCuad === "TODOS" || e.cuadrante === fCuad)
+    .sort((a, b) => (((b.promCump || 0) * 0.5) + ((b.icd || 0) * 0.5)) - (((a.promCump || 0) * 0.5) + ((a.icd || 0) * 0.5)));
+
+  const contadorRanking = document.getElementById("contadorRankingGob");
+  if (contadorRanking) {
+    contadorRanking.textContent = `${filtradas.length} direcciones`;
+  }
+
+  const tbody = document.getElementById("tablaRankingGobernanza");
+  tbody.innerHTML = filtradas.map((ev, i) => {
+    const delta = Number(ev.deltaProm || 0);
+    const tendHtml = delta >= 0
+      ? `<span class="text-success small fw-semibold">▲ +${delta}</span>`
+      : `<span class="text-danger small fw-semibold">▼ ${delta}</span>`;
+    return `
+      <tr>
+        <td class="fw-bold">${i + 1}</td>
+        <td class="fw-bold small" style="color: var(--ipostel-azul);">${ev.direccion}</td>
+        <td class="small">
+          <span class="badge bg-success">${ev.vCount || 0}</span>
+          <span class="badge bg-warning text-dark">${ev.aCount || 0}</span>
+          <span class="badge bg-danger">${ev.rCount || 0}</span>
+          <span class="badge bg-secondary">${ev.gCount || 0}</span>
+        </td>
+        <td>${tendHtml}</td>
+        <td class="small">${ev.oportunidad || 0}%</td>
+        <td class="small">${ev.completitud || 0}%</td>
+        <td class="small">${ev.validezTraz || 0}%</td>
+        <td class="small fw-bold">${ev.icd || 0}</td>
+        <td><span class="badge bg-${ev.badgeCuadrante || "danger"} ${ev.cuadrante === "RIESGO_OCULTO" ? "text-dark" : ""}">${ev.etiquetaCuadrante || "Doble falla"}</span></td>
+      </tr>
+    `;
+  }).join("");
+
+  if (typeof renderizarPerfilDireccion === "function") {
+    renderizarPerfilDireccion();
+  }
+}
     function guardarCompromisoDireccion() {
       const dir = document.getElementById("fGobPerfilDir")?.value;
       const texto = (document.getElementById("txtCompromisoDir")?.value || "").trim();
