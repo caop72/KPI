@@ -1347,9 +1347,8 @@
 
     function obtenerDireccionesCanonicas() {
       const mapa = new Map();
-      const baseDirs = (typeof window !== "undefined" && Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL))
-        ? window.DIRECCIONES_OFICIALES_IPOSTEL
-        : [];
+      const rawBaseDirs = (typeof window !== "undefined") ? window.DIRECCIONES_OFICIALES_IPOSTEL : null;
+      const baseDirs = Array.isArray(rawBaseDirs) ? rawBaseDirs : [];
 
       [...baseDirs, ...corteActual.map(x => x.direccionAsignada)].forEach(raw => {
         const limpia = String(raw || "").trim().replace(/\s+/g, " ");
@@ -2176,8 +2175,9 @@ function renderizarDiagnosticoDirecciones() {
     }
 
     function obtenerEvaluacionesConDireccionesOficiales(fFam) {
-      const baseDirs = Array.isArray((typeof window !== "undefined" && Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL)) ? window.DIRECCIONES_OFICIALES_IPOSTEL : [])
-        ? window.DIRECCIONES_OFICIALES_IPOSTEL.filter(esDireccionOficialValida)
+      const rawBaseDirsGob = (typeof window !== "undefined") ? window.DIRECCIONES_OFICIALES_IPOSTEL : null;
+      const baseDirs = Array.isArray(rawBaseDirsGob)
+        ? rawBaseDirsGob.filter(esDireccionOficialValida)
         : [];
 
       const rawEvaluaciones = typeof obtenerEvaluacionesGobernanza === "function"
