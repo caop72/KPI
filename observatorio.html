@@ -1994,17 +1994,17 @@ function renderizarDiagnosticoDirecciones() {
       const baseDirs = Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL) ? window.DIRECCIONES_OFICIALES_IPOSTEL : [];
 
       const mapaCanonicoDirs = new Map();
-      [
-        ...baseDirs,
-        ...corteActual.map(x => x.direccionAsignada).filter(esDireccionValida),
-        ...Object.keys(porDireccion).filter(esDireccionValida)
-      ].forEach(rawDir => {
-        const limpia = String(rawDir || "").trim().replace(/\s+/g, " ");
-        const clave = norm(limpia);
-        if (clave && !mapaCanonicoDirs.has(clave)) {
-          mapaCanonicoDirs.set(clave, limpia);
-        }
-      });
+[
+  ...baseDirs,
+  ...corteActual.map(x => x.direccionAsignada).filter(esDireccionValida),
+  ...Object.keys(porDireccion).filter(esDireccionValida)
+].forEach(rawDir => {
+  const limpia = String(rawDir || "").trim().replace(/\s+/g, " ").toUpperCase(); // ← .toUpperCase() aquí
+  const clave = norm(limpia);
+  if (clave && !mapaCanonicoDirs.has(clave)) {
+    mapaCanonicoDirs.set(clave, limpia);
+  }
+});
 
       const nombresDirs = [...mapaCanonicoDirs.values()].sort((a, b) =>
         a.localeCompare(b, "es", { sensitivity: "base" })
