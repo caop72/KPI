@@ -1353,6 +1353,22 @@
 
   return [...new Set([...famsCatalogo, ...famsCustom])];
 }
+    function obtenerDireccionesCanonicas() {
+  const mapa = new Map();
+  const rawBaseDirs = (typeof window !== "undefined") ? window.DIRECCIONES_OFICIALES_IPOSTEL : null;
+  const baseDirs = Array.isArray(rawBaseDirs) ? rawBaseDirs : [];
+
+  [...baseDirs, ...corteActual.map(x => x && x.direccionAsignada)].forEach(raw => {
+    const limpia = String(raw || "").trim().replace(/\s+/g, " ").toUpperCase();
+    if (!limpia || limpia === "SIN ASIGNACIÓN" || limpia === "SIN ASIGNACION") return;
+    const clave = norm(limpia);
+    if (!mapa.has(clave)) {
+      mapa.set(clave, limpia);
+    }
+  });
+
+  return [...mapa.values()].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+}
     function poblarFiltrosGenerales() {
       const dirs = obtenerDireccionesCanonicas();
       const fams = obtenerTodasLasFamilias();
