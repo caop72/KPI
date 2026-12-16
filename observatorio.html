@@ -1347,7 +1347,7 @@
 
     function obtenerDireccionesCanonicas() {
       const mapa = new Map();
-      const baseDirs = Array.isArray((typeof window !== "undefined" && Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL)) ? window.DIRECCIONES_OFICIALES_IPOSTEL : [])
+      const baseDirs = (typeof window !== "undefined" && Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL))
         ? window.DIRECCIONES_OFICIALES_IPOSTEL
         : [];
 
