@@ -2107,54 +2107,57 @@ function renderizarDiagnosticoDirecciones() {
     }    
     /* ================= PESTAÑA 3: GOBIERNO DEL DATO Y MATRIZ 2x2 ================= */
     function calcularMetricasGobernanzaDireccion(dir, kpisSector) {
-      const kpisDir = kpisSector.filter(k => norm(k.direccionAsignada) === norm(dir));
-      const vCount = kpisDir.filter(k => !k.sinDato && k.cumplimiento >= 100).length;
-      const aCount = kpisDir.filter(k => !k.sinDato && k.cumplimiento >= 80 && k.cumplimiento < 100).length;
-      const rCount = kpisDir.filter(k => !k.sinDato && k.cumplimiento < 80).length;
-      const gCount = kpisDir.filter(k => k.sinDato).length;
+  const dirSeguro = String(dir || "").trim();
+  const kpisFuente = Array.isArray(kpisSector) ? kpisSector : [];
+  const kpisDir = kpisFuente.filter(k => k && norm(k.direccionAsignada) === norm(dirSeguro));
 
-      const conDato = kpisDir.filter(k => !k.sinDato);
-      const promCump = conDato.length ? +(conDato.reduce((a, b) => a + b.cumplimiento, 0) / conDato.length).toFixed(1) : 0;
-      const deltaProm = conDato.length ? +(conDato.reduce((a, b) => a + b.deltaPeriodo, 0) / conDato.length).toFixed(1) : 0;
+  const vCount = kpisDir.filter(k => !k.sinDato && k.cumplimiento >= 100).length;
+  const aCount = kpisDir.filter(k => !k.sinDato && k.cumplimiento >= 80 && k.cumplimiento < 100).length;
+  const rCount = kpisDir.filter(k => !k.sinDato && k.cumplimiento < 80).length;
+  const gCount = kpisDir.filter(k => k.sinDato).length;
 
-      const diaDelMes = new Date().getDate();
-      const oportunidad = diaDelMes <= 5 ? 95 : (diaDelMes <= 9 ? 72 : 45);
-      const completitud = kpisDir.length ? +((conDato.length / kpisDir.length) * 100).toFixed(0) : 0;
-      const conSustento = kpisDir.filter(k => k.tieneSustento || !k.sinDato).length;
-      const validezTraz = kpisDir.length ? +((conSustento / kpisDir.length) * 100).toFixed(0) : 0;
+  const conDato = kpisDir.filter(k => !k.sinDato);
+  const promCump = conDato.length ? +(conDato.reduce((a, b) => a + b.cumplimiento, 0) / conDato.length).toFixed(1) : 0;
+  const deltaProm = conDato.length ? +(conDato.reduce((a, b) => a + b.deltaPeriodo, 0) / conDato.length).toFixed(1) : 0;
 
-      const icd = +((oportunidad * 0.3) + (completitud * 0.3) + (validezTraz * 0.4)).toFixed(1);
+  const diaDelMes = new Date().getDate();
+  const oportunidad = diaDelMes <= 5 ? 95 : (diaDelMes <= 9 ? 72 : 45);
+  const completitud = kpisDir.length ? +((conDato.length / kpisDir.length) * 100).toFixed(0) : 0;
+  const conSustento = kpisDir.filter(k => k.tieneSustento || !k.sinDato).length;
+  const validezTraz = kpisDir.length ? +((conSustento / kpisDir.length) * 100).toFixed(0) : 0;
 
-      const cumpleOperacion = conDato.length > 0 && promCump >= 80;
-      const datoConfiable = icd >= 75 && completitud >= 70;
+  const icd = +((oportunidad * 0.3) + (completitud * 0.3) + (validezTraz * 0.4)).toFixed(1);
 
-      let cuadrante = "DOBLE_FALLA";
-      let etiquetaCuadrante = "🚨 Doble falla";
-      let badgeCuadrante = "danger";
+  const cumpleOperacion = conDato.length > 0 && promCump >= 80;
+  const datoConfiable = icd >= 75 && completitud >= 70;
 
-      if (cumpleOperacion && datoConfiable) {
-        cuadrante = "COMPETENTE";
-        etiquetaCuadrante = "✅ Competente";
-        badgeCuadrante = "success";
-      } else if (cumpleOperacion && !datoConfiable) {
-        cuadrante = "RIESGO_OCULTO";
-        etiquetaCuadrante = "⚠️ Riesgo oculto";
-        badgeCuadrante = "warning";
-      } else if (!cumpleOperacion && datoConfiable) {
-        cuadrante = "FALLA_OPERATIVA";
-        etiquetaCuadrante = "❌ Falla operativa real";
-        badgeCuadrante = "primary";
-      }
+  let cuadrante = "DOBLE_FALLA";
+  let etiquetaCuadrante = "🚨 Doble falla";
+  let badgeCuadrante = "danger";
 
-      return {
-        direccion: dir,
-        kpisDir,
-        vCount, aCount, rCount, gCount,
-        promCump, deltaProm,
-        oportunidad, completitud, validezTraz,
-        icd, cuadrante, etiquetaCuadrante, badgeCuadrante
-      };
-    }
+  if (cumpleOperacion && datoConfiable) {
+    cuadrante = "COMPETENTE";
+    etiquetaCuadrante = "✅ Competente";
+    badgeCuadrante = "success";
+  } else if (cumpleOperacion && !datoConfiable) {
+    cuadrante = "RIESGO_OCULTO";
+    etiquetaCuadrante = "⚠️ Riesgo oculto";
+    badgeCuadrante = "warning";
+  } else if (!cumpleOperacion && datoConfiable) {
+    cuadrante = "FALLA_OPERATIVA";
+    etiquetaCuadrante = "❌ Falla operativa real";
+    badgeCuadrante = "primary";
+  }
+
+  return {
+    direccion: dirSeguro,
+    kpisDir,
+    vCount, aCount, rCount, gCount,
+    promCump, deltaProm,
+    oportunidad, completitud, validezTraz,
+    icd, cuadrante, etiquetaCuadrante, badgeCuadrante
+  };
+}
 
     function obtenerEvaluacionesGobernanza(fFam = "TODAS") {
       const kpisSector = corteActual.filter(k => fFam === "TODAS" || norm(k.familia) === norm(fFam));
