@@ -2159,11 +2159,16 @@ function renderizarDiagnosticoDirecciones() {
   };
 }
 
-    function obtenerEvaluacionesGobernanza(fFam = "TODAS") {
-      const kpisSector = corteActual.filter(k => fFam === "TODAS" || norm(k.familia) === norm(fFam));
-      const dirs = [...new Set(corteActual.map(x => x.direccionAsignada).filter(d => d && d !== "Sin Asignación"))].sort();
-      return dirs.map(d => calcularMetricasGobernanzaDireccion(d, kpisSector));
-    }
+   function obtenerEvaluacionesGobernanza(fFam = "TODAS") {
+  const corteSeguro = Array.isArray(corteActual) ? corteActual : [];
+  const kpisSector = corteSeguro.filter(k => k && (fFam === "TODAS" || norm(k.familia) === norm(fFam)));
+  const dirs = [...new Set(
+    corteSeguro
+      .map(x => x && x.direccionAsignada)
+      .filter(d => d && d !== "Sin Asignación")
+  )].sort();
+  return dirs.map(d => calcularMetricasGobernanzaDireccion(d, kpisSector));
+}
 
 // =========================================================================
     // SECCIÓN 5 — PESTAÑA 3: GOBIERNO DEL DATO Y MATRIZ 2x2
@@ -2316,36 +2321,43 @@ function renderizarDiagnosticoDirecciones() {
     }
 
     function renderizarPerfilDireccion() {
-      const dir = document.getElementById("fGobPerfilDir")?.value;
-      if (!dir) return;
-      const fFam = document.getElementById("fGobFamilia")?.value || "TODAS";
-      const kpisSector = corteActual.filter(k => fFam === "TODAS" || norm(k.familia) === norm(fFam));
-      const met = calcularMetricasGobernanzaDireccion(dir, kpisSector);
+  const dir = document.getElementById("fGobPerfilDir")?.value;
+  if (!dir) return;
+  const fFam = document.getElementById("fGobFamilia")?.value || "TODAS";
+  const corteSeguro = Array.isArray(corteActual) ? corteActual : [];
+  const kpisSector = corteSeguro.filter(k => k && (fFam === "TODAS" || norm(k.familia) === norm(fFam)));
+  const met = calcularMetricasGobernanzaDireccion(dir, kpisSector);
 
-      document.getElementById("subtituloPerfilDir").textContent = `${dir} · ${met.etiquetaCuadrante} · Cumplimiento promedio: ${met.promCump}%`;
-      document.getElementById("badgeIcdPerfilDir").textContent = `ICD: ${met.icd} (Op ${met.oportunidad}% · Comp ${met.completitud}% · Val ${met.validezTraz}%)`;
+  const elSub = document.getElementById("subtituloPerfilDir");
+  const elBadge = document.getElementById("badgeIcdPerfilDir");
+  if (elSub) elSub.textContent = `${dir} · ${met.etiquetaCuadrante} · Cumplimiento promedio: ${met.promCump}%`;
+  if (elBadge) elBadge.textContent = `ICD: ${met.icd} (Op ${met.oportunidad}% · Comp ${met.completitud}% · Val ${met.validezTraz}%)`;
 
-      const tbody = document.getElementById("tablaPerfilKpisDir");
-      tbody.innerHTML = met.kpisDir.slice(0, 12).map(k => {
-        const rag = obtenerRagKpi(k);
-        return `
-          <tr>
-            <td><span class="codigo-pill">${k.codigo}</span></td>
-            <td class="small fw-semibold">${k.nombre}</td>
-            <td><span class="badge bg-${rag.badge}">${rag.texto}</span></td>
-            <td class="small">${k.sinDato ? "—" : k.valor} / ${k.meta}</td>
-            <td class="small">${k.sinDato ? "Sin dato" : (k.deltaPeriodo >= 0 ? "+" + k.deltaPeriodo : k.deltaPeriodo) + " pts"}</td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="5" class="text-center text-muted small">Sin KPIs en esta familia.</td></tr>`;
+  const tbody = document.getElementById("tablaPerfilKpisDir");
+  if (tbody) {
+    tbody.innerHTML = met.kpisDir.slice(0, 12).map(k => {
+      const rag = obtenerRagKpi(k);
+      return `
+        <tr>
+          <td><span class="codigo-pill">${k.codigo}</span></td>
+          <td class="small fw-semibold">${k.nombre}</td>
+          <td><span class="badge bg-${rag.badge}">${rag.texto}</span></td>
+          <td class="small">${k.sinDato ? "—" : k.valor} / ${k.meta}</td>
+          <td class="small">${k.sinDato ? "Sin dato" : (k.deltaPeriodo >= 0 ? "+" + k.deltaPeriodo : k.deltaPeriodo) + " pts"}</td>
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="5" class="text-center text-muted small">Sin KPIs en esta familia.</td></tr>`;
+  }
 
-      const store = leerJsonStorage(OBS_COMPROMISOS_KEY, {});
-      const hist = store[dir] || [];
-      document.getElementById("historialCompromisosDir").innerHTML = hist.length === 0
-        ? `<div>Sin compromisos registrados aún.</div>`
-        : hist.slice(0, 4).map(h => `<div class="border-top pt-1 mt-1"><strong>${h.fecha}:</strong> ${h.texto}</div>`).join("");
-    }
-
+  const store = leerJsonStorage(OBS_COMPROMISOS_KEY, {});
+  const hist = store[dir] || [];
+  const elHist = document.getElementById("historialCompromisosDir");
+  if (elHist) {
+    elHist.innerHTML = hist.length === 0
+      ? `<div>Sin compromisos registrados aún.</div>`
+      : hist.slice(0, 4).map(h => `<div class="border-top pt-1 mt-1"><strong>${h.fecha}:</strong> ${h.texto}</div>`).join("");
+  }
+}
     /* ================= FORMULARIO PDF, SLIDES HTML Y ENVÍO VÍA GMAIL ================= */
     function prepararFormularioEmision() {
       actualizarVistaPreviaEmision();
