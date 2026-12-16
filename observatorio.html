@@ -1340,28 +1340,18 @@
     }
 
     function obtenerTodasLasFamilias() {
-      const famsCatalogo = corteActual.map(x => (x.familia || "").trim()).filter(Boolean);
-      const famsCustom = leerJsonStorage(OBS_CUSTOM_FAMILIAS_KEY, []).map(f => `${f.prefijo} — ${f.nombre}`);
-      return [...new Set([...famsCatalogo, ...famsCustom])];
-    }
+  const esFamiliaResidual = (f) => /^22\.\s*JUR/i.test(String(f || "").trim());
 
-    function obtenerDireccionesCanonicas() {
-  const mapa = new Map();
-  const rawBaseDirs = (typeof window !== "undefined") ? window.DIRECCIONES_OFICIALES_IPOSTEL : null;
-  const baseDirs = Array.isArray(rawBaseDirs) ? rawBaseDirs : [];
+  const famsCatalogo = (Array.isArray(corteActual) ? corteActual : [])
+    .map(x => (x && x.familia ? String(x.familia).trim() : ""))
+    .filter(f => f && !esFamiliaResidual(f));
 
-  [...baseDirs, ...corteActual.map(x => x.direccionAsignada)].forEach(raw => {
-    const limpia = String(raw || "").trim().replace(/\s+/g, " ").toUpperCase();
-    if (!limpia || limpia === "SIN ASIGNACIÓN") return;
-    const clave = norm(limpia);
-    if (!mapa.has(clave)) {
-      mapa.set(clave, limpia);
-    }
-  });
+  const famsCustom = leerJsonStorage(OBS_CUSTOM_FAMILIAS_KEY, [])
+    .map(f => `${f.prefijo} — ${f.nombre}`)
+    .filter(f => !esFamiliaResidual(f));
 
-  return [...mapa.values()].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+  return [...new Set([...famsCatalogo, ...famsCustom])];
 }
-
     function poblarFiltrosGenerales() {
       const dirs = obtenerDireccionesCanonicas();
       const fams = obtenerTodasLasFamilias();
