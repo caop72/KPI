@@ -606,21 +606,73 @@
     }
 
    function resolverDireccionSesion() {
-      const sesionDir = (
-        sessionStorage.getItem("direccion") ||
-        sessionStorage.getItem("unidad") ||
-        sessionStorage.getItem("direccionAsignada") ||
-        sessionStorage.getItem("perfil") ||
-        sessionStorage.getItem("area") ||
-        ""
-      ).trim();
+  // 1) Buscar en query params
+  const params = new URLSearchParams(location.search);
+  const candidatos = [
+    params.get("dir"), params.get("direccion"), params.get("unidad"),
+    sessionStorage.getItem("direccion"),
+    sessionStorage.getItem("unidad"),
+    sessionStorage.getItem("direccionAsignada"),
+    sessionStorage.getItem("perfil"),
+    sessionStorage.getItem("area"),
+    localStorage.getItem("direccion"),
+    localStorage.getItem("unidad"),
+    localStorage.getItem("direccionAsignada"),
+    localStorage.getItem("ipostel_direccion_actual")
+  ];
 
-      if (!sesionDir || sesionDir === "Sin Asignación" || sesionDir === "Dirección Asignada") {
-        return "Dirección Asignada";
+  let dirCruda = candidatos.map(v => (v || "").toString().trim()).find(v => v) || "";
+
+  // 2) Si no hay nada, intentar deducir desde el usuario logueado
+  if (!dirCruda) {
+    const userRaw = sessionStorage.getItem("usuario") || localStorage.getItem("usuario") || localStorage.getItem("ipostel_usuario");
+    if (userRaw) {
+      try {
+        const u = JSON.parse(userRaw);
+        dirCruda = (u.direccion || u.unidad || u.area || "").toString().trim();
+      } catch (_) {
+        // si es string plano, ignorar
       }
-
-      return sesionDir;
     }
+  }
+
+  if (!dirCruda || /^sin\s+asignaci[oó]n$/i.test(dirCruda)) {
+    // 3) Fallback visible: no usar el literal "Dirección Asignada"
+    setTimeout(() => {
+      Swal.fire({
+        icon: "warning",
+        title: "Dirección no identificada",
+        html: "Tu sesión no trae una dirección asignada.<br>Vuelve a iniciar sesión o pide al administrador que registre tu dirección.",
+        confirmButtonText: "Volver a iniciar sesión"
+      }).then(() => {
+        sessionStorage.clear();
+        window.location.href = "index.html";
+      });
+    }, 300);
+    return "";
+  }
+
+  // 4) Mapear contra el catálogo y contra DIRECCIONES_OFICIALES_IPOSTEL para obtener el nombre canónico
+  const normalize = (s) => (s || "").toString().trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  const nCrudo = normalize(dirCruda);
+  const posibles = [
+    ...(Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL) ? window.DIRECCIONES_OFICIALES_IPOSTEL : []),
+    ...(typeof CATALOGO !== "undefined" && Array.isArray(CATALOGO) ? CATALOGO.map(k => k.direccionBase) : [])
+  ].filter(Boolean);
+
+  // 4a) Coincidencia exacta (normalizada)
+  let canon = posibles.find(p => normalize(p) === nCrudo);
+
+  // 4b) Coincidencia "contiene" (para casos como "Gestión Operativa" vs "Dirección de Gestión Operativa")
+  if (!canon) {
+    canon = posibles.find(p => normalize(p).includes(nCrudo) || nCrudo.includes(normalize(p)));
+  }
+
+  // 4c) Si nada coincide, devolver lo crudo en mayúsculas para que al menos se vea
+  return canon || dirCruda.toUpperCase();
+}
 
     function formatearResponsable(resp) {
       const pn = (resp?.primerNombre || "").trim();
