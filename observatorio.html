@@ -1334,8 +1334,26 @@
       return [...new Set([...famsCatalogo, ...famsCustom])];
     }
 
+    function obtenerDireccionesCanonicas() {
+      const mapa = new Map();
+      const baseDirs = Array.isArray(typeof DIRECCIONES_OFICIALES_IPOSTEL !== "undefined" ? DIRECCIONES_OFICIALES_IPOSTEL : [])
+        ? DIRECCIONES_OFICIALES_IPOSTEL
+        : [];
+
+      [...baseDirs, ...corteActual.map(x => x.direccionAsignada)].forEach(raw => {
+        const limpia = String(raw || "").trim().replace(/\s+/g, " ");
+        if (!limpia || limpia === "Sin Asignación") return;
+        const clave = norm(limpia);
+        if (!mapa.has(clave)) {
+          mapa.set(clave, limpia);
+        }
+      });
+
+      return [...mapa.values()].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+    }
+
     function poblarFiltrosGenerales() {
-      const dirs = [...new Set(corteActual.map(x => x.direccionAsignada).filter(Boolean))].sort();
+      const dirs = obtenerDireccionesCanonicas();
       const fams = obtenerTodasLasFamilias();
 
       ["fPrincipalDir", "fDiagDir", "fPizarraDir"].forEach(id => {
@@ -1344,7 +1362,9 @@
         const prev = sel.value || "TODAS";
         sel.innerHTML = `<option value="TODAS">Todas las Direcciones</option>` +
           dirs.map(d => `<option value="${d}">${d}</option>`).join("");
-        sel.value = dirs.includes(prev) ? prev : "TODAS";
+        sel.value = dirs.some(d => norm(d) === norm(prev))
+          ? dirs.find(d => norm(d) === norm(prev))
+          : "TODAS";
       });
 
       ["fPrincipalFam", "fDiagFam", "fGobFamilia"].forEach(id => {
@@ -1365,15 +1385,16 @@
 
       const datalist = document.getElementById("listaDireccionesDatalist");
       if (datalist) {
-        datalist.innerHTML = dirs.filter(d => d !== "Sin Asignación").map(d => `<option value="${d}">`).join("");
+        datalist.innerHTML = dirs.map(d => `<option value="${d}">`).join("");
       }
 
       const selPerfil = document.getElementById("fGobPerfilDir");
       if (selPerfil) {
-        const dirsReales = dirs.filter(d => d !== "Sin Asignación");
         const prev = selPerfil.value;
-        selPerfil.innerHTML = dirsReales.map(d => `<option value="${d}">${d}</option>`).join("");
-        if (prev && dirsReales.includes(prev)) selPerfil.value = prev;
+        selPerfil.innerHTML = dirs.map(d => `<option value="${d}">${d}</option>`).join("");
+        if (prev && dirs.some(d => norm(d) === norm(prev))) {
+          selPerfil.value = dirs.find(d => norm(d) === norm(prev));
+        }
       }
 
       const selTl = document.getElementById("selTimelineKpi");
@@ -2202,7 +2223,15 @@ function renderizarDiagnosticoDirecciones() {
     function renderizarGobernanzaYMatriz() {
       const fFam = document.getElementById("fGobFamilia")?.value || "TODAS";
       const fCuad = document.getElementById("fGobCuadrante")?.value || "TODOS";
-      const evaluaciones = obtenerEvaluacionesConDireccionesOficiales(fFam);
+      const mapaUnico = new Map();
+      obtenerEvaluacionesConDireccionesOficiales(fFam).forEach(ev => {
+        const limpia = String(ev?.direccion || "").trim().replace(/\s+/g, " ");
+        const clave = norm(limpia);
+        if (clave && !mapaUnico.has(clave)) {
+          mapaUnico.set(clave, { ...ev, direccion: limpia });
+        }
+      });
+      const evaluaciones = [...mapaUnico.values()];
 
       const compList = evaluaciones.filter(e => e.cuadrante === "COMPETENTE");
       const riesList = evaluaciones.filter(e => e.cuadrante === "RIESGO_OCULTO");
