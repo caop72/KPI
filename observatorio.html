@@ -1985,11 +1985,11 @@ function renderizarDiagnosticoDirecciones() {
       });
 
       const esDireccionValida = valor => {
-        const texto = String(valor || "").trim();
-        if (!texto || texto === "Sin Asignación") return false;
-        if (/^ipostel_dir_/i.test(texto) || texto.includes("/")) return false;
-        return true;
-      };
+  const texto = String(valor || "").trim().replace(/\s+/g, " ").toUpperCase();
+  if (!texto || texto === "SIN ASIGNACIÓN" || texto === "SIN ASIGNACION") return false;
+  if (/^IPOSTEL_DIR_/i.test(texto) || texto.includes("/")) return false;
+  return true;
+};
 
       const baseDirs = Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL) ? window.DIRECCIONES_OFICIALES_IPOSTEL : [];
 
