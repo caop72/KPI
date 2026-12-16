@@ -1,12 +1,14 @@
 /**
  * CATALOGO.JS — Observatorio Estratégico Postal (IPOSTEL)
- * Parte 1 de 6: Cabecera, PERIODICIDADES y 15 KPIs Prioritarios (OPV-EST-01 a OPV-EST-15).
- * Total consolidado al completar las 6 partes: 225 Indicadores (15 KPIs + 210 por familia en 21 familias).
+ * 15 KPI Estratégicos (Paso 0) + 23 Familias de 10 indicadores (Pasos 1..23) = 245 indicadores.
  */
 
 const PERIODICIDADES = ["Mensual", "Trimestral", "Semestral", "Anual"];
 
 const CATALOGO = [
+  // =========================================================================
+  // PASO 0 — KPI Estratégicos (15 indicadores)
+  // =========================================================================
   {
     "paso": 0,
     "familia": "KPI Estratégicos",
@@ -324,6 +326,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Índice compuesto ponderado a partir de variables de red, tráfico, calidad y cobertura"
   },
+  // =========================================================================
+  // PASO 1 — MER — Mercado y estructura (10 indicadores)
+  // =========================================================================
   {
     "paso": 1,
     "familia": "MER — Mercado y estructura",
@@ -506,6 +511,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Cálculo HHI con datos de mercado sectorial"
   },
+  // =========================================================================
+  // PASO 2 — INF — Infraestructura postal (10 indicadores)
+  // =========================================================================
   {
     "paso": 2,
     "familia": "INF — Infraestructura postal",
@@ -695,6 +703,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Capacidad nominal operativa y física instalada"
   },
+  // =========================================================================
+  // PASO 3 — COB — Cobertura y accesibilidad (10 indicadores)
+  // =========================================================================
   {
     "paso": 3,
     "familia": "COB — Cobertura y accesibilidad",
@@ -897,6 +908,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Índice compuesto territorial de accesibilidad"
   },
+  // =========================================================================
+  // PASO 4 — TRA — Tráfico postal (10 indicadores)
+  // =========================================================================
   {
     "paso": 4,
     "familia": "TRA — Tráfico postal",
@@ -1101,6 +1115,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Despachos internacionales expedidos (UPU/CPI)"
   },
+  // =========================================================================
+  // PASO 5 — PAQ — Paquetería y última milla (10 indicadores)
+  // =========================================================================
   {
     "paso": 5,
     "familia": "PAQ — Paquetería y última milla",
@@ -1303,6 +1320,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Devoluciones operativas + Causales reclamo"
   },
+  // =========================================================================
+  // PASO 6 — ECM — Comercio electrónico postal (10 indicadores)
+  // =========================================================================
   {
     "paso": 6,
     "familia": "ECM — Comercio electrónico postal",
@@ -1503,6 +1523,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Índice per cápita de intensidad e-commerce"
   },
+  // =========================================================================
+  // PASO 7 — CAL — Calidad y confiabilidad (10 indicadores)
+  // =========================================================================
   {
     "paso": 7,
     "familia": "CAL — Calidad y confiabilidad",
@@ -1705,6 +1728,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Índice compuesto de confiabilidad postal"
   },
+  // =========================================================================
+  // PASO 8 — OPE — Operaciones y productividad (10 indicadores)
+  // =========================================================================
   {
     "paso": 8,
     "familia": "OPE — Operaciones y productividad",
@@ -1907,6 +1933,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Gasto operativo total / Envíos procesados"
   },
+  // =========================================================================
+  // PASO 9 — LOG — Logística y red (10 indicadores)
+  // =========================================================================
   {
     "paso": 9,
     "familia": "LOG — Logística y red",
@@ -2109,6 +2138,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Índice compuesto de eficiencia logística"
   },
+  // =========================================================================
+  // PASO 10 — FIN — Economía y finanzas (10 indicadores)
+  // =========================================================================
   {
     "paso": 10,
     "familia": "FIN — Economía y finanzas",
@@ -2296,6 +2328,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Cálculo macroeconómico valor agregado sectorial"
   },
+  // =========================================================================
+  // PASO 11 — PRE — Tarifas, precios y asequibilidad (10 indicadores)
+  // =========================================================================
   {
     "paso": 11,
     "familia": "PRE — Tarifas, precios y asequibilidad",
@@ -2482,6 +2517,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Comparativa tarifas IPOSTEL vs operadores privados"
   },
+  // =========================================================================
+  // PASO 12 — RRH — Recursos humanos (10 indicadores)
+  // =========================================================================
   {
     "paso": 12,
     "familia": "RRH — Recursos humanos",
@@ -2660,6 +2698,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Envíos o ingresos por trabajador activo"
   },
+  // =========================================================================
+  // PASO 13 — 13USU — Usuarios, PQR y experiencia (10 indicadores)
+  // =========================================================================
   {
     "paso": 13,
     "familia": "13USU — Usuarios, PQR y experiencia",
@@ -2852,6 +2893,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Índice compuesto de satisfacción y resolución"
   },
+  // =========================================================================
+  // PASO 14 — DIG — Digitalización y tecnología (10 indicadores)
+  // =========================================================================
   {
     "paso": 14,
     "familia": "DIG — Digitalización y tecnología",
@@ -3043,6 +3087,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Reporte directo: Índice de madurez digital TI"
   },
+  // =========================================================================
+  // PASO 15 — INT — Internacionalización y aduanas (10 indicadores)
+  // =========================================================================
   {
     "paso": 15,
     "familia": "INT — Internacionalización y aduanas",
@@ -3243,6 +3290,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Índice compuesto de conectividad internacional"
   },
+  // =========================================================================
+  // PASO 16 — EXP — Exporta Fácil y MIPYMES (10 indicadores)
+  // =========================================================================
   {
     "paso": 16,
     "familia": "EXP — Exporta Fácil y MIPYMES",
@@ -3439,6 +3489,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Valor exportado / Cantidad operaciones"
   },
+  // =========================================================================
+  // PASO 17 — REG — Regulación y competencia (10 indicadores)
+  // =========================================================================
   {
     "paso": 17,
     "familia": "REG — Regulación y competencia",
@@ -3630,6 +3683,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Índice compuesto de competencia postal"
   },
+  // =========================================================================
+  // PASO 18 — SOS — Sostenibilidad ambiental (10 indicadores)
+  // =========================================================================
   {
     "paso": 18,
     "familia": "SOS — Sostenibilidad ambiental",
@@ -3824,6 +3880,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Índice compuesto de sostenibilidad ambiental"
   },
+  // =========================================================================
+  // PASO 19 — RES — Resiliencia y continuidad (10 indicadores)
+  // =========================================================================
   {
     "paso": 19,
     "familia": "RES — Resiliencia y continuidad",
@@ -4032,6 +4091,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Índice compuesto de resiliencia postal"
   },
+  // =========================================================================
+  // PASO 20 — SPU — Servicio universal e inclusión (10 indicadores)
+  // =========================================================================
   {
     "paso": 20,
     "familia": "SPU — Servicio universal e inclusión",
@@ -4232,6 +4294,9 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Índice compuesto de inclusión y SPU"
   },
+  // =========================================================================
+  // PASO 21 — IVD — Desarrollo, innovación y prospectiva (10 indicadores)
+  // =========================================================================
   {
     "paso": 21,
     "familia": "IVD — Desarrollo, innovación y prospectiva",
@@ -4440,203 +4505,350 @@ const CATALOGO = [
     ],
     "reglaConsolidacion": "Brecha territorial entre máximo y mínimo IVDP"
   },
+  // =========================================================================
+  // PASO 22 — JUR — Cumplimiento Normativo y Regulación Postal (10 indicadores)
+  // =========================================================================
   {
-    "codigo": "COM-VTA-01",
-    "nombre": "Facturación comercial corporativa acumulada",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 22,
+    "familia": "JUR — Cumplimiento Normativo y Regulación Postal",
+    "codigo": "OPV-JUR-001",
+    "nombre": "Tasa de cumplimiento regulatorio (UPU y ente nacional)",
+    "unidad": "%",
+    "direccionBase": "CONSULTORÍA JURÍDICA",
     "perBase": "Mensual",
     "periodicidadTexto": "Mensual",
-    "unidad": "Bs.",
-    "formula": "Sumatoria de montos facturados a clientes corporativos en el período",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "esMultidireccion": false,
+    "responsablePrincipal": "CONSULTORÍA JURÍDICA",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "CONSULTORÍA JURÍDICA"
+    ],
+    "reglaConsolidacion": "Reporte directo: Cumplimiento de obligaciones regulatorias UPU y nacionales"
   },
   {
-    "codigo": "COM-VTA-02",
-    "nombre": "Índice de efectividad de cobranza y recuperación de cartera",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
-    "perBase": "Mensual",
+    "paso": 22,
+    "familia": "JUR — Cumplimiento Normativo y Regulación Postal",
+    "codigo": "OPV-JUR-002",
+    "nombre": "Porcentaje de auditorías regulatorias aprobadas sin hallazgos",
     "unidad": "%",
-    "formula": "(Monto efectivamente cobrado y conciliado / Monto total facturado en el período) × 100",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "direccionBase": "CONSULTORÍA JURÍDICA",
+    "perBase": "Mensual",
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "CONSULTORÍA JURÍDICA",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "CONSULTORÍA JURÍDICA"
+    ],
+    "reglaConsolidacion": "Reporte directo: Auditorías regulatorias aprobadas sin observaciones"
   },
   {
-    "codigo": "COM-VTA-03",
-    "nombre": "Tasa de captación y crecimiento de cartera corporativa activa",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 22,
+    "familia": "JUR — Cumplimiento Normativo y Regulación Postal",
+    "codigo": "OPV-JUR-003",
+    "nombre": "Tiempo medio de ciclo de revisión de contratos",
+    "unidad": "Días",
+    "direccionBase": "CONSULTORÍA JURÍDICA",
     "perBase": "Mensual",
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "CONSULTORÍA JURÍDICA",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "CONSULTORÍA JURÍDICA"
+    ],
+    "reglaConsolidacion": "Reporte directo: Promedio de días de revisión contractual"
+  },
+  {
+    "paso": 22,
+    "familia": "JUR — Cumplimiento Normativo y Regulación Postal",
+    "codigo": "OPV-JUR-004",
+    "nombre": "Tasa de renovaciones contractuales a tiempo",
     "unidad": "%",
-    "formula": "[(Clientes activos al cierre - Clientes activos al inicio) / Clientes activos al inicio] × 100",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "direccionBase": "CONSULTORÍA JURÍDICA",
+    "perBase": "Mensual",
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "CONSULTORÍA JURÍDICA",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "CONSULTORÍA JURÍDICA"
+    ],
+    "reglaConsolidacion": "Reporte directo: Renovaciones formalizadas antes del vencimiento"
   },
   {
-    "codigo": "COM-VTA-04",
-    "nombre": "Índice de formalización contractual",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
-    "perBase": "Mensual",
+    "paso": 22,
+    "familia": "JUR — Cumplimiento Normativo y Regulación Postal",
+    "codigo": "OPV-JUR-005",
+    "nombre": "Tasa de resolución extrajudicial de conflictos",
     "unidad": "%",
-    "formula": "(Contratos suscritos por ambas partes / Total de clientes corporativos en cartera activa) × 100",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "direccionBase": "CONSULTORÍA JURÍDICA",
+    "perBase": "Mensual",
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "CONSULTORÍA JURÍDICA",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "CONSULTORÍA JURÍDICA"
+    ],
+    "reglaConsolidacion": "Reporte directo: Conflictos resueltos por vía extrajudicial"
   },
   {
-    "codigo": "COM-IPOS-01",
-    "nombre": "Volumen de envíos admitidos IPOSPLUS",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 22,
+    "familia": "JUR — Cumplimiento Normativo y Regulación Postal",
+    "codigo": "OPV-JUR-006",
+    "nombre": "Tasa de éxito en litigios (judiciales y administrativos)",
+    "unidad": "%",
+    "direccionBase": "CONSULTORÍA JURÍDICA",
     "perBase": "Mensual",
-    "unidad": "Envíos",
-    "formula": "Total de envíos admitidos IPOSPLUS por entidad federal en el período",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "CONSULTORÍA JURÍDICA",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "CONSULTORÍA JURÍDICA"
+    ],
+    "reglaConsolidacion": "Reporte directo: Litigios favorables sobre resueltos"
   },
   {
-    "codigo": "COM-IPOS-02",
-    "nombre": "Peso movilizado IPOSPLUS",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 22,
+    "familia": "JUR — Cumplimiento Normativo y Regulación Postal",
+    "codigo": "OPV-JUR-007",
+    "nombre": "Índice de recuperación de cartera y daños",
+    "unidad": "%",
+    "direccionBase": "CONSULTORÍA JURÍDICA",
     "perBase": "Mensual",
-    "unidad": "kg",
-    "formula": "Total de kilogramos transportados por entidad federal en envíos IPOSPLUS",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "CONSULTORÍA JURÍDICA",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "CONSULTORÍA JURÍDICA"
+    ],
+    "reglaConsolidacion": "Reporte directo: Monto recuperado sobre reclamado/dañado"
   },
   {
-    "codigo": "COM-IPOS-03",
-    "nombre": "Ingresos generados por servicio IPOSPLUS",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 22,
+    "familia": "JUR — Cumplimiento Normativo y Regulación Postal",
+    "codigo": "OPV-JUR-008",
+    "nombre": "Tasa de cumplimiento de acuerdos de nivel de servicio (SLA)",
+    "unidad": "%",
+    "direccionBase": "CONSULTORÍA JURÍDICA",
     "perBase": "Mensual",
-    "unidad": "Bs. (ref. USD BCV)",
-    "formula": "Sumatoria de ingresos facturados por envíos IPOSPLUS (Bs. y equivalente en USD a tasa BCV)",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "CONSULTORÍA JURÍDICA",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "CONSULTORÍA JURÍDICA"
+    ],
+    "reglaConsolidacion": "Reporte directo: Acuerdos jurídicos/SLA cumplidos en plazo"
   },
   {
-    "codigo": "COM-IPOS-04",
-    "nombre": "Promedio por envío IPOSPLUS",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 22,
+    "familia": "JUR — Cumplimiento Normativo y Regulación Postal",
+    "codigo": "OPV-JUR-009",
+    "nombre": "Porcentaje de mitigación de riesgos legales críticos",
+    "unidad": "%",
+    "direccionBase": "CONSULTORÍA JURÍDICA",
     "perBase": "Mensual",
-    "unidad": "Bs. / envío",
-    "formula": "Ingresos totales IPOSPLUS / Total de envíos IPOSPLUS comercializados",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "CONSULTORÍA JURÍDICA",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "CONSULTORÍA JURÍDICA"
+    ],
+    "reglaConsolidacion": "Reporte directo: Riesgos legales críticos mitigados o controlados"
   },
   {
-    "codigo": "COM-DIST-01",
-    "nombre": "Operaciones logísticas del servicio de distribución nacional",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 22,
+    "familia": "JUR — Cumplimiento Normativo y Regulación Postal",
+    "codigo": "OPV-JUR-010",
+    "nombre": "Tasa de protección de activos intangibles",
+    "unidad": "%",
+    "direccionBase": "CONSULTORÍA JURÍDICA",
     "perBase": "Mensual",
-    "unidad": "Operaciones",
-    "formula": "Número de operaciones logísticas de distribución nacional ejecutadas en el período",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "CONSULTORÍA JURÍDICA",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "CONSULTORÍA JURÍDICA"
+    ],
+    "reglaConsolidacion": "Reporte directo: Activos intangibles registrados y protegidos"
+  },
+  // =========================================================================
+  // PASO 23 — COM — Gestión Comunicacional e Imagen Institucional (10 indicadores)
+  // =========================================================================
+  {
+    "paso": 23,
+    "familia": "COM — Gestión Comunicacional e Imagen Institucional",
+    "codigo": "OPV-COM-001",
+    "nombre": "Ejecución de campañas de divulgación y promoción de servicios postales",
+    "unidad": "%",
+    "direccionBase": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "perBase": "Mensual",
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "DIRECCIÓN DE GESTIÓN COMUNICACIONAL"
+    ],
+    "reglaConsolidacion": "Reporte directo: Campañas ejecutadas sobre campañas programadas"
   },
   {
-    "codigo": "COM-DIST-02",
-    "nombre": "Ingresos del servicio de distribución nacional",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 23,
+    "familia": "COM — Gestión Comunicacional e Imagen Institucional",
+    "codigo": "OPV-COM-002",
+    "nombre": "Cobertura de prensa, ruedas de prensa y notas informativas emitidas",
+    "unidad": "Nº",
+    "direccionBase": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
     "perBase": "Mensual",
-    "unidad": "Bs.",
-    "formula": "Monto total facturado por operaciones del servicio de distribución nacional",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "DIRECCIÓN DE GESTIÓN COMUNICACIONAL"
+    ],
+    "reglaConsolidacion": "Reporte directo: Total de piezas de prensa y coberturas registradas"
   },
   {
-    "codigo": "COM-FIL-01",
-    "nombre": "Volumen de ventas filatélicas",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 23,
+    "familia": "COM — Gestión Comunicacional e Imagen Institucional",
+    "codigo": "OPV-COM-003",
+    "nombre": "Alcance e interacción en redes sociales y canales digitales",
+    "unidad": "Interacciones / Alcance",
+    "direccionBase": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
     "perBase": "Mensual",
-    "unidad": "Piezas",
-    "formula": "Total de piezas filatélicas comercializadas a nivel nacional en el período",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "DIRECCIÓN DE GESTIÓN COMUNICACIONAL"
+    ],
+    "reglaConsolidacion": "Reporte directo: Consolidado de publicaciones e interacción en redes"
   },
   {
-    "codigo": "COM-FIL-02",
-    "nombre": "Ingresos por ventas filatélicas",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 23,
+    "familia": "COM — Gestión Comunicacional e Imagen Institucional",
+    "codigo": "OPV-COM-004",
+    "nombre": "Cumplimiento de actos protocolares, eventos y giras oficiales",
+    "unidad": "%",
+    "direccionBase": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
     "perBase": "Mensual",
-    "unidad": "Bs.",
-    "formula": "Monto total recaudado por comercialización filatélica a nivel nacional",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "DIRECCIÓN DE GESTIÓN COMUNICACIONAL"
+    ],
+    "reglaConsolidacion": "Reporte directo: Eventos y actos protocolares atendidos según programación"
   },
   {
-    "codigo": "COM-FIL-03",
-    "nombre": "Ejecución de emisiones conmemorativas y alianzas institucionales",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 23,
+    "familia": "COM — Gestión Comunicacional e Imagen Institucional",
+    "codigo": "OPV-COM-005",
+    "nombre": "Alineación con lineamientos comunicacionales del ministerio rector",
+    "unidad": "%",
+    "direccionBase": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
     "perBase": "Mensual",
-    "unidad": "Proyectos / Mesas",
-    "formula": "Número de proyectos de emisión filatélica estructurados y mesas técnicas consolidadas",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "DIRECCIÓN DE GESTIÓN COMUNICACIONAL"
+    ],
+    "reglaConsolidacion": "Reporte directo: Piezas y mensajes ajustados a lineamientos rectores"
   },
   {
-    "codigo": "COM-MKT-01",
-    "nombre": "Ejecución de estudios comparativos de mercado y benchmarking tarifario",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 23,
+    "familia": "COM — Gestión Comunicacional e Imagen Institucional",
+    "codigo": "OPV-COM-006",
+    "nombre": "Disponibilidad y distribución de material informativo y publicaciones",
+    "unidad": "%",
+    "direccionBase": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
     "perBase": "Mensual",
-    "unidad": "Estudios",
-    "formula": "Número de estudios técnicos de mercado, competencia y estructura de costos elaborados y presentados",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "DIRECCIÓN DE GESTIÓN COMUNICACIONAL"
+    ],
+    "reglaConsolidacion": "Reporte directo: Material informativo distribuido sobre requerimientos"
   },
   {
-    "codigo": "COM-SIS-01",
-    "nombre": "Comercialización de servicios digitales (SISPVEN)",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
-    "perBase": "Mensual",
-    "unidad": "Trámites / Telegramas",
-    "formula": "Total de servicios digitales (telegramas y trámites en línea) comercializados vía plataforma SISPVEN",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "paso": 23,
+    "familia": "COM — Gestión Comunicacional e Imagen Institucional",
+    "codigo": "OPV-COM-007",
+    "nombre": "Participación en ferias, exposiciones y stands promocionales",
+    "unidad": "Nº",
+    "direccionBase": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "perBase": "Trimestral",
+    "periodicidadTexto": "Trimestral",
+    "esMultidireccion": false,
+    "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "DIRECCIÓN DE GESTIÓN COMUNICACIONAL"
+    ],
+    "reglaConsolidacion": "Reporte directo: Ferias y exposiciones con presencia institucional"
   },
   {
-    "codigo": "COM-IMP-01",
-    "nombre": "Órdenes de producción ejecutadas en Imprenta Postal",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 23,
+    "familia": "COM — Gestión Comunicacional e Imagen Institucional",
+    "codigo": "OPV-COM-008",
+    "nombre": "Efectividad de comunicación interna y difusión de boletines",
+    "unidad": "%",
+    "direccionBase": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
     "perBase": "Mensual",
-    "unidad": "Órdenes",
-    "formula": "Total de órdenes de producción ejecutadas (internas y externas) en Imprenta Postal",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "DIRECCIÓN DE GESTIÓN COMUNICACIONAL"
+    ],
+    "reglaConsolidacion": "Reporte directo: Comunicaciones internas difundidas según cronograma"
   },
   {
-    "codigo": "COM-IMP-02",
-    "nombre": "Ingresos por facturación de Imprenta Postal",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
+    "paso": 23,
+    "familia": "COM — Gestión Comunicacional e Imagen Institucional",
+    "codigo": "OPV-COM-009",
+    "nombre": "Tiempo de respuesta comunicacional ante contingencias o consultas",
+    "unidad": "Horas",
+    "direccionBase": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
     "perBase": "Mensual",
-    "unidad": "Bs.",
-    "formula": "Facturación generada por Imprenta Postal según Catálogo de Productos y Servicios",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "periodicidadTexto": "Mensual",
+    "esMultidireccion": false,
+    "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "DIRECCIÓN DE GESTIÓN COMUNICACIONAL"
+    ],
+    "reglaConsolidacion": "Reporte directo: Promedio de horas de respuesta comunicacional"
   },
   {
-    "codigo": "COM-CON-01",
-    "nombre": "Facturación comercial total consolidada",
-    "familia": "COM — Gestión Comercial",
-    "direccionBase": "DIRECCIÓN DE GESTIÓN COMERCIAL",
-    "perBase": "Mensual",
-    "unidad": "Bs.",
-    "formula": "Ingresos Filatelia + Ingresos Distribución Nacional + Ingresos IPOSPLUS + Facturación Corporativa + Servicios Digitales + Ingresos Imprenta Postal",
-    "esEstrategico": false,
-    "fuenteRespaldo": "Memorando DGC/N°588/2026 (02/12/2026)"
+    "paso": 23,
+    "familia": "COM — Gestión Comunicacional e Imagen Institucional",
+    "codigo": "OPV-COM-010",
+    "nombre": "Índice de percepción positiva de imagen corporativa",
+    "unidad": "%",
+    "direccionBase": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "perBase": "Trimestral",
+    "periodicidadTexto": "Trimestral",
+    "esMultidireccion": false,
+    "responsablePrincipal": "DIRECCIÓN DE GESTIÓN COMUNICACIONAL",
+    "corresponsables": [],
+    "direccionesReportantes": [
+      "DIRECCIÓN DE GESTIÓN COMUNICACIONAL"
+    ],
+    "reglaConsolidacion": "Reporte directo: Monitoreo y evaluación de imagen institucional"
   }
 ];
