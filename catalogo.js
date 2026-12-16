@@ -2699,11 +2699,11 @@ const CATALOGO = [
     "reglaConsolidacion": "Envíos o ingresos por trabajador activo"
   },
   // =========================================================================
-  // PASO 13 — 13USU — Usuarios, PQR y experiencia (10 indicadores)
+  // PASO 13 — USU — Usuarios, PQR y experiencia (10 indicadores)
   // =========================================================================
   {
     "paso": 13,
-    "familia": "13USU — Usuarios, PQR y experiencia",
+    "familia": "USU — Usuarios, PQR y experiencia",
     "codigo": "OPV-USU-001",
     "nombre": "Usuarios personas naturales",
     "unidad": "Usuarios identificados/estimados",
@@ -2720,7 +2720,7 @@ const CATALOGO = [
   },
   {
     "paso": 13,
-    "familia": "13USU — Usuarios, PQR y experiencia",
+    "familia": "USU — Usuarios, PQR y experiencia",
     "codigo": "OPV-USU-002",
     "nombre": "Usuarios empresariales",
     "unidad": "Empresas usuarias",
@@ -2737,7 +2737,7 @@ const CATALOGO = [
   },
   {
     "paso": 13,
-    "familia": "13USU — Usuarios, PQR y experiencia",
+    "familia": "USU — Usuarios, PQR y experiencia",
     "codigo": "OPV-USU-003",
     "nombre": "Usuarios MIPYME",
     "unidad": "MIPYMES usuarias",
@@ -2754,7 +2754,7 @@ const CATALOGO = [
   },
   {
     "paso": 13,
-    "familia": "13USU — Usuarios, PQR y experiencia",
+    "familia": "USU — Usuarios, PQR y experiencia",
     "codigo": "OPV-USU-004",
     "nombre": "Nivel de satisfacción general",
     "unidad": "Usuarios satisfechos / encuestados",
@@ -2774,7 +2774,7 @@ const CATALOGO = [
   },
   {
     "paso": 13,
-    "familia": "13USU — Usuarios, PQR y experiencia",
+    "familia": "USU — Usuarios, PQR y experiencia",
     "codigo": "OPV-USU-005",
     "nombre": "PQR recibidas",
     "unidad": "Peticiones, quejas y reclamos (CANTIDADES)",
@@ -2794,7 +2794,7 @@ const CATALOGO = [
   },
   {
     "paso": 13,
-    "familia": "13USU — Usuarios, PQR y experiencia",
+    "familia": "USU — Usuarios, PQR y experiencia",
     "codigo": "OPV-USU-006",
     "nombre": "Reclamos por 10.000 envíos",
     "unidad": "Reclamos / envíos x 10.000",
@@ -2816,7 +2816,7 @@ const CATALOGO = [
   },
   {
     "paso": 13,
-    "familia": "13USU — Usuarios, PQR y experiencia",
+    "familia": "USU — Usuarios, PQR y experiencia",
     "codigo": "OPV-USU-007",
     "nombre": "Tiempo medio de resolución",
     "unidad": "Promedio de días de respuesta",
@@ -2836,7 +2836,7 @@ const CATALOGO = [
   },
   {
     "paso": 13,
-    "familia": "13USU — Usuarios, PQR y experiencia",
+    "familia": "USU — Usuarios, PQR y experiencia",
     "codigo": "OPV-USU-008",
     "nombre": "Reclamos resueltos en plazo",
     "unidad": "Resueltos en plazo / total",
@@ -2856,7 +2856,7 @@ const CATALOGO = [
   },
   {
     "paso": 13,
-    "familia": "13USU — Usuarios, PQR y experiencia",
+    "familia": "USU — Usuarios, PQR y experiencia",
     "codigo": "OPV-USU-009",
     "nombre": "NPS postal",
     "unidad": "Promotores menos detractores",
@@ -2873,7 +2873,7 @@ const CATALOGO = [
   },
   {
     "paso": 13,
-    "familia": "13USU — Usuarios, PQR y experiencia",
+    "familia": "USU — Usuarios, PQR y experiencia",
     "codigo": "OPV-USU-010",
     "nombre": "Índice de experiencia postal",
     "unidad": "Índice compuesto de satisfacción, acceso y resolución",
