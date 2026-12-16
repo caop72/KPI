@@ -1318,14 +1318,25 @@
     function refrescarTodoElObservatorio() {
       corteActual = construirCorteActual();
       const total = corteActual.length;
-      document.getElementById("badgeTotalCatalogo").textContent = total;
-      document.getElementById("subStatCatalogoTotal").textContent = `Corte actual del catálogo (${total} total)`;
-      poblarFiltrosGenerales();
-      renderizarPrincipalesIpostel();
-      renderizarDiagnosticoDirecciones();
-      renderizarGobernanzaYMatriz();
-      renderizarGestionCatalogo();
-      renderizarPizarraYTimelines();
+      const elBadge = document.getElementById("badgeTotalCatalogo");
+      const elSub = document.getElementById("subStatCatalogoTotal");
+      if (elBadge) elBadge.textContent = total;
+      if (elSub) elSub.textContent = `Corte actual del catálogo (${total} total)`;
+
+      [
+        poblarFiltrosGenerales,
+        renderizarPrincipalesIpostel,
+        renderizarDiagnosticoDirecciones,
+        renderizarGobernanzaYMatriz,
+        renderizarGestionCatalogo,
+        renderizarPizarraYTimelines
+      ].forEach(fn => {
+        try {
+          if (typeof fn === "function") fn();
+        } catch (err) {
+          console.error(`Error en ${fn.name}:`, err);
+        }
+      });
     }
 
     function obtenerTodasLasFamilias() {
@@ -1336,8 +1347,8 @@
 
     function obtenerDireccionesCanonicas() {
       const mapa = new Map();
-      const baseDirs = Array.isArray(typeof DIRECCIONES_OFICIALES_IPOSTEL !== "undefined" ? DIRECCIONES_OFICIALES_IPOSTEL : [])
-        ? DIRECCIONES_OFICIALES_IPOSTEL
+      const baseDirs = Array.isArray((typeof window !== "undefined" && Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL)) ? window.DIRECCIONES_OFICIALES_IPOSTEL : [])
+        ? window.DIRECCIONES_OFICIALES_IPOSTEL
         : [];
 
       [...baseDirs, ...corteActual.map(x => x.direccionAsignada)].forEach(raw => {
@@ -1955,9 +1966,7 @@ function renderizarDiagnosticoDirecciones() {
         return true;
       };
 
-      const baseDirs = typeof DIRECCIONES_OFICIALES_IPOSTEL !== "undefined"
-        ? DIRECCIONES_OFICIALES_IPOSTEL
-        : [];
+      const baseDirs = Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL) ? window.DIRECCIONES_OFICIALES_IPOSTEL : [];
 
       const mapaCanonicoDirs = new Map();
       [
@@ -2037,7 +2046,7 @@ function renderizarDiagnosticoDirecciones() {
       document.getElementById("diagPctCoberturaTotal").textContent = `${pctCobertura}% cubierto en catálogo`;
       document.getElementById("diagKpisSinAsignar").textContent = kpisSinAsignar.length;
       document.getElementById("diagDirsConRetardo").textContent = filasDiag.filter(r => r.semaforo !== "verde").length;
-      document.getElementById("contadorFilasDiagnostico").textContent = `${filasDiag.length} direcciones`;
+      const _elContDiag = document.getElementById("contadorFilasDiagnostico"); if (_elContDiag) _elContDiag.textContent = `${filasDiag.length} direcciones`;
       document.getElementById("badgeSinAsignar").textContent = `${kpisSinAsignar.length} sin asignar`;
 
       const divSinAsig = document.getElementById("listaKpisSinAsignar");
@@ -2074,7 +2083,7 @@ function renderizarDiagnosticoDirecciones() {
       });
 
       const tbody = document.getElementById("tablaDiagnosticoDirecciones");
-      tbody.innerHTML = filasDiag.length === 0
+      if (tbody) tbody.innerHTML = filasDiag.length === 0
         ? `<tr><td colspan="8" class="text-center text-muted py-4">No hay direcciones que coincidan con el filtro aplicado.</td></tr>`
         : filasDiag.map(r => {
             const dotClass = r.semaforo === "verde" ? "semaforo-verde" : (r.semaforo === "amarillo" ? "semaforo-amarillo" : "semaforo-rojo");
@@ -2167,8 +2176,8 @@ function renderizarDiagnosticoDirecciones() {
     }
 
     function obtenerEvaluacionesConDireccionesOficiales(fFam) {
-      const baseDirs = Array.isArray(typeof DIRECCIONES_OFICIALES_IPOSTEL !== "undefined" ? DIRECCIONES_OFICIALES_IPOSTEL : [])
-        ? DIRECCIONES_OFICIALES_IPOSTEL.filter(esDireccionOficialValida)
+      const baseDirs = Array.isArray((typeof window !== "undefined" && Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL)) ? window.DIRECCIONES_OFICIALES_IPOSTEL : [])
+        ? window.DIRECCIONES_OFICIALES_IPOSTEL.filter(esDireccionOficialValida)
         : [];
 
       const rawEvaluaciones = typeof obtenerEvaluacionesGobernanza === "function"
