@@ -584,6 +584,13 @@
       return (v || "").toString().trim().toLowerCase();
     }
 
+    function normalizarSinTildes(v) {
+      return (v || "").toString().trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    }
+
     function slugDireccion(dir) {
       return "ipostel_dir_" + norm(dir)
         .replace(/[^a-z0-9]+/g, "_")
@@ -605,74 +612,79 @@
       return [...base, ...custom];
     }
 
-   function resolverDireccionSesion() {
-  // 1) Buscar en query params
-  const params = new URLSearchParams(location.search);
-  const candidatos = [
-    params.get("dir"), params.get("direccion"), params.get("unidad"),
-    sessionStorage.getItem("direccion"),
-    sessionStorage.getItem("unidad"),
-    sessionStorage.getItem("direccionAsignada"),
-    sessionStorage.getItem("perfil"),
-    sessionStorage.getItem("area"),
-    localStorage.getItem("direccion"),
-    localStorage.getItem("unidad"),
-    localStorage.getItem("direccionAsignada"),
-    localStorage.getItem("ipostel_direccion_actual")
-  ];
+    function resolverDireccionSesion() {
+      // 1) Recolectar candidatos de sessionStorage y localStorage
+      const candidatos = [
+        sessionStorage.getItem("direccion"),
+        sessionStorage.getItem("unidad"),
+        sessionStorage.getItem("direccionAsignada"),
+        sessionStorage.getItem("perfil"),
+        sessionStorage.getItem("area"),
+        sessionStorage.getItem("usuario"),
+        sessionStorage.getItem("usuarioLogueado"),
+        sessionStorage.getItem("rol"),
+        sessionStorage.getItem("perfilUsuario"),
+        localStorage.getItem("direccion"),
+        localStorage.getItem("unidad"),
+        localStorage.getItem("direccionAsignada"),
+        localStorage.getItem("usuario")
+      ];
 
-  let dirCruda = candidatos.map(v => (v || "").toString().trim()).find(v => v) || "";
+      let dirCruda = candidatos
+        .map(v => (v || "").toString().trim())
+        .find(v => v) || "";
 
-  // 2) Si no hay nada, intentar deducir desde el usuario logueado
-  if (!dirCruda) {
-    const userRaw = sessionStorage.getItem("usuario") || localStorage.getItem("usuario") || localStorage.getItem("ipostel_usuario");
-    if (userRaw) {
-      try {
-        const u = JSON.parse(userRaw);
-        dirCruda = (u.direccion || u.unidad || u.area || "").toString().trim();
-      } catch (_) {
-        // si es string plano, ignorar
+      // 2) Si es JSON, intentar extraer campo dirección
+      if (dirCruda && dirCruda.startsWith("{")) {
+        try {
+          const u = JSON.parse(dirCruda);
+          dirCruda = (u.direccion || u.unidad || u.area || u.rol || u.usuario || "").toString().trim() || dirCruda;
+        } catch (_) {}
       }
+
+      if (!dirCruda || /^sin\s+asignaci[oó]n$/i.test(dirCruda)) {
+        return "";
+      }
+
+      // 3) Mapear contra direcciones oficiales y catálogo
+      const posibles = [
+        ...(Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL) ? window.DIRECCIONES_OFICIALES_IPOSTEL : []),
+        ...(typeof CATALOGO !== "undefined" && Array.isArray(CATALOGO) ? CATALOGO.map(k => k.direccionBase) : [])
+      ].filter(Boolean);
+
+      const unicos = [...new Map(posibles.map(d => [normalizarSinTildes(d), d])).values()];
+      const nCrudo = normalizarSinTildes(dirCruda);
+
+      // 3a) Exacto (sin tildes)
+      let canon = unicos.find(p => normalizarSinTildes(p) === nCrudo);
+
+      // 3b) El oficial contiene el crudo (ej. "Dirección de Gestión Operativa" incluye "gestion operativa")
+      if (!canon) {
+        canon = unicos.find(p => normalizarSinTildes(p).includes(nCrudo));
+      }
+
+      // 3c) El crudo contiene el oficial
+      if (!canon) {
+        canon = unicos.find(p => nCrudo.includes(normalizarSinTildes(p)));
+      }
+
+      // 3d) Coincidencia por palabras clave (>3 letras)
+      if (!canon) {
+        const palabras = nCrudo.split(/\s+/).filter(w => w.length > 3);
+        if (palabras.length) {
+          const mejor = unicos
+            .map(p => {
+              const np = normalizarSinTildes(p);
+              const score = palabras.reduce((acc, w) => acc + (np.includes(w) ? 1 : 0), 0);
+              return { p, score };
+            })
+            .sort((a, b) => b.score - a.score)[0];
+          if (mejor && mejor.score > 0) canon = mejor.p;
+        }
+      }
+
+      return canon || dirCruda.toUpperCase();
     }
-  }
-
-  if (!dirCruda || /^sin\s+asignaci[oó]n$/i.test(dirCruda)) {
-    // 3) Fallback visible: no usar el literal "Dirección Asignada"
-    setTimeout(() => {
-      Swal.fire({
-        icon: "warning",
-        title: "Dirección no identificada",
-        html: "Tu sesión no trae una dirección asignada.<br>Vuelve a iniciar sesión o pide al administrador que registre tu dirección.",
-        confirmButtonText: "Volver a iniciar sesión"
-      }).then(() => {
-        sessionStorage.clear();
-        window.location.href = "index.html";
-      });
-    }, 300);
-    return "";
-  }
-
-  // 4) Mapear contra el catálogo y contra DIRECCIONES_OFICIALES_IPOSTEL para obtener el nombre canónico
-  const normalize = (s) => (s || "").toString().trim().toLowerCase()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-  const nCrudo = normalize(dirCruda);
-  const posibles = [
-    ...(Array.isArray(window.DIRECCIONES_OFICIALES_IPOSTEL) ? window.DIRECCIONES_OFICIALES_IPOSTEL : []),
-    ...(typeof CATALOGO !== "undefined" && Array.isArray(CATALOGO) ? CATALOGO.map(k => k.direccionBase) : [])
-  ].filter(Boolean);
-
-  // 4a) Coincidencia exacta (normalizada)
-  let canon = posibles.find(p => normalize(p) === nCrudo);
-
-  // 4b) Coincidencia "contiene" (para casos como "Gestión Operativa" vs "Dirección de Gestión Operativa")
-  if (!canon) {
-    canon = posibles.find(p => normalize(p).includes(nCrudo) || nCrudo.includes(normalize(p)));
-  }
-
-  // 4c) Si nada coincide, devolver lo crudo en mayúsculas para que al menos se vea
-  return canon || dirCruda.toUpperCase();
-}
 
     function formatearResponsable(resp) {
       const pn = (resp?.primerNombre || "").trim();
@@ -897,6 +909,7 @@
     }
 
     function onCambiarPestana(pestana) {
+      if (!direccionActual) return;
       if (pestana !== "tab1") {
         const video = document.getElementById("videoInduccionDirector");
         if (video && !video.paused) video.pause();
@@ -1186,107 +1199,108 @@
       Swal.fire("Lapso actualizado", `${codigo}: ${lapsoAnterior} → ${nuevoLapso}. Commit guardado.`, "success");
     }
 
-function actualizarContadorMostrados(cantidadMostrados, etiquetaModo = "indicador(es) en vista") {
-  let el = document.getElementById("contadorIndicadoresMostrados");
-  if (!el) {
-    const tbody = document.getElementById("tbodyBloqueFamilia");
-    const tabla = tbody?.closest("table");
-    if (tabla && tabla.parentNode) {
-      el = document.createElement("div");
-      el.id = "contadorIndicadoresMostrados";
-      el.className = "small fw-semibold text-secondary mb-2";
-      tabla.parentNode.insertBefore(el, tabla);
+    function actualizarContadorMostrados(cantidadMostrados, etiquetaModo = "indicador(es) en vista") {
+      let el = document.getElementById("contadorIndicadoresMostrados");
+      if (!el) {
+        const tbody = document.getElementById("tbodyBloqueFamilia");
+        const tabla = tbody?.closest("table");
+        if (tabla && tabla.parentNode) {
+          el = document.createElement("div");
+          el.id = "contadorIndicadoresMostrados";
+          el.className = "small fw-semibold text-secondary mb-2";
+          tabla.parentNode.insertBefore(el, tabla);
+        }
+      }
+      if (el) {
+        el.textContent = `Mostrando en pantalla: ${cantidadMostrados} ${etiquetaModo}`;
+      }
     }
-  }
-  if (el) {
-    el.textContent = `Mostrando en pantalla: ${cantidadMostrados} ${etiquetaModo}`;
-  }
-}
 
-function renderizarBloqueFamilia() {
-  const sel = document.getElementById("selFamiliaBloque");
-  const famSel = sel?.value || "";
-  const totalBloques = sel?.options?.length || 0;
-  const idxActual = totalBloques > 0 ? sel.selectedIndex + 1 : 0;
-  const esVistaAlcance = famSel === VALOR_TODOS_ALCANCE;
+    function renderizarBloqueFamilia() {
+      const sel = document.getElementById("selFamiliaBloque");
+      const famSel = sel?.value || "";
+      const totalBloques = sel?.options?.length || 0;
+      const idxActual = totalBloques > 0 ? sel.selectedIndex + 1 : 0;
+      const esVistaAlcance = famSel === VALOR_TODOS_ALCANCE;
 
-  document.getElementById("badgeIndiceBloque").textContent = esVistaAlcance
-    ? `Alcance completo (${idxActual}/${totalBloques})`
-    : `Bloque ${idxActual} de ${totalBloques}`;
+      document.getElementById("badgeIndiceBloque").textContent = esVistaAlcance
+        ? `Alcance completo (${idxActual}/${totalBloques})`
+        : `Bloque ${idxActual} de ${totalBloques}`;
 
-  const tbody = document.getElementById("tbodyBloqueFamilia");
-  if (!direccionActual || !famSel) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">Selecciona una familia para revisar el bloque.</td></tr>`;
-    actualizarContadorMostrados(0, "indicador(es) en vista");
-    return;
-  }
+      const tbody = document.getElementById("tbodyBloqueFamilia");
+      if (!direccionActual || !famSel) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">Selecciona una familia para revisar el bloque.</td></tr>`;
+        actualizarContadorMostrados(0, "indicador(es) en vista");
+        return;
+      }
 
-  const store = leerEstadoDireccion(direccionActual);
-  const itemsMostrar = esVistaAlcance
-    ? obtenerKpisDeDireccion(direccionActual)
-    : obtenerCatalogoTotal().filter(k => norm(k.familia) === norm(famSel));
+      const store = leerEstadoDireccion(direccionActual);
+      const itemsMostrar = esVistaAlcance
+        ? obtenerKpisDeDireccion(direccionActual)
+        : obtenerCatalogoTotal().filter(k => norm(k.familia) === norm(famSel));
 
-  actualizarContadorMostrados(
-    itemsMostrar.length,
-    esVistaAlcance ? "indicador(es) en tu alcance" : `indicador(es) en "${famSel}"`
-  );
+      actualizarContadorMostrados(
+        itemsMostrar.length,
+        esVistaAlcance ? "indicador(es) en tu alcance" : `indicador(es) en "${famSel}"`
+      );
 
-  if (!itemsMostrar.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No hay indicadores registrados en esta vista.</td></tr>`;
-    return;
-  }
+      if (!itemsMostrar.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No hay indicadores registrados en esta vista.</td></tr>`;
+        return;
+      }
 
-  tbody.innerHTML = itemsMostrar.map(item => {
-    const enAlcance = esVistaAlcance ? true : estaEnAlcanceDeDireccion(item, store, direccionActual);
-    const lapsoActual = item.lapsoVigente
-      || store.estados[item.codigo]?.periodicidadAjustada
-      || item.perBase
-      || item.periodicidadTexto
-      || "Mensual";
-    const tipoEtiqueta = item.esEstrategico || item.esPrincipal15
-      ? `<span class="badge bg-primary">KPI Principal</span>`
-      : `<span class="badge bg-light text-dark border">Seguimiento</span>`;
-    const formulaTxt = item.formulaVisible || obtenerFormulaIndicador(item);
-    const otrasDirs = item.otrasDirecciones || obtenerDireccionesVinculadasAIndicador(item.codigo, item);
-    const dirsTexto = formatearTextoDireccionesVinculadas(otrasDirs);
+      tbody.innerHTML = itemsMostrar.map(item => {
+        const enAlcance = esVistaAlcance ? true : estaEnAlcanceDeDireccion(item, store, direccionActual);
+        const lapsoActual = item.lapsoVigente
+          || store.estados[item.codigo]?.periodicidadAjustada
+          || item.perBase
+          || item.periodicidadTexto
+          || "Mensual";
+        const tipoEtiqueta = item.esEstrategico || item.esPrincipal15
+          ? `<span class="badge bg-primary">KPI Principal</span>`
+          : `<span class="badge bg-light text-dark border">Seguimiento</span>`;
+        const formulaTxt = item.formulaVisible || obtenerFormulaIndicador(item);
+        const otrasDirs = item.otrasDirecciones || obtenerDireccionesVinculadasAIndicador(item.codigo, item);
+        const dirsTexto = formatearTextoDireccionesVinculadas(otrasDirs);
 
-    const opcionesLapso = LAPSOS_PERMITIDOS.map(op =>
-      `<option value="${op}" ${norm(lapsoActual) === norm(op) ? "selected" : ""}>${op}</option>`
-    ).join("");
+        const opcionesLapso = LAPSOS_PERMITIDOS.map(op =>
+          `<option value="${op}" ${norm(lapsoActual) === norm(op) ? "selected" : ""}>${op}</option>`
+        ).join("");
 
-    return `
-      <tr>
-        <td><span class="codigo-pill">${item.codigo}</span></td>
-        <td>
-          <div class="fw-bold small">${item.nombre}</div>
-          <div class="small text-muted">${item.unidad || "Unidad"} · ${item.familia ? `${item.familia} · ` : ""}Base inicial: ${item.direccionBase || "Sin Asignación"}</div>
-          <div class="small font-monospace text-primary mt-1">Fórmula: ${formulaTxt}</div>
-          <div class="small text-secondary mt-1">
-            <i class="bi bi-diagram-3 me-1"></i>Otras direcciones vinculadas a este indicador: <strong>${dirsTexto}</strong>
-          </div>
-        </td>
-        <td>${tipoEtiqueta}</td>
-        <td>
-          ${enAlcance
-            ? `<span class="badge bg-success">En alcance</span>`
-            : `<span class="badge bg-secondary">Fuera de alcance</span>`}
-        </td>
-        <td>
-          <select class="form-select form-select-sm" style="max-width: 145px;" onchange="cambiarLapsoKpi('${item.codigo}', this.value)">
-            ${opcionesLapso}
-          </select>
-        </td>
-        <td>
-          <button type="button" class="btn btn-sm ${enAlcance ? "btn-outline-danger" : "btn-outline-success"}" onclick="alternarAlcanceKpi('${item.codigo}')">
-            ${enAlcance ? `<i class="bi bi-dash-circle me-1"></i> Retirar` : `<i class="bi bi-plus-circle me-1"></i> Incorporar`}
-          </button>
-        </td>
-      </tr>
-    `;
-  }).join("");
-}
+        return `
+          <tr>
+            <td><span class="codigo-pill">${item.codigo}</span></td>
+            <td>
+              <div class="fw-bold small">${item.nombre}</div>
+              <div class="small text-muted">${item.unidad || "Unidad"} · ${item.familia ? `${item.familia} · ` : ""}Base inicial: ${item.direccionBase || "Sin Asignación"}</div>
+              <div class="small font-monospace text-primary mt-1">Fórmula: ${formulaTxt}</div>
+              <div class="small text-secondary mt-1">
+                <i class="bi bi-diagram-3 me-1"></i>Otras direcciones vinculadas a este indicador: <strong>${dirsTexto}</strong>
+              </div>
+            </td>
+            <td>${tipoEtiqueta}</td>
+            <td>
+              ${enAlcance
+                ? `<span class="badge bg-success">En alcance</span>`
+                : `<span class="badge bg-secondary">Fuera de alcance</span>`}
+            </td>
+            <td>
+              <select class="form-select form-select-sm" style="max-width: 145px;" onchange="cambiarLapsoKpi('${item.codigo}', this.value)">
+                ${opcionesLapso}
+              </select>
+            </td>
+            <td>
+              <button type="button" class="btn btn-sm ${enAlcance ? "btn-outline-danger" : "btn-outline-success"}" onclick="alternarAlcanceKpi('${item.codigo}')">
+                ${enAlcance ? `<i class="bi bi-dash-circle me-1"></i> Retirar` : `<i class="bi bi-plus-circle me-1"></i> Incorporar`}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
 
     function renderizarPestanaSeleccion() {
+      if (!direccionActual) return;
       document.getElementById("tituloSeleccionDireccion").textContent =
         `Selección de los indicadores bajo la responsabilidad de la ${direccionActual}`;
       const kpisDir = obtenerKpisDeDireccion(direccionActual);
@@ -1521,6 +1535,7 @@ function renderizarBloqueFamilia() {
     }
 
     function renderizarPestanaCarga() {
+      if (!direccionActual) return;
       const kpisDir = obtenerKpisDeDireccion(direccionActual);
       poblarSelectorKpisCarga(kpisDir);
 
@@ -1614,6 +1629,7 @@ function renderizarBloqueFamilia() {
     };
 
     function renderizarEstadisticas() {
+      if (!direccionActual) return;
       const kpisDir = obtenerKpisDeDireccion(direccionActual);
       const store = leerEstadoDireccion(direccionActual);
       const reportados = kpisDir.filter(k => !k.sinDato);
@@ -1812,7 +1828,23 @@ function renderizarBloqueFamilia() {
 
     document.addEventListener("DOMContentLoaded", async () => {
       direccionActual = resolverDireccionSesion();
-      document.getElementById("lblDireccionFija").textContent = direccionActual;
+
+      if (!direccionActual) {
+        const lbl = document.getElementById("lblDireccionFija");
+        if (lbl) lbl.textContent = "Sin dirección asignada";
+        Swal.fire({
+          icon: "warning",
+          title: "Dirección no identificada",
+          html: "Tu sesión no trae una dirección asignada.<br>Vuelve a iniciar sesión o pide al administrador que registre tu dirección.",
+          confirmButtonText: "Volver a iniciar sesión"
+        }).then(() => {
+          sessionStorage.clear();
+          window.location.href = "index.html";
+        });
+        return;
+      }
+
+      document.getElementById("lblDireccionFija").textContent = direccionActual.toUpperCase();
       cargarResponsableDeSesion();
       actualizarBadgeVentana();
       renderizarPestanaSeleccion();
