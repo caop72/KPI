@@ -1316,28 +1316,29 @@
     let graficoTimelineIndividualObj = null;
 
     function refrescarTodoElObservatorio() {
-      corteActual = construirCorteActual();
-      const total = corteActual.length;
-      const elBadge = document.getElementById("badgeTotalCatalogo");
-      const elSub = document.getElementById("subStatCatalogoTotal");
-      if (elBadge) elBadge.textContent = total;
-      if (elSub) elSub.textContent = `Corte actual del catálogo (${total} total)`;
+  purgarDatosResiduales();               // ← nuevo: limpia residuales antes de reconstruir
+  corteActual = construirCorteActual();
+  const total = corteActual.length;
+  const elBadge = document.getElementById("badgeTotalCatalogo");
+  const elSub = document.getElementById("subStatCatalogoTotal");
+  if (elBadge) elBadge.textContent = total;
+  if (elSub) elSub.textContent = `Corte actual del catálogo (${total} total)`;
 
-      [
-        poblarFiltrosGenerales,
-        renderizarPrincipalesIpostel,
-        renderizarDiagnosticoDirecciones,
-        renderizarGobernanzaYMatriz,
-        renderizarGestionCatalogo,
-        renderizarPizarraYTimelines
-      ].forEach(fn => {
-        try {
-          if (typeof fn === "function") fn();
-        } catch (err) {
-          console.error(`Error en ${fn.name}:`, err);
-        }
-      });
+  [
+    poblarFiltrosGenerales,
+    renderizarPrincipalesIpostel,
+    renderizarDiagnosticoDirecciones,
+    renderizarGobernanzaYMatriz,
+    renderizarGestionCatalogo,
+    renderizarPizarraYTimelines
+  ].forEach(fn => {
+    try {
+      if (typeof fn === "function") fn();
+    } catch (err) {
+      console.error(`Error en ${fn.name}:`, err);
     }
+  });
+}
 
     function obtenerTodasLasFamilias() {
   const esFamiliaResidual = (f) => /^22\.\s*JUR/i.test(String(f || "").trim());
@@ -1404,7 +1405,26 @@
         if (prevTl && corteActual.some(k => k.codigo === prevTl)) selTl.value = prevTl;
       }
     }
+function purgarDatosResiduales() {
+  // Purga familia residual "22. JUR..." de custom_familias
+  const fams = leerJsonStorage(OBS_CUSTOM_FAMILIAS_KEY, []);
+  const famsLimpias = fams.filter(f => {
+    const etiqueta = `${f?.prefijo || ""} ${f?.nombre || ""}`.trim();
+    return !/^22\.\s*JUR/i.test(etiqueta);
+  });
+  if (famsLimpias.length !== fams.length) {
+    localStorage.setItem(OBS_CUSTOM_FAMILIAS_KEY, JSON.stringify(famsLimpias));
+    console.warn(`[purgarDatosResiduales] Eliminadas ${fams.length - famsLimpias.length} familia(s) residual(es) 22. JUR...`);
+  }
 
+  // Purga KPIs residuales que apunten a la familia 22. JUR...
+  const kpis = leerJsonStorage(OBS_CUSTOM_KPIS_KEY, []);
+  const kpisLimpios = kpis.filter(k => !/^22\.\s*JUR/i.test(String(k?.familia || "").trim()));
+  if (kpisLimpios.length !== kpis.length) {
+    localStorage.setItem(OBS_CUSTOM_KPIS_KEY, JSON.stringify(kpisLimpios));
+    console.warn(`[purgarDatosResiduales] Eliminados ${kpis.length - kpisLimpios.length} KPI(s) residual(es) de familia 22. JUR...`);
+  }
+}
     /* ================= PESTAÑA 5: PIZARRA AEROPUERTO Y LÍNEAS DE TIEMPO ================= */
     function renderizarPizarraYTimelines() {
       poblarFiltrosGenerales();
